@@ -2,7 +2,7 @@
 
 This project uses AI-assisted development. Keep this document current and public-safe. Do not include credentials, tokens, personal data, private endpoints, or confidential prompts.
 
-State of this document: everything merged into `main` up to pull request [#24], and task
+State of this document: everything merged into `main` up to pull request [#26], and task
 T-304, which was in review as [#25] when this was written. Brought up to date in task
 T-305, whose branch is built on the T-304 branch.
 
@@ -15,7 +15,7 @@ in a new report is in the tools table.
 | Model, agent, MCP server, or Agent Skill | Version or source | Role in the project |
 | --- | --- | --- |
 | Claude Code with Claude Fable 5.2 | Anthropic CLI | Orchestrator: idea evaluation against the platform, spec, contracts, task files, review at checkpoints. Also wrote the first non-UI slice ([#1]). Worker agent for T-102, T-201, T-202, T-203, T-204, T-300, T-301, T-303 and T-305. |
-| Claude Code with Claude Opus 5.5 | Anthropic CLI | Worker agent for T-001, T-002, T-100, T-101, T-302, T-304 and T-307. |
+| Claude Code with Claude Opus 5.5 | Anthropic CLI | Worker agent for T-001, T-002, T-004, T-100, T-101, T-302, T-304 and T-307. |
 | Claude Code subagents | started by the T-305 worker session, same model as that session | Review of the T-305 branch before the pull request went to the team: every statement and number checked against the reports and the pull requests. |
 | Codex with GPT-6 | named by the reviewer in the review on [#11] | Review of the first T-302 pull request against the task's acceptance list. |
 | DevEco CLI (`devecocli`) 1.3.12 | npm `@deveco/deveco-cli` | Build, lint, install, logs, UI inspection and HarmonyOS documentation search for the agents |
@@ -58,6 +58,7 @@ this was written and are marked so.
 | --- | --- | --- | --- | --- | --- |
 | T-001 Today screen: save a photo or a note | Claude Code, Opus 5.5 | `pages/Index.ets`, `components/CaptureRow.ets`, strings and colours | [T-001](orchestration/reports/T-001.md) | [#6] | Build and lint; note path on the emulator, driven by the agent; photo path on the Pura 70 by hand. Review: 3 findings, 2 fixed, 1 became task T-204. Open: a photo after a restart on the phone |
 | T-002 Morning digest: run the night step, accept or dismiss | Claude Code, Opus 5.5 | `pages/DigestPage.ets`, `components/DigestRow.ets`, `components/DigestFormat.ets`, 8 unit tests | [T-002](orchestration/reports/T-002.md) | [#16] | Build, lint, 31 unit tests; failure path on the emulator with a dummy key. Review: 2 findings, both fixed. Not verified: any run against a working model |
+| T-004 Demo mode and rarity in the digest | Claude Code, Opus 5.5 | `pages/DigestPage.ets`, `pages/Index.ets`, `components/DemoLabels.ets`, `DemoChip.ets`, `CaptureRow.ets`, `DigestRow.ets`, strings and colours, 12 unit tests | [T-004](orchestration/reports/T-004.md) | [#21] | Build, lint, 131 unit tests; the demo path on the emulator and on the Pura 70, driven by the agent. Review: 1 finding, fixed; the fix was checked by unit tests and the build only. Not verified: the demo script from start to end, which needs a working model |
 | T-100 Extraction fixtures and answer validation | Claude Code, Opus 5.5 | `services/understanding/AnswerParser.ets`, `ExtractionError.ets`, 20 unit tests | [T-100](orchestration/reports/T-100.md) | [#17] | 43 unit tests; the tests were shown to fail when a rule is removed; the reviewer built the branch and ran the tests. Review: no findings. No run against a model |
 | T-101 Recognise the kinds of findings in photos and screenshots | Claude Code, Opus 5.5 | Prompt and schema of the extractor, kind check in the parser, 6 new fixtures and 5 changed | [T-101](orchestration/reports/T-101.md) | [#18] | 119 unit tests after merging `main`; launch on the emulator. Review: 1 finding, still open; merged while the review asked for changes. No run against a model |
 | T-102 Fixture texts and expected results | Claude Code, Fable 5.2 | 18 fixtures and a README in `entry/src/test/understanding/fixtures/` | [T-102](orchestration/reports/T-102.md) | [#5] | A local script over every file; no build needed. Review: 1 finding, fixed |
@@ -77,7 +78,7 @@ this was written and are marked so.
 
 | Tool/model | Request | Generated or changed | Human review and validation |
 | --- | --- | --- | --- |
-| Claude Code, Fable 5.2 (orchestrator) | Checkpoints and re-planning | `orchestration/checkpoints/CP-01.md` ([#3]), assignment by capability ([#4]), `CP-02.md` with the next set of tasks and the task archive ([#13]), the model decision ([#19]) | Decisions taken by the team. None of the four pull requests has a review on it |
+| Claude Code, Fable 5.2 (orchestrator) | Checkpoints and re-planning | `orchestration/checkpoints/CP-01.md` ([#3]), assignment by capability ([#4]), `CP-02.md` with the next set of tasks and the task archive ([#13]), the model decision ([#19]), the hidden demo setup for the model key ([#26]) | Decisions taken by the team. None of the five pull requests has a review on it |
 
 T-105 (host a small open model) was dropped before any work was done, so it has no line.
 
@@ -94,8 +95,8 @@ One orchestrator agent plans and reviews; it does not write feature code. Each t
 Tasks are assigned by what each person can run: one teammate has the phone, two can build
 and run the emulator, one has no toolchain and takes fixtures, documents and review. Twelve
 of the first thirteen tasks were merged by checkpoint CP-02; the thirteenth, T-200, collects
-the device checks the others left open. Two tasks of the second set, T-204 and T-307, have
-been merged since.
+the device checks the others left open. Three tasks of the second set, T-004, T-204 and
+T-307, have been merged since.
 
 Two pairs of tasks were built on top of each other before the first was merged ([#10] on
 [#9], [#15] on [#14]). That worked, but each pair had to be merged in order.
@@ -107,13 +108,14 @@ Two pairs of tasks were built on top of each other before the first was merged (
   and T-307 the author built with `hvigorw assembleHap` from DevEco Studio instead, and for
   all four the reviewer ran `devecocli build`.
 - Local unit tests run with `node scripts/unit-test.mjs`, without a device. `main` had 140
-  tests, all passing, when T-307 was merged. They cover plain logic only, so each service
-  keeps its rules in a file that imports no Kit.
+  tests, all passing, when T-307 was merged; T-004, merged after it, added 12. They cover
+  plain logic only, so each service keeps its rules in a file that imports no Kit.
 - Each report states what was checked on the phone, on the emulator, or by building only,
   and what was not checked. Open device checks are collected in task T-200.
 - Agents drove the emulator themselves for short, fixed paths (`devecocli ui`, `hdc`,
-  `uitest`) and read the result from the UI tree. On the phone the agent installed and
-  launched the app; what happens on its screen was checked by a person.
+  `uitest`) and read the result from the UI tree. In T-004 the agent did the same on the
+  phone. The photo path on the phone was checked by hand (T-001). No agent judged how a
+  screen looks.
 
 ### Review
 
@@ -137,20 +139,21 @@ Requests for missing evidence are listed separately and are not counted.
 | [#17] | T-100 | 0 | 0 | 0 | another teammate's account |
 | [#18] | T-101 | 1 | 0 | 1 | another teammate's account |
 | [#20] | T-204 | 1 | 0 | 1 | another teammate's account |
+| [#21] | T-004 | 1 | 1 | 0 | another teammate's account |
 | [#24] | T-307 | 0 | 0 | 0 | another teammate's account |
-| Total | | 27 | 22 | 5 | |
+| Total | | 28 | 23 | 5 | |
 
 What the numbers say:
 
-- Review raised 27 findings in 15 merged pull requests. 22 were fixed before the merge.
+- Review raised 28 findings in 16 merged pull requests. 23 were fixed before the merge.
 - A build shows none of them: they are errors in logic, in data or in what a document
   claims. Every finding on code was raised on a branch that built.
-- 17 of the 27 are on [#1], [#9], [#10], [#14] and [#16]. There the reviewers ran the
+- 17 of the 28 are on [#1], [#9], [#10], [#14] and [#16]. There the reviewers ran the
   logic outside the platform, under Node.js with the platform calls replaced by stubs, and
   reproduced most findings before writing them. The findings on the documents came from
   comparing the text with the code ([#7], [#8]) and with the tool's reference ([#8]).
 - By kind, as grouped for this document: saved data lost or unreadable (4), dates and
-  times (4), a state or status handled wrongly (6), a document or test data that did not
+  times (4), a state or status handled wrongly (7), a document or test data that did not
   match the code (5), a test that could pass without testing what it is for (3), and five
   others: the API key included in a backup, image resources not released, an environment
   setting ignored, unused code, and an answer check that was too loose.
@@ -178,7 +181,7 @@ three came with [#12].
 Where review fell short of the working agreement, which asks for a second teammate before
 a merge: the reviews on [#5], [#6], [#7] and [#8] were posted from the author's own
 account, [#18] was merged while changes were requested, and the orchestrator's own pull
-requests ([#2], [#3], [#4], [#13], [#19]) have no review. Checkpoint CP-02 records the
+requests ([#2], [#3], [#4], [#13], [#19], [#26]) have no review. Checkpoint CP-02 records the
 first two points as drift.
 
 ## Unsuccessful approaches
@@ -191,15 +194,17 @@ first two points as drift.
 - Narrowing a type as the only guard: T-302 narrowed the kinds of a suggestion in the model, but stored data and model answers are JSON cast to that type, so old values still arrived at runtime. The reader (T-202) and the parser (T-101) had to check the values themselves.
 - Trusting the exit code of the test run: `hvigorw test` exits with 0 when a test fails. The first version of the wrapper script also passed a run in which every test was ignored (found in review on [#9]).
 - The first pull request for T-302 ([#11]) was opened without a build result and with an empty description. It was closed and replaced by [#12].
+- A key field in the normal flow: T-002 put the API key at the top of the digest page. The team then decided that the key belongs on a hidden "Demo setup" screen, because the model stands in for one inside the OS and a key field in the main flow contradicts that. Building the key into the package and a proxy server were rejected: the first would leak the key in the submitted `.hap`, the second could not be run and protected in the time left (`docs/DECISIONS.md`, task T-005).
 
 ## Known limitations
 
 - No model has answered the app yet. The digest's success path, from a suggestion to a calendar event, is unverified on `main` (report T-002, checkpoint CP-02).
 - The extractor on `main` still speaks the Anthropic API. The extractor for the OpenAI model is task T-106, and the fixtures are first sent to a real model in task T-104.
+- The package contains no API key. Whoever runs the app has to enter their own OpenAI key once before the digest understands anything. The hidden "Demo setup" screen for that is task T-005; on `main` the key field is still on the digest page.
 - The fixtures are hand-written imitations of recognition output. None came from the recogniser on the phone.
 - Text recognition does not run on the emulator, so the photo and screenshot path needs the phone.
 - The mock user's history, the call and message source and the overnight trigger are simulated.
-- Device checks on the Pura 70 are open for T-201 and T-202, and for a photo capture after a restart (T-001). They are collected in T-200.
+- Device checks on the Pura 70 are open for T-201 and T-202, and for a photo capture after a restart (T-001; report T-004 says it was seen and will be recorded in T-200). They are collected in T-200.
 - Four review findings are open on `main` without a task; see "Review".
 - Local unit tests cover plain logic only. Code that calls a Kit is checked on a device, and a file that nothing imports is not even compiled by the build.
 - The unit-test script has run on macOS only (report T-300).
@@ -209,7 +214,7 @@ first two points as drift.
 ## Lessons learned
 
 - A passing build is weak evidence. The build skips files that nothing imports, and the test command exits with 0 when a test fails (reports T-201 and T-300).
-- Review that reproduces the failure finds what building does not: 27 findings in 15 pull requests, none of them shown by the build.
+- Review that reproduces the failure finds what building does not: 28 findings in 16 pull requests, none of them shown by the build.
 - A finding that is open at the merge is lost unless it becomes a task. Of the five, one became a task and was fixed; the other four have none.
 - Keep the rules of a service in a file that imports no Kit. That made 140 local unit tests possible without a device.
 - A contract in types does not hold at a JSON boundary. Validate stored data and model answers against the same exported lists.
@@ -226,8 +231,8 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 - Model or service:
   - Decided on 2026-11-28 (`docs/DECISIONS.md`): an OpenAI model, called over HTTPS with an API key. The model name is chosen in task T-106 and will be recorded in the decisions log. OpenAI is a third party.
   - State of `main`: the OpenAI extractor is not written yet. The only extractor in the code, `services/ClaudeExtractor.ets`, was written for the Anthropic Messages API (model `claude-opus-5-5`) and has never been run with a real key. The digest page still builds the digest with it.
-  - The switch is three tasks. T-307 is merged: the digest depends on an extractor interface that names no provider, and the OpenAI key has its own setting. T-106 (the OpenAI extractor) and T-005 (the key field and the notice on the digest page) are open. The old extractor then stays in the code unused until the team decides.
-  - Either way the cloud model stands in for a model that would live in the OS.
+  - The switch is three tasks. T-307 is merged: the digest depends on an extractor interface that names no provider, and the OpenAI key has its own setting. T-106 (the OpenAI extractor) and T-005 (the hidden "Demo setup" screen for the key, and the notice on the digest page) are open. The old extractor then stays in the code unused until the team decides.
+  - Either way the cloud model stands in for a model that would live in the OS. The team decided that the app presents it that way: as a system model, simulated through the cloud, and labelled as such on the screens (task T-005).
   - Text recognition is not part of this: it runs on the phone (Core Vision Kit).
 - Inference flow: hybrid.
   - On the phone: text is recognised in a photo or screenshot, or typed as a note.
@@ -238,12 +243,12 @@ AI is part of the product: a cloud model turns the text a person saved into a su
   - Only text leaves the phone: the text recognised in a photo or screenshot, or a note as typed, with the two dates above. Images stay on the phone. The request body holds no capture id and no device data.
   - The text goes to the model provider, a third party. The app does not control what the provider keeps; that follows the provider's terms for its API.
   - Nothing is sent in the background. A request is made only when the user starts the night run or retries an item.
-  - The API key is the user's own. It is entered on the phone, stored in device preferences, left out of the app's backup, and sent only to the model's API. It is not in the repository or in the package. The OpenAI key has its own entry, separate from the earlier provider's, so that a key stored for one is never sent to the other.
+  - The API key belongs to whoever runs the app. It is entered on the phone, stored in device preferences, left out of the app's backup, and sent only to the model's API. It is not in the repository or in the package. By decision it is entered once on a hidden "Demo setup" screen (task T-005); on `main` the field is still at the top of the digest page. The OpenAI key has its own entry, separate from the earlier provider's, so that a key stored for one is never sent to the other.
   - The app keeps the saved texts and suggestions in one file in its own sandbox.
   - Text inside a saved item is treated as data. The instructions tell the model not to follow anything written in it, and a fixture covers a text that tries.
-  - Not on `main` yet: the digest page saying in plain words that the text is sent to OpenAI and that photos stay on the phone (task T-005). The page's labels still name the earlier provider.
+  - Not on `main` yet: the digest page saying in plain words that the system model is simulated, that the text is sent to an OpenAI model and that photos stay on the phone (task T-005). The page's labels still name the earlier provider.
 - Failure and fallback behavior. This is how the code on `main` behaves; task T-106 requires the same of the OpenAI extractor.
-  - No key: the item fails with a message that says the key is missing. T-005 will stop the run before it starts.
+  - No key: the night run does not start and the page asks for a key. In demo mode it runs without one: it adds the simulated calls and messages and leaves the user's own items waiting. After T-005 and T-106 the message will name the "Demo setup" screen instead.
   - A rejected key, a rate limit, a server error or a network error each give a message that can be shown. A rate limit, a server error and a network error, which includes a timeout (15 seconds to connect, 90 seconds to answer), are retried once.
   - An answer that is not JSON, does not match the schema, is cut off or is a refusal never becomes a suggestion. The item is marked as not understood with the reason.
   - A date that does not exist is dropped, and so is an end that is not after the start. A suggestion counts as actionable only when its start is a real date in the future, and text without a clear kind is never actionable. Only an actionable suggestion can go into the calendar.
@@ -277,6 +282,8 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 [#18]: https://github.com/Vladis1uV/hackaTUM26/pull/18
 [#19]: https://github.com/Vladis1uV/hackaTUM26/pull/19
 [#20]: https://github.com/Vladis1uV/hackaTUM26/pull/20
+[#21]: https://github.com/Vladis1uV/hackaTUM26/pull/21
 [#24]: https://github.com/Vladis1uV/hackaTUM26/pull/24
 [#25]: https://github.com/Vladis1uV/hackaTUM26/pull/25
+[#26]: https://github.com/Vladis1uV/hackaTUM26/pull/26
 [#27]: https://github.com/Vladis1uV/hackaTUM26/pull/27

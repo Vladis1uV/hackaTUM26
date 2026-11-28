@@ -46,7 +46,7 @@ This README is extended as work lands. On `main` today:
 | DevEco CLI (`devecocli`) | 1.3.12 | npm package `@deveco/deveco-cli`; needs Node.js and npm |
 | Test device | HUAWEI Pura 70, HarmonyOS 6.0.0, API 20 | the device the team verifies on |
 | Emulator | DevEco Studio Emulator, phone image with API 20 or later | walked through on the image `HarmonyOS-6.1.1/phone_all_arm` (HarmonyOS 6.1.1, API 24), instance "Pura 9" |
-| OpenAI API key | - | needed for the extraction step only; entered in the app, never in the repository. Not usable yet: the app on `main` still asks for a Claude API key, see [AI](#ai) |
+| OpenAI API key | - | needed for the extraction step only; entered once on the device, never in the repository or the package. See [Demo setup](#demo-setup-the-model-key) |
 
 The project has no third-party runtime dependencies. The test libraries `@ohos/hypium`
 1.0.25 and `@ohos/hamock` 1.0.0 are development dependencies (`oh-package.json5`).
@@ -138,6 +138,24 @@ removes it first; this also deletes that app's data on the target.
 
 These steps were followed from a clean clone on macOS with DevEco Studio 6.1.1.280 and
 the Pura 9 emulator (task T-304, `orchestration/reports/T-304.md`).
+
+## Demo setup: the model key
+
+The package contains no API key. Saving photos and notes, the demo history and the
+simulated calls and messages work without one. Before the digest can understand what was
+saved, one step is needed on the device:
+
+1. Open the "Demo setup" screen. It is hidden: the normal screens have no key field,
+   because the model stands in for one inside the OS. *The screen and the gesture that
+   opens it are task T-005 and are not on `main` yet. The gesture is written here when
+   T-005 lands.*
+2. Enter an OpenAI API key and save it. The key is stored on the device only, is left out
+   of the app's backup, and is sent to the model's API and nowhere else.
+
+On `main` today this step cannot be done yet: the key field is still at the top of the
+digest page and labelled "Claude API key", and the extractor for the OpenAI model is task
+T-106. Without a key the night run does not start and says that a key is missing; in demo
+mode it adds the simulated calls and messages and leaves your own items waiting.
 
 ## What runs on the emulator and what needs a device
 
@@ -232,11 +250,14 @@ AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
   it was saved and the current day; it goes to OpenAI, a third party, and images stay on
   the phone. A failed request never becomes a suggestion: the item stays in the inbox with
   its error and can be retried.
+  The app presents the model as a system model that is simulated through the cloud, and
+  the key is entered once on a hidden screen; see
+  [Demo setup](#demo-setup-the-model-key).
   On `main` today the switch is half done. The digest depends on an extractor interface
   that names no provider, and the OpenAI key has its own setting, but the only extractor
   in the code was written for the Anthropic Messages API and the digest page still asks
-  for a Claude API key. The extractor for the OpenAI model is task T-106, the page is task
-  T-005. No model has answered the app yet.
+  for a Claude API key. The extractor for the OpenAI model is task T-106, the hidden
+  screen is task T-005. No model has answered the app yet.
 - **In development:** four people each run a coding agent on one task at a time. The
   working agreement, the tasks, the reports and the checkpoints are in
   [`orchestration/`](orchestration/README.md).
@@ -244,9 +265,10 @@ AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
 ## Platform feedback
 
 Collected from [`orchestration/PLATFORM_FACTS.md`](orchestration/PLATFORM_FACTS.md),
-[`AI_WORKFLOW.md`](AI_WORKFLOW.md) and the task reports in `orchestration/reports/`, up to
-report T-307. Checked on a HUAWEI Pura 70 with HarmonyOS 6.0.0 (API 20) unless marked
-otherwise; rows that name a report come from the development machines and the emulator.
+[`AI_WORKFLOW.md`](AI_WORKFLOW.md) and the task reports in `orchestration/reports/`: every
+report of a task merged up to pull request #26, and report T-304. Checked on a HUAWEI
+Pura 70 with HarmonyOS 6.0.0 (API 20) unless marked otherwise; rows that name a report
+come from the development machines and the emulator.
 
 ### Problems
 
@@ -278,6 +300,8 @@ otherwise; rows that name a report come from the development machines and the em
 | Toolchain | *Report T-301:* nothing can be built or run without DevEco Studio, so a teammate without it cannot verify the build steps they write. | Tasks are assigned by what each person can run, and a teammate with DevEco Studio followed the steps (*report T-304*). |
 | DevEco CLI | *Reports T-100, T-101, T-302, T-307:* `devecocli` is installed separately from DevEco Studio. On one machine it was not installed yet while four tasks were written, so `devecocli build` could not be run there. | Where possible the author built with `hvigorw assembleHap` from DevEco Studio; the reviewer ran `devecocli build`. |
 | DevEco CLI | *Report T-304:* version 1.3.12 advertises `1.3.13-alpha` after every command, although updating would overwrite the organisers' patches. | Ignore the hint; see [Build](#build). |
+| DevEco CLI | *Report T-004:* when the emulator had locked its screen, `devecocli ui click` failed with "Node not found" instead of reporting a locked screen. | Swipe up and start the ability again with `aa start`. |
+| DevEco CLI | *Report T-004:* `devecocli ui scrollsearch` does not accept a comma inside a `text=` value ("Selector parse error"). | Match a prefix with `text^=`. |
 | Emulator | *Report T-304:* starting the emulator outside DevEco Studio stops at an interactive license prompt, so an agent cannot start it unattended. | Start it from DevEco Studio's Device Manager. |
 
 ### What worked well
