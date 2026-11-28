@@ -1,0 +1,23 @@
+{
+  "id": "advert-product-oat-drink",
+  "covers": [
+    "advertisement"
+  ],
+  "note": "An advertisement for a product with no date and no place.",
+  "source": "photo",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "NEW\nHAFERLICHT\nbarista oat drink\n\nfoams like milk.\ntastes like more.\n\nnow available\n1 L  -  no added sugar\n(R)",
+  "expected": {
+    "kind": "product",
+    "title": "Haferlicht barista oat drink",
+    "titleKeywords": [
+      "haferlicht"
+    ],
+    "start": "",
+    "end": "",
+    "location": "",
+    "locationKeywords": [],
+    "actionable": false
+  }
+}

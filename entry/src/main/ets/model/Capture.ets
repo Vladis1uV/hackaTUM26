@@ -1,6 +1,16 @@
+/**
+ * What a capture turned out to be. 'product' covers labels and advertised products;
+ * 'call' and 'message' are a missed call to return and an unanswered message to reply to.
+ * Anything without a clear kind is 'other'.
+ */
+export type SuggestionKind = 'event' | 'product' | 'social_post' | 'note' | 'call' | 'message' | 'other';
+
+export const SUGGESTION_KINDS: SuggestionKind[] =
+  ['event', 'product', 'social_post', 'note', 'call', 'message', 'other'];
+
 /** What the cloud model understood from one captured text. Empty strings mean "unknown". */
 export interface Suggestion {
-  kind: string;
+  kind: SuggestionKind;
   title: string;
   start: string;
   end: string;
@@ -8,11 +18,20 @@ export interface Suggestion {
   summary: string;
   actionable: boolean;
   confidence: string;
+  /** How unusual this is against the user's history, from 0 (usual) to 1 (rare). Absent when not scored. */
+  rarity?: number;
+  /** One line saying why it stands out. Absent when not scored. */
+  rarityReason?: string;
 }
 
 export type CaptureStatus = 'new' | 'digested' | 'failed' | 'added' | 'dismissed';
 
-export type CaptureSource = 'photo' | 'note';
+export const CAPTURE_STATUSES: CaptureStatus[] = ['new', 'digested', 'failed', 'added', 'dismissed'];
+
+/** 'call' and 'message' come only from the simulated source; ordinary apps cannot read the real ones. */
+export type CaptureSource = 'photo' | 'screenshot' | 'note' | 'call' | 'message';
+
+export const CAPTURE_SOURCES: CaptureSource[] = ['photo', 'screenshot', 'note', 'call', 'message'];
 
 /** One thing the user handed to the phone during the day. */
 export interface Capture {
@@ -21,6 +40,8 @@ export interface Capture {
   source: CaptureSource;
   text: string;
   status: CaptureStatus;
+  /** True for artificial data (the mock user's history, simulated calls and messages). Absent means real. */
+  demo?: boolean;
   suggestion?: Suggestion;
   error?: string;
   eventId?: number;

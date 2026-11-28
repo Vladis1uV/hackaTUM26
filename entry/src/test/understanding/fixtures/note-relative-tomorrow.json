@@ -1,0 +1,25 @@
+{
+  "id": "note-relative-tomorrow",
+  "covers": [
+    "note with a relative date"
+  ],
+  "note": "Saved on Saturday 28 November and digested the same night: tomorrow is 29 November.",
+  "source": "note",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-28",
+  "text": "dinner w/ the climbing group tomorrow 19:30 at trattoria luna, bring the borrowed rope",
+  "expected": {
+    "kind": "event",
+    "title": "Dinner with the climbing group",
+    "titleKeywords": [
+      "dinner"
+    ],
+    "start": "2026-11-29T19:30",
+    "end": "",
+    "location": "Trattoria Luna",
+    "locationKeywords": [
+      "trattoria luna"
+    ],
+    "actionable": true
+  }
+}

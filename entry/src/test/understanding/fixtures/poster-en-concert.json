@@ -1,0 +1,25 @@
+{
+  "id": "poster-en-concert",
+  "covers": [
+    "english event poster"
+  ],
+  "note": "Plain English concert poster with the full date, the year and one time. The band name is split across two lines.",
+  "source": "photo",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "LIVE at the\nOLD TRAM DEPOT\n\nTHE PAPER\nLANTERNS\n+ support: Hollow Pines\n\nFRI 11 DEC 2026\n20:00\n\ntickets 14 EUR / 10 EUR reduced\nat the door only\nOld Tram Depot . Mill Lane 3\n\nno entry under 16 |",
+  "expected": {
+    "kind": "event",
+    "title": "The Paper Lanterns live",
+    "titleKeywords": [
+      "paper lanterns"
+    ],
+    "start": "2026-12-11T20:00",
+    "end": "",
+    "location": "Old Tram Depot, Mill Lane 3",
+    "locationKeywords": [
+      "old tram depot"
+    ],
+    "actionable": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "note-relative-tomorrow-digested-late",
+  "covers": [
+    "note with a relative date",
+    "past event"
+  ],
+  "note": "Saved on Wednesday 25 November, digested three days later. Tomorrow is read from the saved day (26 November), not from the current day, so the date is already past and the suggestion is not actionable.",
+  "source": "note",
+  "savedOn": "2026-11-25",
+  "currentDay": "2026-11-28",
+  "text": "book club tomorrow 18:00 in the library reading room",
+  "expected": {
+    "kind": "event",
+    "title": "Book club",
+    "titleKeywords": [
+      "book club"
+    ],
+    "start": "2026-11-26T18:00",
+    "end": "",
+    "location": "Library reading room",
+    "locationKeywords": [
+      "library"
+    ],
+    "actionable": false
+  }
+}
