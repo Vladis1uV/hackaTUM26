@@ -1,0 +1,38 @@
+# Contracts
+
+The interfaces below are what tracks rely on. The ArkTS source is the single source of
+truth; this page says who owns each one and who consumes it.
+
+Changing a signature, a field or a status value is a `conductor` task of its own. Adding a
+new file inside your own track is not a contract change.
+
+## Data
+
+| Type | File | Owner | Consumers |
+| --- | --- | --- | --- |
+| `Capture`, `CaptureStatus`, `CaptureSource` | `entry/src/main/ets/model/Capture.ets` | conductor | all |
+| `Suggestion` | `entry/src/main/ets/model/Capture.ets` | conductor | all |
+| `localDateTimeToMillis`, `isLocalDateTime` | `entry/src/main/ets/model/Capture.ets` | conductor | understanding, actions |
+
+`Capture.status` moves only along: `new` → `digested` | `failed` → `added` | `dismissed`.
+A `failed` capture may be retried and become `digested`.
+
+Dates in a `Suggestion` are local date-times written `YYYY-MM-DDTHH:MM`, or empty when unknown.
+
+## Services
+
+| Service | File | Owner | Consumers | Promise to consumers |
+| --- | --- | --- | --- | --- |
+| `OcrService` | `services/OcrService.ets` | understanding | ui | `recognizeFromUri(uri)` returns the text or throws; `isSupported()` is false on the emulator |
+| `ClaudeExtractor` | `services/ClaudeExtractor.ets` | understanding | actions | `extract(text, apiKey, savedAt, now)` returns a validated `Suggestion` or throws `ExtractionError` with a message fit to show |
+| `DigestService` | `services/DigestService.ets` | actions | ui | `run(...)` updates captures in place and calls back after each item; never throws for a single bad item |
+| `CalendarService` | `services/CalendarService.ets` | actions | ui | `addEvent(context, suggestion)` returns the event id or throws with a message fit to show |
+| `CaptureStore` | `data/CaptureStore.ets` | actions | ui | `load()` never throws; `save()` keeps the previous inbox if it fails |
+| `Settings` | `data/Settings.ets` | actions | ui | the API key never leaves device preferences |
+
+All paths are under `entry/src/main/ets/`.
+
+## Errors
+
+A service either returns a valid value or throws an `Error` whose `message` can be shown to
+the user as it is. The UI track shows it; it does not reinterpret it.
