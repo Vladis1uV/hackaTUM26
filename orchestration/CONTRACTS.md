@@ -11,11 +11,26 @@ new file inside your own track is not a contract change.
 | Type | File | Owner | Consumers |
 | --- | --- | --- | --- |
 | `Capture`, `CaptureStatus`, `CaptureSource` | `entry/src/main/ets/model/Capture.ets` | conductor | all |
-| `Suggestion` | `entry/src/main/ets/model/Capture.ets` | conductor | all |
+| `Suggestion`, `SuggestionKind` | `entry/src/main/ets/model/Capture.ets` | conductor | all |
+| `CAPTURE_SOURCES`, `CAPTURE_STATUSES`, `SUGGESTION_KINDS` | `entry/src/main/ets/model/Capture.ets` | conductor | anyone validating stored or model data |
 | `localDateTimeToMillis`, `isLocalDateTime` | `entry/src/main/ets/model/Capture.ets` | conductor | understanding, actions |
 
 `Capture.status` moves only along: `new` → `digested` | `failed` → `added` | `dismissed`.
 A `failed` capture may be retried and become `digested`.
+
+`Capture.source` is one of `photo`, `screenshot`, `note`, `call`, `message`. `call` and
+`message` come only from the simulated source.
+
+`Capture.demo` is `true` for artificial data: the mock user's history and the simulated calls
+and messages. Absent means real. Removing demo data must never touch a capture without it.
+
+`Suggestion.kind` is one of `event`, `product` (a label or advertised product),
+`social_post`, `note` (a note to act on), `call` (a call to return), `message` (a message to
+reply to), `other`. Text with no clear kind is `other` and not actionable.
+
+`Suggestion.rarity` is a number from 0 (usual) to 1 (rare) against the user's history, and
+`Suggestion.rarityReason` is one line saying why it stands out. Both are absent until the
+item has been scored.
 
 Dates in a `Suggestion` are local date-times written `YYYY-MM-DDTHH:MM`, or empty when unknown.
 
