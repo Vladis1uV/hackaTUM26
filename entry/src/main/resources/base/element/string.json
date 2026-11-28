@@ -187,6 +187,70 @@
     {
       "name": "digest_not_actionable",
       "value": "No upcoming date, so this cannot go into the calendar."
+    },
+    {
+      "name": "label_demo_data",
+      "value": "Demo data"
+    },
+    {
+      "name": "label_simulated_call",
+      "value": "Simulated call"
+    },
+    {
+      "name": "label_simulated_message",
+      "value": "Simulated message"
+    },
+    {
+      "name": "demo_off",
+      "value": "Demo mode is off. Load the history of a mock user to see what stands out."
+    },
+    {
+      "name": "demo_load",
+      "value": "Load demo history"
+    },
+    {
+      "name": "demo_on",
+      "value": "Demo mode: the artificial history of a mock user is loaded (%d items). The night run also brings simulated calls and messages."
+    },
+    {
+      "name": "demo_show_history",
+      "value": "Show demo history"
+    },
+    {
+      "name": "demo_hide_history",
+      "value": "Hide demo history"
+    },
+    {
+      "name": "demo_remove",
+      "value": "Remove demo data"
+    },
+    {
+      "name": "demo_loaded",
+      "value": "Demo history loaded. It is artificial and labelled as demo data."
+    },
+    {
+      "name": "demo_removed",
+      "value": "Demo data removed. Your own captures were kept."
+    },
+    {
+      "name": "demo_history_title",
+      "value": "Demo history (artificial, mock user)"
+    },
+    {
+      "name": "demo_banner",
+      "value": "Demo mode: a mock user's artificial history is loaded. It is not shown here."
+    },
+    {
+      "name": "digest_run_simulated_only",
+      "value": "Nothing of yours to look at; the simulated calls and messages were added."
+    },
+    {
+      "name": "digest_run_waiting_for_key",
+      "value": "The simulated calls and messages were added. %d of your own items wait for a model key."
+    },
+    {
+      "name": "digest_waiting_for_key",
+      "value": "Nothing new from the simulated source. %d of your own items wait for a model key."
     }
   ]
 }

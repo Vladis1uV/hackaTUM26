@@ -14,6 +14,7 @@ new file inside your own track is not a contract change.
 | `Suggestion`, `SuggestionKind` | `entry/src/main/ets/model/Capture.ets` | conductor | all |
 | `CAPTURE_SOURCES`, `CAPTURE_STATUSES`, `SUGGESTION_KINDS` | `entry/src/main/ets/model/Capture.ets` | conductor | anyone validating stored or model data |
 | `localDateTimeToMillis`, `isLocalDateTime` | `entry/src/main/ets/model/Capture.ets` | conductor | understanding, actions |
+| `Extractor` | `entry/src/main/ets/model/Extractor.ets` | conductor | understanding (implements it), actions (`DigestService`), ui (picks the implementation) |
 
 `Capture.status` moves only along: `new` → `digested` | `failed` → `added` | `dismissed`.
 A `failed` capture may be retried and become `digested`.
@@ -39,13 +40,17 @@ Dates in a `Suggestion` are local date-times written `YYYY-MM-DDTHH:MM`, or empt
 | Service | File | Owner | Consumers | Promise to consumers |
 | --- | --- | --- | --- | --- |
 | `OcrService` | `services/OcrService.ets` | understanding | ui | `recognizeFromUri(uri)` returns the text or throws; `isSupported()` is false on the emulator |
-| `ClaudeExtractor` | `services/ClaudeExtractor.ets` | understanding | actions | `extract(text, apiKey, savedAt, now)` returns a validated `Suggestion` or throws `ExtractionError` with a message fit to show |
-| OpenAI extractor (T-106) | `services/understanding/` | understanding | actions | the same promise as above, through the extractor interface from T-307; it becomes the one the digest uses |
-| `DigestService` | `services/DigestService.ets` | actions | ui | `run(...)` updates captures in place and calls back after each item; never throws for a single bad item |
+| `Extractor` implementations | `services/ClaudeExtractor.ets`, `services/understanding/` | understanding | actions | `extract(text, apiKey, savedAt, now)` returns a validated `Suggestion` or throws `ExtractionError` with a message fit to show. Only `text` and the two dates are sent to the model |
+| `ClaudeExtractor` | `services/ClaudeExtractor.ets` | understanding | ui | implements `Extractor` with the Anthropic API; stays unused once the OpenAI extractor lands, until the team removes it |
+| OpenAI extractor (T-106) | `services/understanding/` | understanding | ui | implements `Extractor` with the OpenAI API and the key from `getOpenAiApiKey()`; it becomes the one the digest uses |
+| `DigestService` | `services/DigestService.ets` | actions | ui | built with any `Extractor`; `run(captures, apiKey, now, onItemDone)` passes `apiKey` to it, updates captures in place and calls back after each item; never throws for a single bad item |
 | `CalendarService` | `services/CalendarService.ets` | actions | ui | `addEvent(context, suggestion)` returns the event id or throws with a message fit to show |
 | `CaptureStore` | `data/CaptureStore.ets` | actions | ui | `load()` never throws and accepts every source and status in the model; a file it cannot read is set aside, never overwritten (T-204); `save()` keeps the previous inbox if it fails |
 | `DigestNotifier` | `services/actions/DigestNotifier.ets` | actions | ui | `notify(context, report)` never throws; it returns a status (`published`, `nothing`, `notAllowed`, `failed`) and a message fit to show |
-| `Settings` | `data/Settings.ets` | actions | ui | the API key never leaves device preferences |
+| `Settings` | `data/Settings.ets` | actions | ui | `getOpenAiApiKey()` / `setOpenAiApiKey(value)` keep the OpenAI key in device preferences only, outside backup; `getApiKey()` / `setApiKey(value)` are the Anthropic key, kept until the Anthropic extractor is removed. The two never mix |
+| `DemoHistory` | `data/DemoHistory.ets` | actions | ui | `withDemoHistory(captures, now)` adds the mock user's history (past, digested, `demo: true`) without doubling it; `withoutDemoData(captures)` removes exactly the captures with `demo: true`; `demoCount`, `isDemo` |
+| `Rarity` | `services/actions/Rarity.ets` (with `FollowUp.ets`) | actions | ui | `applyRarity(captures)` scores digested findings against the earlier history and returns how many changed; `unusualFirst(captures)` orders them for the digest; `standsOut(score)` is true from 0.5. Calls and messages are scored by past follow-ups, everything else by how uncommon its kind is |
+| Simulated source | `services/actions/SimulatedContacts.ets` | actions | ui | `withSimulatedCaptures(captures, now)` adds today's simulated missed calls and unanswered messages, already digested and `demo: true`, without doubling them or re-offering one the user decided on. Reads nothing from the device |
 
 All paths are under `entry/src/main/ets/`.
 

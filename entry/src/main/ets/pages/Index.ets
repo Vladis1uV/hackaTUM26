@@ -6,6 +6,7 @@ import { CaptureStore } from '../data/CaptureStore';
 import { OcrService } from '../services/OcrService';
 import { CaptureRow } from '../components/CaptureRow';
 import { DigestPage } from './DigestPage';
+import { inDemoMode, realCaptures } from '../components/DemoLabels';
 
 const TAG: string = 'TodayPage';
 const DIGEST_ROUTE: string = 'digest';
@@ -58,7 +59,8 @@ struct Index {
     const bounds: number[] = todayBounds();
     const from: number = bounds[0];
     const to: number = bounds[1];
-    return this.captures
+    // Demo history and simulated calls are not something the user saved, so Today leaves them out.
+    return realCaptures(this.captures)
       .filter((c: Capture) => c.createdAt >= from && c.createdAt < to)
       .reverse();
   }
@@ -167,6 +169,17 @@ struct Index {
         .fontWeight(FontWeight.Bold)
         .fontColor($r('app.color.primary_text'))
         .width('100%')
+
+      if (inDemoMode(this.captures)) {
+        Text($r('app.string.demo_banner'))
+          .id('demoBanner')
+          .fontSize(13)
+          .fontColor($r('app.color.demo_label_text'))
+          .backgroundColor($r('app.color.demo_label_background'))
+          .borderRadius(8)
+          .padding(8)
+          .width('100%')
+      }
 
       Button($r('app.string.pick_photo'))
         .id('pickPhoto')
