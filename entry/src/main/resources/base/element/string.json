@@ -66,11 +66,11 @@
     },
     {
       "name": "notice_no_text",
-      "value": "No text was found in this photo, so nothing was saved."
+      "value": "No text was found in this image, so nothing was saved."
     },
     {
       "name": "notice_ocr_unsupported",
-      "value": "Text recognition is not available on this device (for example on the emulator), so photos cannot be saved here. Notes still work."
+      "value": "Text recognition is not available on this device (for example on the emulator), so photos and screenshots cannot be saved here. Notes still work."
     },
     {
       "name": "notice_storage_unavailable",
@@ -247,6 +247,26 @@
     {
       "name": "digest_run_waiting_for_key",
       "value": "The simulated calls and messages were added. %d of your own items wait for a model key."
+    },
+    {
+      "name": "pick_screenshot",
+      "value": "Save a screenshot"
+    },
+    {
+      "name": "notice_screenshot_saved",
+      "value": "Screenshot saved."
+    },
+    {
+      "name": "source_screenshot",
+      "value": "Screenshot"
+    },
+    {
+      "name": "source_call",
+      "value": "Call"
+    },
+    {
+      "name": "source_message",
+      "value": "Message"
     }
   ]
 }
