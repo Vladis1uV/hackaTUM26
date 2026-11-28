@@ -1,29 +1,29 @@
-# T-200 Verify inbox storage on the device
+# T-200 Device checks left open by merged tasks
 
 - Track: actions (device verification, done by the phone holder)
 - Owner: @Vladis1uV
-- Status: blocked by T-204
-- Depends on: T-001 (done), T-204
+- Status: to do
+- Depends on: none for the first five checks; T-204 for the set-aside check
 
 ## Goal
-Confirm on the phone that saving the inbox replaces the previous file safely, and close the
-open review thread on PR #1.
+Everything that was merged on the strength of builds, tests or the emulator is checked on
+the Pura 70, and each result is written where the task left the gap.
 
 ## Paths
-`entry/src/main/ets/data/`, `entry/src/test/actions/`.
+`orchestration/reports/` (the reports named below), `entry/src/test/actions/`.
 
 ## Acceptance
-- [ ] On the device: a second `save()` replaces the first file's content (rename over an existing file works).
-- [ ] A simulated failed write leaves the previous inbox readable.
-- [ ] A corrupt `captures.json` gives an empty inbox, not a crash, and after T-204 the unreadable file is set aside rather than overwritten.
-- [ ] A photo capture is still listed after closing and reopening the app (left open by T-001).
-- [ ] The device-check table in report T-201 is run on the Pura 70 and the results are written into that report.
-- [ ] The result is written to `PLATFORM_FACTS.md` through the report (the conductor adds the line).
-- [ ] `devecocli build` passes.
+- [ ] Inbox storage: a second `save()` replaces the first file's content (rename over an existing file works); result added to report T-001 and to the open review thread of PR #1.
+- [ ] Inbox storage: a photo capture is still listed after closing and reopening the app (left open by T-001).
+- [ ] Notification: the device-check table in report T-201 is run and filled in, including step 8.
+- [ ] Demo history: it loads and is removed, and real captures stay (left open by T-202).
+- [ ] Digest: with a working model, a run produces suggestions and accepting one creates the calendar event (left open by T-002; needs T-106 or a key for the current extractor).
+- [ ] After T-204: a corrupt `captures.json` is set aside and the next save does not overwrite it.
+- [ ] Each result is recorded as passed, failed or not run, with the commit that was tested.
 - [ ] Checked on: device.
 
 ## Out of scope
-Changing the storage format or moving to a database.
+Fixing what fails: a failed check becomes a new task.
 
 ## Pointers
-PR #1 review thread on `CaptureStore.ets`; `CaptureStore` promise in `CONTRACTS.md`.
+Reports T-001, T-002, T-201, T-202; the review thread on `CaptureStore.ets` in PR #1.

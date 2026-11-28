@@ -15,7 +15,7 @@ far, so the end of the hackathon needs an update, not a rewrite.
 ## Acceptance
 - [ ] Every model and agent named in a report is in the tools table (Claude Opus 5.5 is missing today).
 - [ ] The work log has one line per merged task, pointing at its report and pull request.
-- [ ] The AI feature disclosure is filled in for the cloud model: what is sent, what is not, failure behaviour.
+- [ ] The AI feature disclosure is filled in for the model the team decided on (see `docs/DECISIONS.md`): what is sent, what is not, where it runs, failure behaviour.
 - [ ] Every item under "Problems with the platform or tooling" in the reports is in the README feedback table.
 - [ ] How review found defects is stated with numbers taken from the pull requests.
 - [ ] Checked on: review only; no build needed.

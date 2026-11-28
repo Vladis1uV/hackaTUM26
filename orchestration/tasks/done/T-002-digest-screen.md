@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: to do
+- Status: done (merged; the success path with a working model is not verified, see T-200 and T-106)
 - Depends on: T-001
 
 ## Goal

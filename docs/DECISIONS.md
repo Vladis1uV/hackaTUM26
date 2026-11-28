@@ -3,6 +3,8 @@
 One line per decision that affects more than one area. Newest on top.
 Format: `YYYY-MM-DD HH:MM — <decision> — <why> (<who/PR>)`
 
+- 2026-11-28 — Only recognised text leaves the phone, never the image; the model that interprets it is a lighter open model hosted by the team, not the Anthropic API — keeps on-device recognition as the platform part and keeps saved content away from a third party (team, report T-002)
+- 2026-11-28 — Finished task files move to `orchestration/tasks/done/` at each checkpoint instead of being deleted — the folder shows open work only, and the files stay as part of the AI workflow record (CP-02)
 - 2026-11-28 — An inbox file that cannot be read is set aside, never overwritten; the reader accepts every source and status in the model — found in review of T-001 and T-302, a failed load followed by a save lost the inbox (CP-02, T-204)
 - 2026-11-28 — Tasks are assigned by capability, not by track: Vladis1uV has the phone and emulator, TalaMoana and Arsen1y24 can build, Ush1su has no toolchain and takes fixtures, documentation and the demo script — a task must go to someone who can run what it needs (team)
 - 2026-11-28 — The phone stays with Vladis1uV, who owns every task that needs it (ui track, T-200) and runs device checks on others' PRs; Ush1su takes the conductor track — one device for four people (team)

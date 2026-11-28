@@ -2,7 +2,7 @@
 
 - Track: actions
 - Owner: @TalaMoana
-- Status: blocked by T-204
+- Status: done
 - Depends on: T-302 (done), T-204 (the inbox must accept call and message sources first)
 
 ## Goal

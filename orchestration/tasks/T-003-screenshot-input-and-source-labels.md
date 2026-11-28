@@ -2,8 +2,8 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: blocked by T-204
-- Depends on: T-204
+- Status: to do
+- Depends on: none
 
 ## Goal
 The user can save a screenshot as a screenshot, and every capture in the list shows what

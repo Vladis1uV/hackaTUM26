@@ -32,7 +32,7 @@ Tasks are assigned by capability: a task goes to someone who can run what it nee
 | --- | --- | --- | --- |
 | @Vladis1uV | yes | yes | everything that must run on the phone or emulator; device checks on others' pull requests; runs the orchestrator |
 | @TalaMoana | emulator only | yes | code verified by build, tests and the emulator |
-| @Arsen1y24 | no | yes | code verified by build and tests |
+| @Arsen1y24 | emulator only | yes | code verified by build, tests and the emulator |
 | @Ush1su | no | no | work that needs no toolchain: fixtures and test data, documentation, demo script, review |
 
 A task states what it needs in the index under "Needs". When a task owned by someone
@@ -70,6 +70,6 @@ writes the result there.
 | [`SPEC.md`](SPEC.md) | what we build, the demo scenario, what we do not build |
 | [`CONTRACTS.md`](CONTRACTS.md) | the interfaces between tracks |
 | [`PLATFORM_FACTS.md`](PLATFORM_FACTS.md) | what was verified on the real phone, so nobody rediscovers it |
-| `tasks/`, `reports/`, `checkpoints/` | the working record |
+| `tasks/`, `reports/`, `checkpoints/` | the working record; finished tasks move to `tasks/done/` at the next checkpoint |
 | `prompts/` | the prompts the agents are started with |
 | [`../docs/DECISIONS.md`](../docs/DECISIONS.md) | one line per cross-track decision |

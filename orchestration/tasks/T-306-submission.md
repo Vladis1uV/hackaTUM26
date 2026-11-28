@@ -2,8 +2,8 @@
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: blocked by T-004, T-304, T-305
-- Depends on: T-004, T-304, T-305
+- Status: blocked by T-004, T-005, T-104, T-200, T-304, T-305
+- Depends on: T-004, T-005, T-104, T-200, T-304, T-305
 
 ## Goal
 Everything the organisers require exists and was produced from `main`.

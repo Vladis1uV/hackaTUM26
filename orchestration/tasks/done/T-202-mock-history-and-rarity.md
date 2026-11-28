@@ -2,7 +2,7 @@
 
 - Track: actions
 - Owner: @TalaMoana
-- Status: to do
+- Status: done (merged; the device check on the Pura 70 is still open, see T-200)
 - Depends on: T-302 (done)
 
 ## Goal
