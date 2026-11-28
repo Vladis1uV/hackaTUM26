@@ -36,7 +36,8 @@ export class DigestService {
     for (let i = 0; i < queue.length; i++) {
       const capture: Capture = queue[i];
       try {
-        capture.suggestion = await this.extractor.extract(capture.text, apiKey, now);
+        // Relative dates in a capture are read from the day it was saved, not from tonight.
+        capture.suggestion = await this.extractor.extract(capture.text, apiKey, new Date(capture.createdAt), now);
         capture.status = 'digested';
         capture.error = undefined;
         report.understood++;

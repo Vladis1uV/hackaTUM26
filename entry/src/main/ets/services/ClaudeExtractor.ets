@@ -1,12 +1,13 @@
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { isLocalDateTime, Suggestion } from '../model/Capture';
+import { localDateTimeToMillis, Suggestion } from '../model/Capture';
 
 const ENDPOINT: string = 'https://api.anthropic.com/v1/messages';
 const API_VERSION: string = '2026-10-21';
 const FALLBACK_BETA: string = 'server-side-fallback-2026-07-01';
 const MODEL: string = 'claude-opus-5-5';
 const MAX_INPUT_CHARS: number = 6000;
+const WEEKDAYS: string[] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // JSON schema of the answer, kept as text because ArkTS forbids untyped object literals.
 const SCHEMA: string = '{"type":"object","properties":{' +
@@ -29,8 +30,10 @@ const SYSTEM_PROMPT: string = 'You turn text that a person saved on their phone 
   '- kind: what the person most likely saved.\n' +
   '- title: a short name a person would recognise, in the language of the text.\n' +
   '- start and end: local date and time written exactly as YYYY-MM-DDTHH:MM. Use them only when the text states ' +
-  'a date. If the year is missing, pick the next occurrence after the current date given in the request. If the ' +
-  'time is missing, use 09:00. If there is no date at all, leave both empty. Leave end empty when it is not stated.\n' +
+  'a date. The request gives the day the text was saved: read relative expressions such as "tomorrow" or ' +
+  '"next Friday" from that day, not from the current date. If the year is missing, pick the next occurrence ' +
+  'on or after the day the text was saved. If the time is missing, use 09:00. If there is no date at all, leave ' +
+  'both empty. Leave end empty when it is not stated.\n' +
   '- location: the place as written, or empty.\n' +
   '- summary: one sentence addressed to the person, saying what they saved and why they may want to act on it.\n' +
   '- actionable: true only when start is filled and lies after the current date.\n' +
@@ -69,15 +72,19 @@ export class ExtractionError extends Error {
  * Only recognised text leaves the device, never the photo.
  */
 export class ClaudeExtractor {
-  async extract(text: string, apiKey: string, now: Date): Promise<Suggestion> {
+  /**
+   * @param savedAt when the user saved the text; the reference for relative dates.
+   * @param now the current time; decides whether the result is still actionable.
+   */
+  async extract(text: string, apiKey: string, savedAt: Date, now: Date): Promise<Suggestion> {
     if (apiKey.length === 0) {
       throw new ExtractionError('No API key. Add it under Settings.', false);
     }
-    const body: string = this.buildBody(text, now);
+    const body: string = this.buildBody(text, savedAt, now);
     let lastError: ExtractionError | undefined = undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        return await this.requestOnce(body, apiKey);
+        return await this.requestOnce(body, apiKey, now);
       } catch (e) {
         if (e instanceof ExtractionError) {
           lastError = e;
@@ -93,9 +100,10 @@ export class ClaudeExtractor {
     throw lastError as ExtractionError;
   }
 
-  private buildBody(text: string, now: Date): string {
+  private buildBody(text: string, savedAt: Date, now: Date): string {
     const clipped: string = text.length > MAX_INPUT_CHARS ? text.substring(0, MAX_INPUT_CHARS) : text;
-    const userText: string = `Current date: ${this.formatDate(now)}\n\nSaved text:\n<saved_text>\n${clipped}\n</saved_text>`;
+    const userText: string = `Text saved on: ${this.formatDate(savedAt)}\nCurrent date: ${this.formatDate(now)}\n\n` +
+      `Saved text:\n<saved_text>\n${clipped}\n</saved_text>`;
     return '{"model":"' + MODEL + '","max_tokens":16000,' +
       '"output_config":{"effort":"low","format":{"type":"json_schema","schema":' + SCHEMA + '}},' +
       '"fallbacks":"default",' +
@@ -106,10 +114,10 @@ export class ClaudeExtractor {
   private formatDate(date: Date): string {
     const month: string = (date.getMonth() + 1).toString().padStart(2, '0');
     const day: string = date.getDate().toString().padStart(2, '0');
-    return `${date.getFullYear()}-${month}-${day}`;
+    return `${date.getFullYear()}-${month}-${day} (${WEEKDAYS[date.getDay()]})`;
   }
 
-  private async requestOnce(body: string, apiKey: string): Promise<Suggestion> {
+  private async requestOnce(body: string, apiKey: string, now: Date): Promise<Suggestion> {
     const client: http.HttpRequest = http.createHttp();
     try {
       const header: Record<string, string> = {
@@ -131,7 +139,7 @@ export class ClaudeExtractor {
       if (status !== 200) {
         throw new ExtractionError(this.describeHttpFailure(status, raw), status === 429 || status >= 500);
       }
-      return this.parse(raw);
+      return this.parse(raw, now);
     } finally {
       client.destroy();
     }
@@ -154,7 +162,7 @@ export class ClaudeExtractor {
     return `Model request failed (${status}). ${detail}`.trim();
   }
 
-  private parse(raw: string): Suggestion {
+  private parse(raw: string, now: Date): Suggestion {
     let parsed: ClaudeResponse;
     try {
       parsed = JSON.parse(raw) as ClaudeResponse;
@@ -184,13 +192,19 @@ export class ClaudeExtractor {
     } catch (e) {
       throw new ExtractionError('The model answer could not be read.', true);
     }
-    return this.sanitise(suggestion);
+    return this.sanitise(suggestion, now);
   }
 
-  /** The model can still return a malformed date; never let that reach the calendar. */
-  private sanitise(suggestion: Suggestion): Suggestion {
-    const start: string = isLocalDateTime(suggestion.start ?? '') ? suggestion.start : '';
-    const end: string = isLocalDateTime(suggestion.end ?? '') ? suggestion.end : '';
+  /**
+   * The model can return a date that has the right shape but does not exist, or call a
+   * past event actionable. Dates are checked as real local date-times here, so a
+   * suggestion marked actionable can always be put into the calendar.
+   */
+  private sanitise(suggestion: Suggestion, now: Date): Suggestion {
+    const startMillis: number = localDateTimeToMillis(suggestion.start ?? '');
+    const endMillis: number = localDateTimeToMillis(suggestion.end ?? '');
+    const start: string = startMillis >= 0 ? suggestion.start : '';
+    const end: string = startMillis >= 0 && endMillis > startMillis ? suggestion.end : '';
     const clean: Suggestion = {
       kind: suggestion.kind ?? 'other',
       title: (suggestion.title ?? '').trim(),
@@ -198,7 +212,7 @@ export class ClaudeExtractor {
       end: end,
       location: (suggestion.location ?? '').trim(),
       summary: (suggestion.summary ?? '').trim(),
-      actionable: suggestion.actionable === true && start.length > 0,
+      actionable: suggestion.actionable === true && startMillis > now.getTime(),
       confidence: suggestion.confidence ?? 'low'
     };
     return clean;
