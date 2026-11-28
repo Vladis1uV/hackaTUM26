@@ -15,6 +15,66 @@
     {
       "name": "calendar_reason",
       "value": "Adds the events you accept to your calendar so you get a reminder."
+    },
+    {
+      "name": "today_title",
+      "value": "Today"
+    },
+    {
+      "name": "pick_photo",
+      "value": "Save a photo"
+    },
+    {
+      "name": "note_placeholder",
+      "value": "Write a note"
+    },
+    {
+      "name": "save_note",
+      "value": "Save note"
+    },
+    {
+      "name": "saved_today",
+      "value": "Saved today"
+    },
+    {
+      "name": "nothing_today",
+      "value": "Nothing saved today yet."
+    },
+    {
+      "name": "source_photo",
+      "value": "Photo"
+    },
+    {
+      "name": "source_note",
+      "value": "Note"
+    },
+    {
+      "name": "notice_recognising",
+      "value": "Reading the text in the photo…"
+    },
+    {
+      "name": "notice_photo_saved",
+      "value": "Photo saved."
+    },
+    {
+      "name": "notice_note_saved",
+      "value": "Note saved."
+    },
+    {
+      "name": "notice_note_empty",
+      "value": "Write something before saving the note."
+    },
+    {
+      "name": "notice_no_text",
+      "value": "No text was found in this photo, so nothing was saved."
+    },
+    {
+      "name": "notice_ocr_unsupported",
+      "value": "Text recognition is not available on this device (for example on the emulator), so photos cannot be saved here. Notes still work."
+    },
+    {
+      "name": "notice_storage_unavailable",
+      "value": "The inbox could not be opened, so nothing can be saved."
     }
   ]
 }

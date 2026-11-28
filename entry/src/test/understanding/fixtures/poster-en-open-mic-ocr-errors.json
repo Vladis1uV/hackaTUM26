@@ -1,0 +1,27 @@
+{
+  "id": "poster-en-open-mic-ocr-errors",
+  "covers": [
+    "recognition errors",
+    "english event poster"
+  ],
+  "note": "Digits and letters are confused (0 for O, l for I and for 1, O for 0), the line order is broken and there are stray characters. The date and time are still readable for a person: Friday 18 December 2026, 20:30.",
+  "source": "photo",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "0PEN MlC\nNIGHT\n~ ~\nmusic  poetry\ncomedy\n\nFriday l8 December 2O26\n2O:30\n\nKellerbuhne Sieben\nfree entry _ sign up\nat the bar ,,\n|||",
+  "expected": {
+    "kind": "event",
+    "title": "Open Mic Night",
+    "titleKeywords": [
+      "mic",
+      "night"
+    ],
+    "start": "2026-12-18T20:30",
+    "end": "",
+    "location": "Kellerbühne Sieben",
+    "locationKeywords": [
+      "sieben"
+    ],
+    "actionable": true
+  }
+}
