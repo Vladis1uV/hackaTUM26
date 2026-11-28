@@ -1,4 +1,4 @@
-import { localDateTimeToMillis, Suggestion, SuggestionKind } from '../../model/Capture';
+import { localDateTimeToMillis, Suggestion, SUGGESTION_KINDS, SuggestionKind } from '../../model/Capture';
 import { ExtractionError } from './ExtractionError';
 
 export interface ClaudeContentBlock {
@@ -78,7 +78,8 @@ export function readSuggestion(text: string, now: Date): Suggestion {
   if (typeof fields['actionable'] !== 'boolean') {
     throw new ExtractionError('The model answer was incomplete.', true);
   }
-  if (!CONFIDENCES.includes(fields['confidence'] as string)) {
+  if (!SUGGESTION_KINDS.includes(fields['kind'] as SuggestionKind) ||
+    !CONFIDENCES.includes(fields['confidence'] as string)) {
     throw new ExtractionError('The model answer could not be read.', true);
   }
   const answer: Suggestion = {
@@ -96,7 +97,7 @@ export function readSuggestion(text: string, now: Date): Suggestion {
 
 /**
  * The model can return a date that has the right shape but does not exist, or call a
- * past event actionable. Dates are checked as real local date-times here, so a
+ * past event actionable. Text without a clear kind is never actionable. Dates are checked as real local date-times here, so a
  * suggestion marked actionable can always be put into the calendar.
  */
 function sanitise(suggestion: Suggestion, now: Date): Suggestion {
@@ -109,7 +110,7 @@ function sanitise(suggestion: Suggestion, now: Date): Suggestion {
     end: startMillis >= 0 && endMillis > startMillis ? suggestion.end : '',
     location: suggestion.location.trim(),
     summary: suggestion.summary.trim(),
-    actionable: suggestion.actionable && startMillis > now.getTime(),
+    actionable: suggestion.actionable && suggestion.kind !== 'other' && startMillis > now.getTime(),
     confidence: suggestion.confidence
   };
   return clean;

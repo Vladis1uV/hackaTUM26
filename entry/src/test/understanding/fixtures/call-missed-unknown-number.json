@@ -1,0 +1,25 @@
+{
+  "id": "call-missed-unknown-number",
+  "covers": [
+    "missed call",
+    "simulated source",
+    "no name"
+  ],
+  "note": "A missed call from an unknown number, twice. The title names the number because there is no contact name. The number is invented and uses a reserved fictional range.",
+  "source": "call",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "Missed call from +49 30 23125 000 (2)\ntoday 09:15",
+  "expected": {
+    "kind": "call",
+    "title": "Call back +49 30 23125 000",
+    "titleKeywords": [
+      "23125"
+    ],
+    "start": "",
+    "end": "",
+    "location": "",
+    "locationKeywords": [],
+    "actionable": false
+  }
+}

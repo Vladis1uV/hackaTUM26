@@ -1,0 +1,24 @@
+{
+  "id": "message-unanswered-question",
+  "covers": [
+    "unanswered message",
+    "simulated source"
+  ],
+  "note": "An unanswered message from the simulated message source, in the format of the T-203 demo history. It asks a question but names no date, so start stays empty.",
+  "source": "message",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "Unanswered message from Jonas: can you bring the projector?",
+  "expected": {
+    "kind": "message",
+    "title": "Reply to Jonas",
+    "titleKeywords": [
+      "jonas"
+    ],
+    "start": "",
+    "end": "",
+    "location": "",
+    "locationKeywords": [],
+    "actionable": false
+  }
+}

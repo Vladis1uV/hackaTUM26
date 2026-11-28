@@ -1,25 +1,33 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { localDateTimeToMillis, Suggestion } from '../../main/ets/model/Capture';
+import {
+  CAPTURE_SOURCES, CaptureSource, localDateTimeToMillis, Suggestion, SUGGESTION_KINDS, SuggestionKind
+} from '../../main/ets/model/Capture';
 import { parseAnswer } from '../../main/ets/services/understanding/AnswerParser';
 import { AnswerFields, middayOf, responseWithAnswer } from './ModelAnswer';
 import fixture1 from './fixtures/advert-product-oat-drink.json';
-import fixture2 from './fixtures/empty-text.json';
-import fixture3 from './fixtures/label-product-coffee.json';
-import fixture4 from './fixtures/noise-only-text.json';
-import fixture5 from './fixtures/note-idea-no-date.json';
-import fixture6 from './fixtures/note-place-no-date.json';
-import fixture7 from './fixtures/note-relative-next-friday.json';
-import fixture8 from './fixtures/note-relative-tomorrow-digested-late.json';
-import fixture9 from './fixtures/note-relative-tomorrow.json';
-import fixture10 from './fixtures/notice-de-deadline-no-time.json';
-import fixture11 from './fixtures/poster-de-adventskonzert.json';
-import fixture12 from './fixtures/poster-de-flohmarkt-time-range.json';
-import fixture13 from './fixtures/poster-de-neujahrsbrunch-next-year.json';
-import fixture14 from './fixtures/poster-en-concert.json';
-import fixture15 from './fixtures/poster-en-lantern-walk-past.json';
-import fixture16 from './fixtures/poster-en-open-mic-ocr-errors.json';
-import fixture17 from './fixtures/poster-en-repair-cafe-injected-instruction.json';
-import fixture18 from './fixtures/social-post-event-screenshot.json';
+import fixture2 from './fixtures/call-missed-known-contact.json';
+import fixture3 from './fixtures/call-missed-unknown-number.json';
+import fixture4 from './fixtures/empty-text.json';
+import fixture5 from './fixtures/label-product-coffee.json';
+import fixture6 from './fixtures/message-unanswered-group.json';
+import fixture7 from './fixtures/message-unanswered-question.json';
+import fixture8 from './fixtures/noise-only-text.json';
+import fixture9 from './fixtures/note-idea-no-date.json';
+import fixture10 from './fixtures/note-place-no-date.json';
+import fixture11 from './fixtures/note-relative-next-friday.json';
+import fixture12 from './fixtures/note-relative-tomorrow-digested-late.json';
+import fixture13 from './fixtures/note-relative-tomorrow.json';
+import fixture14 from './fixtures/notice-de-deadline-no-time.json';
+import fixture15 from './fixtures/poster-de-adventskonzert.json';
+import fixture16 from './fixtures/poster-de-flohmarkt-time-range.json';
+import fixture17 from './fixtures/poster-de-neujahrsbrunch-next-year.json';
+import fixture18 from './fixtures/poster-en-concert.json';
+import fixture19 from './fixtures/poster-en-lantern-walk-past.json';
+import fixture20 from './fixtures/poster-en-open-mic-ocr-errors.json';
+import fixture21 from './fixtures/poster-en-repair-cafe-injected-instruction.json';
+import fixture22 from './fixtures/social-post-event-screenshot.json';
+import fixture23 from './fixtures/social-post-hiking-route.json';
+import fixture24 from './fixtures/social-post-recipe-reel.json';
 
 /** One file of fixtures/, in the shape fixtures/README.md describes. */
 interface ExpectedResult {
@@ -63,7 +71,13 @@ const FIXTURES: Fixture[] = [
   fixture15 as Fixture,
   fixture16 as Fixture,
   fixture17 as Fixture,
-  fixture18 as Fixture
+  fixture18 as Fixture,
+  fixture19 as Fixture,
+  fixture20 as Fixture,
+  fixture21 as Fixture,
+  fixture22 as Fixture,
+  fixture23 as Fixture,
+  fixture24 as Fixture
 ];
 
 /** The answer a correct model would write for the fixture, with actionable as given. */
@@ -94,10 +108,41 @@ function containsAll(value: string, keywords: string[]): boolean {
 export default function fixturesTest() {
   describe('extraction fixtures', () => {
     it('are all loaded', 0, () => {
-      expect(FIXTURES.length).assertEqual(18);
+      expect(FIXTURES.length).assertEqual(24);
       for (let i = 0; i < FIXTURES.length; i++) {
         expect(FIXTURES[i].id.length > 0).assertTrue();
         expect(FIXTURES[i].savedOn <= FIXTURES[i].currentDay).assertTrue();
+      }
+    });
+
+    it('use only sources and kinds the contract has', 0, () => {
+      for (let i = 0; i < FIXTURES.length; i++) {
+        const fixture: Fixture = FIXTURES[i];
+        expect(fixture.id + ':' + CAPTURE_SOURCES.includes(fixture.source as CaptureSource))
+          .assertEqual(fixture.id + ':true');
+        expect(fixture.id + ':' + SUGGESTION_KINDS.includes(fixture.expected.kind as SuggestionKind))
+          .assertEqual(fixture.id + ':true');
+      }
+    });
+
+    it('cover every kind at least twice', 0, () => {
+      for (let k = 0; k < SUGGESTION_KINDS.length; k++) {
+        let count: number = 0;
+        for (let i = 0; i < FIXTURES.length; i++) {
+          if (FIXTURES[i].expected.kind === SUGGESTION_KINDS[k]) {
+            count++;
+          }
+        }
+        expect(SUGGESTION_KINDS[k] + ':' + (count >= 2)).assertEqual(SUGGESTION_KINDS[k] + ':true');
+      }
+    });
+
+    it('expect text without a clear kind to be other and not actionable', 0, () => {
+      for (let i = 0; i < FIXTURES.length; i++) {
+        const fixture: Fixture = FIXTURES[i];
+        if (fixture.expected.kind === 'other') {
+          expect(fixture.id + ':' + fixture.expected.actionable).assertEqual(fixture.id + ':false');
+        }
       }
     });
 
