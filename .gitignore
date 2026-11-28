@@ -221,3 +221,38 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Team / agent setup ---
+# JetBrains: keep per-user files out of git
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/httpRequests/
+# Claude Code personal overrides
+.claude/settings.local.json
+CLAUDE.local.md
+# Local git worktrees created by agents
+.worktrees/
+worktrees/
+
+# --- HarmonyOS / DevEco ---
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+/.hvigor
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+/.cacheartifacts/
+.ohos-system-signing/
+*.p12
+*.p7b
+*.cer
+*.csr
