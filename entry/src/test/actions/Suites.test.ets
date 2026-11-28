@@ -1,8 +1,16 @@
+import captureValidationTest from './CaptureValidation.test';
+import demoHistoryTest from './DemoHistory.test';
 import digestNoticeTest from './DigestNotice.test';
+import rarityTest from './Rarity.test';
+import simulatedContactsTest from './SimulatedContacts.test';
 
 /**
  * Suites of the `actions` track. Import each suite of this folder and call it here.
  */
 export default function actionsSuites() {
+  captureValidationTest();
+  demoHistoryTest();
   digestNoticeTest();
+  rarityTest();
+  simulatedContactsTest();
 }

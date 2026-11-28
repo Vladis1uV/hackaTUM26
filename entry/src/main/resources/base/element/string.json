@@ -75,6 +75,118 @@
     {
       "name": "notice_storage_unavailable",
       "value": "The inbox could not be opened, so nothing can be saved."
+    },
+    {
+      "name": "open_digest",
+      "value": "Morning digest"
+    },
+    {
+      "name": "digest_title",
+      "value": "Morning digest"
+    },
+    {
+      "name": "digest_key_label",
+      "value": "Claude API key (kept only on this phone)"
+    },
+    {
+      "name": "digest_key_placeholder",
+      "value": "Paste your API key"
+    },
+    {
+      "name": "digest_key_save",
+      "value": "Save key"
+    },
+    {
+      "name": "digest_key_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "digest_key_change",
+      "value": "Change"
+    },
+    {
+      "name": "digest_key_saved",
+      "value": "API key saved."
+    },
+    {
+      "name": "digest_need_key",
+      "value": "Save an API key first."
+    },
+    {
+      "name": "digest_run",
+      "value": "Run the night now (simulation)"
+    },
+    {
+      "name": "digest_run_simulation_note",
+      "value": "Simulation: in the real app this runs by itself overnight. Here the button starts it."
+    },
+    {
+      "name": "digest_progress",
+      "value": "Looked at %d of %d…"
+    },
+    {
+      "name": "digest_nothing_new",
+      "value": "Nothing new to look at. Save a photo or a note first."
+    },
+    {
+      "name": "digest_run_all",
+      "value": "Done: %d understood."
+    },
+    {
+      "name": "digest_run_some",
+      "value": "Done: %d understood, %d not understood. You can retry those."
+    },
+    {
+      "name": "digest_open_notification_settings",
+      "value": "Open notification settings"
+    },
+    {
+      "name": "digest_empty",
+      "value": "No suggestions yet. Run the night to get some."
+    },
+    {
+      "name": "digest_failed_title",
+      "value": "Not understood"
+    },
+    {
+      "name": "digest_retry",
+      "value": "Retry"
+    },
+    {
+      "name": "digest_when",
+      "value": "When"
+    },
+    {
+      "name": "digest_where",
+      "value": "Where"
+    },
+    {
+      "name": "digest_no_date",
+      "value": "no date"
+    },
+    {
+      "name": "digest_no_place",
+      "value": "no place"
+    },
+    {
+      "name": "digest_accept",
+      "value": "Add to calendar"
+    },
+    {
+      "name": "digest_dismiss",
+      "value": "Dismiss"
+    },
+    {
+      "name": "digest_added",
+      "value": "Added to your calendar."
+    },
+    {
+      "name": "digest_dismissed",
+      "value": "Dismissed."
+    },
+    {
+      "name": "digest_not_actionable",
+      "value": "No upcoming date, so this cannot go into the calendar."
     }
   ]
 }

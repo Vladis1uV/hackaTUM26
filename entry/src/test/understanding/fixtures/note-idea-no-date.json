@@ -9,7 +9,7 @@
   "currentDay": "2026-11-29",
   "text": "idea: shared shelf for board games, everyone brings one - ask the house council",
   "expected": {
-    "kind": "idea",
+    "kind": "note",
     "title": "Shared shelf for board games",
     "titleKeywords": [
       "board games"
