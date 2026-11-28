@@ -2,8 +2,8 @@
 
 - Track: understanding
 - Owner: @Arsen1y24
-- Status: blocked by T-307
-- Depends on: T-307
+- Status: to do
+- Depends on: T-307 (done)
 
 ## Goal
 The digest gets its suggestions from an OpenAI model, with the same validation and the
@@ -17,7 +17,7 @@ same error behaviour the existing extractor has.
 - [ ] The model name is one constant, chosen for structured JSON answers at low cost; the report says which and why, and the orchestrator records it in `docs/DECISIONS.md`.
 - [ ] The answer is requested as JSON that follows the suggestion schema and goes through the existing `AnswerParser`; a malformed, refused or cut-off answer never becomes an actionable suggestion.
 - [ ] A missing key, a rejected key, a rate limit, a timeout and a server error each give a message fit to show; transient failures are retried once.
-- [ ] No message points to a Settings screen that does not exist: the key is entered on the digest page.
+- [ ] Messages about a missing or rejected key say that the demo setup is incomplete and name the "Demo setup" screen; none points to a Settings screen or to a field on the digest page.
 - [ ] Only recognised text and the two dates are sent. No image, no capture id, no device data.
 - [ ] Request building and answer handling are covered by unit tests without a network call.
 - [ ] `devecocli build` and `node scripts/unit-test.mjs` pass.
