@@ -5,13 +5,13 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Capture } from '../model/Capture';
 import { CaptureStore } from '../data/CaptureStore';
 import { Settings } from '../data/Settings';
-import { ClaudeExtractor } from '../services/ClaudeExtractor';
+import { OpenAiExtractor } from '../services/understanding/OpenAiExtractor';
 import { DigestReport, DigestService } from '../services/DigestService';
 import { CalendarService } from '../services/CalendarService';
 import { DigestNotifier } from '../services/actions/DigestNotifier';
 import { DigestNotifyResult } from '../services/actions/DigestNotice';
 import { DigestRow, DigestRowActions } from '../components/DigestRow';
-import { canAddToCalendar, maskedKey } from '../components/DigestFormat';
+import { canAddToCalendar } from '../components/DigestFormat';
 import { CaptureRow } from '../components/CaptureRow';
 import { demoHistoryItems, inDemoMode, offeredSimulated } from '../components/DemoLabels';
 import { withDemoHistory, withoutDemoData } from '../data/DemoHistory';
@@ -19,6 +19,10 @@ import { withSimulatedCaptures } from '../services/actions/SimulatedContacts';
 import { applyRarity, unusualFirst } from '../services/actions/Rarity';
 
 const TAG: string = 'DigestPage';
+/** Route of the hidden demo setup screen in the app's navigation stack. */
+export const SETUP_ROUTE: string = 'setup';
+/** How long the digest title must be held to open the demo setup. */
+const SETUP_PRESS_MS: number = 1500;
 
 /** The notification dialog is offered once per app session; after that the screen points to Settings. */
 let askedForNotifications: boolean = false;
@@ -29,19 +33,17 @@ function errorMessage(e: Object): string {
 }
 
 /**
- * Morning digest: the API key, the simulated night run, and the suggestions it produced,
- * each of which can be added to the calendar or dismissed.
+ * Morning digest: the simulated night run and the suggestions it produced, each of which
+ * can be added to the calendar or dismissed. The model key is not shown here; it lives on
+ * the hidden demo setup screen (long press on the title).
  */
 @Component
 export struct DigestPage {
   /** The inbox shared with the Today screen. Reassigned after every change so rows redraw. */
   @Consume('inbox') captures: Capture[];
   store: CaptureStore | undefined = undefined;
-
-  @State hasKey: boolean = false;
-  @State keyHint: string = '';
-  @State editingKey: boolean = false;
-  @State keyInput: string = '';
+  /** The app's navigation stack, used only to open the demo setup. */
+  pages: NavPathStack | undefined = undefined;
 
   @State running: boolean = false;
   @State runDone: number = 0;
@@ -62,7 +64,8 @@ export struct DigestPage {
   @State showHistory: boolean = false;
 
   private settings: Settings | undefined = undefined;
-  private readonly digest: DigestService = new DigestService(new ClaudeExtractor());
+  // The simulated system model: an OpenAI model in the cloud (T-106), with the key from the demo setup.
+  private readonly digest: DigestService = new DigestService(new OpenAiExtractor());
   private readonly calendar: CalendarService = new CalendarService();
   private readonly notifier: DigestNotifier = new DigestNotifier();
 
@@ -74,7 +77,6 @@ export struct DigestPage {
     }
     try {
       this.settings = new Settings(context);
-      this.refreshKey();
     } catch (e) {
       hilog.error(0x0001, TAG, 'settings unavailable: %{public}s', JSON.stringify(e));
       this.showError(errorMessage(e as Object));
@@ -85,29 +87,14 @@ export struct DigestPage {
     return this.getUIContext().getHostContext() as common.UIAbilityContext;
   }
 
-  private refreshKey(): void {
-    const key: string = this.settings !== undefined ? this.settings.getApiKey() : '';
-    this.hasKey = key.length > 0;
-    this.keyHint = this.hasKey ? maskedKey(key) : '';
-    this.editingKey = !this.hasKey;
+  /** The key of the simulated system model, saved on the demo setup screen; '' when none. */
+  private modelKey(): string {
+    return this.settings !== undefined ? this.settings.getOpenAiApiKey() : '';
   }
 
-  private async saveKey(): Promise<void> {
-    if (this.settings === undefined) {
-      return;
-    }
-    const value: string = this.keyInput.trim();
-    if (value.length === 0) {
-      return;
-    }
-    try {
-      await this.settings.setApiKey(value);
-      this.keyInput = '';
-      this.refreshKey();
-      this.showInfo($r('app.string.digest_key_saved'));
-    } catch (e) {
-      hilog.error(0x0001, TAG, 'saving the key failed: %{public}s', JSON.stringify(e));
-      this.showError(errorMessage(e as Object));
+  private openSetup(): void {
+    if (this.pages !== undefined && !this.running) {
+      this.pages.pushPathByName(SETUP_ROUTE, null);
     }
   }
 
@@ -194,24 +181,22 @@ export struct DigestPage {
     if (this.running || this.busyId !== '') {
       return;
     }
+    // Without the model key the demo is not set up: the run does not start, and the page
+    // names the setup screen instead of asking for a key here.
+    const key: string = this.modelKey();
+    if (key.length === 0) {
+      this.showError($r('app.string.digest_not_set_up'));
+      return;
+    }
     const demo: boolean = inDemoMode(this.captures);
-    const key: string = this.settings !== undefined ? this.settings.getApiKey() : '';
     const pending: number = this.digest.pending(this.captures).length;
     if (pending === 0 && !demo) {
       this.showInfo($r('app.string.digest_nothing_new'));
       return;
     }
-    // Simulated calls and messages arrive already understood, so they need no key; only
-    // real captures go to the model. In demo mode the run goes ahead without a key and
-    // leaves the real captures waiting.
-    if (pending > 0 && key.length === 0 && !demo) {
-      this.showError($r('app.string.digest_need_key'));
-      return;
-    }
-    const toModel: number = key.length > 0 ? pending : 0;
     this.running = true;
     this.runDone = 0;
-    this.runTotal = toModel;
+    this.runTotal = pending;
     this.notice = '';
     this.notifyNotice = '';
     this.showNotificationSettings = false;
@@ -226,7 +211,7 @@ export struct DigestPage {
         saveError = this.persist();
       }
       let report: DigestReport = { processed: 0, understood: 0, failed: 0 };
-      if (toModel > 0) {
+      if (pending > 0) {
         report = await this.digest.run(this.captures, key, new Date(), (capture: Capture) => {
           this.runDone++;
           const error: string = this.persist();
@@ -243,12 +228,9 @@ export struct DigestPage {
       }
       if (saveError.length > 0) {
         this.showError(saveError);
-      } else if (pending > 0 && toModel === 0) {
+      } else if (pending === 0) {
         // Only say the simulated source brought something when it did: items the user
         // already dismissed stay dismissed and are not offered again.
-        this.showInfo(offeredSimulated(this.captures) > 0 ?
-          $r('app.string.digest_run_waiting_for_key', pending) : $r('app.string.digest_waiting_for_key', pending));
-      } else if (pending === 0) {
         this.showInfo(offeredSimulated(this.captures) > 0 ?
           $r('app.string.digest_run_simulated_only') : $r('app.string.digest_nothing_new'));
       } else if (report.failed === 0) {
@@ -326,9 +308,9 @@ export struct DigestPage {
   }
 
   private async retry(capture: Capture): Promise<void> {
-    const key: string = this.settings !== undefined ? this.settings.getApiKey() : '';
+    const key: string = this.modelKey();
     if (key.length === 0) {
-      this.showError($r('app.string.digest_need_key'));
+      this.showError($r('app.string.digest_not_set_up'));
       return;
     }
     if (this.busyId !== '' || this.running) {
@@ -354,58 +336,6 @@ export struct DigestPage {
     const error: string = this.rowErrorId === capture.id ? this.rowErrorText : '';
     const reason: string = capture.suggestion?.rarityReason ?? '';
     return `${capture.id}|${capture.status}|${capture.error ?? ''}|${busy}|${error}|${reason}`;
-  }
-
-  @Builder
-  keySection() {
-    Column({ space: 8 }) {
-      Text($r('app.string.digest_key_label'))
-        .fontSize(14)
-        .fontColor($r('app.color.secondary_text'))
-        .width('100%')
-      if (this.editingKey) {
-        TextInput({ text: this.keyInput, placeholder: $r('app.string.digest_key_placeholder') })
-          .id('apiKeyInput')
-          .type(InputType.Password)
-          .onChange((value: string) => {
-            this.keyInput = value;
-          })
-        Row({ space: 8 }) {
-          Button($r('app.string.digest_key_save'))
-            .id('apiKeySave')
-            .enabled(this.keyInput.trim().length > 0)
-            .onClick(() => {
-              this.saveKey();
-            })
-          if (this.hasKey) {
-            Button($r('app.string.digest_key_cancel'))
-              .backgroundColor($r('app.color.secondary_button'))
-              .fontColor($r('app.color.primary_text'))
-              .onClick(() => {
-                this.keyInput = '';
-                this.editingKey = false;
-              })
-          }
-        }
-      } else {
-        Row({ space: 8 }) {
-          Text(this.keyHint)
-            .id('apiKeyHint')
-            .fontSize(16)
-            .fontColor($r('app.color.primary_text'))
-            .layoutWeight(1)
-          Button($r('app.string.digest_key_change'))
-            .backgroundColor($r('app.color.secondary_button'))
-            .fontColor($r('app.color.primary_text'))
-            .enabled(!this.running)
-            .onClick(() => {
-              this.editingKey = true;
-            })
-        }
-        .width('100%')
-      }
-    }
-    .width('100%')
   }
 
   @Builder
@@ -455,17 +385,21 @@ export struct DigestPage {
   @Builder
   controls() {
     Column({ space: 12 }) {
-      this.keySection()
       this.demoSection()
 
       Button($r('app.string.digest_run'))
         .id('runNight')
         .width('100%')
-        .enabled((this.hasKey || inDemoMode(this.captures)) && !this.running && this.busyId === '')
+        .enabled(!this.running && this.busyId === '')
         .onClick(() => {
           this.runNight();
         })
       Text($r('app.string.digest_run_simulation_note'))
+        .fontSize(12)
+        .fontColor($r('app.color.secondary_text'))
+        .width('100%')
+      Text($r('app.string.digest_model_note'))
+        .id('modelNote')
         .fontSize(12)
         .fontColor($r('app.color.secondary_text'))
         .width('100%')
@@ -508,6 +442,20 @@ export struct DigestPage {
       }
     }
     .width('100%')
+  }
+
+  /** The page title; holding it opens the hidden demo setup. */
+  @Builder
+  titleBar() {
+    Text($r('app.string.digest_title'))
+      .id('digestTitle')
+      .fontSize(24)
+      .fontWeight(FontWeight.Bold)
+      .fontColor($r('app.color.primary_text'))
+      .height('100%')
+      .gesture(LongPressGesture({ duration: SETUP_PRESS_MS }).onAction(() => {
+        this.openSetup();
+      }))
   }
 
   build() {
@@ -563,7 +511,7 @@ export struct DigestPage {
       .height('100%')
       .padding(16)
     }
-    .title($r('app.string.digest_title'))
+    .title(this.titleBar)
     .backgroundColor($r('app.color.page_background'))
     // Leaving mid-run would let the run keep writing to a page that is gone.
     .onBackPressed(() => this.running || this.busyId !== '')
