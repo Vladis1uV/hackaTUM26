@@ -1,5 +1,5 @@
 import { Capture } from '../model/Capture';
-import { ClaudeExtractor } from './ClaudeExtractor';
+import { Extractor } from '../model/Extractor';
 
 /** Outcome of one digest run, for the morning summary. */
 export interface DigestReport {
@@ -14,9 +14,9 @@ export interface DigestReport {
  * not lose the rest, and failed items stay in the inbox for the next run.
  */
 export class DigestService {
-  private readonly extractor: ClaudeExtractor;
+  private readonly extractor: Extractor;
 
-  constructor(extractor: ClaudeExtractor) {
+  constructor(extractor: Extractor) {
     this.extractor = extractor;
   }
 
