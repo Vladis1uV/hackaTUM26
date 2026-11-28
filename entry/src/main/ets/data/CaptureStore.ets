@@ -1,4 +1,5 @@
 import { fileIo } from '@kit.CoreFileKit';
+import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Capture } from '../model/Capture';
 
@@ -31,15 +32,16 @@ export class CaptureStore {
   }
 
   /**
-   * Writes the whole inbox to a temporary file, flushes it, then renames it over the
-   * real file. A failed or interrupted save therefore leaves the previous inbox intact.
+   * Writes the whole inbox to a temporary file, checks that every byte was written,
+   * flushes it, then renames it over the real file. A failed, short or interrupted save
+   * therefore leaves the previous inbox intact.
    */
   save(captures: Capture[]): void {
     const tempPath: string = `${this.path}.tmp`;
     const file: fileIo.File = fileIo.openSync(tempPath,
       fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
     try {
-      fileIo.writeSync(file.fd, JSON.stringify(captures));
+      this.writeFully(file.fd, JSON.stringify(captures));
       fileIo.fsyncSync(file.fd);
     } catch (e) {
       fileIo.closeSync(file);
@@ -48,6 +50,23 @@ export class CaptureStore {
     }
     fileIo.closeSync(file);
     fileIo.renameSync(tempPath, this.path);
+  }
+
+  /**
+   * writeSync may write fewer bytes than asked without throwing. Keep writing until the
+   * whole snapshot is on disk, and fail rather than let a truncated file replace the inbox.
+   */
+  private writeFully(fd: number, text: string): void {
+    const encoded: Uint8Array = util.TextEncoder.create('utf-8').encodeInto(text);
+    const bytes: ArrayBuffer = encoded.buffer.slice(encoded.byteOffset, encoded.byteOffset + encoded.byteLength);
+    let offset: number = 0;
+    while (offset < bytes.byteLength) {
+      const written: number = fileIo.writeSync(fd, bytes.slice(offset));
+      if (written <= 0) {
+        throw new Error(`Inbox write stopped after ${offset} of ${bytes.byteLength} bytes.`);
+      }
+      offset += written;
+    }
   }
 
   private removeQuietly(path: string): void {
