@@ -15,6 +15,11 @@ export const OPENAI_MODEL: string = 'gpt-6-luna';
 const REASONING_EFFORT: string = 'low';
 // Reasoning tokens count against this limit too; the answer itself is a few hundred tokens.
 const MAX_OUTPUT_TOKENS: number = 4000;
+// A 429 with one of these is a billing or quota limit, which a retry cannot lift
+// (https://developers.openai.com/api/docs/guides/error-codes).
+const QUOTA_CODES: string[] = ['credit_balance_exhausted', 'organization_spend_limit_exceeded',
+  'project_spend_limit_exceeded', 'organization_usage_limit_exceeded'];
+const QUOTA_TYPE: string = 'insufficient_quota';
 /** BusinessError code of `http.request` for "Operation timeout" (@ohos.net.http). */
 export const HTTP_TIMEOUT_CODE: number = 2300028;
 
@@ -35,6 +40,8 @@ export interface OpenAiIncompleteDetails {
 
 export interface OpenAiError {
   message?: string;
+  type?: string;
+  code?: string;
 }
 
 export interface OpenAiResponse {
@@ -100,6 +107,11 @@ export function parseOpenAiAnswer(raw: string, now: Date): Suggestion {
     const detail: string = parsed.error?.message ?? '';
     throw new ExtractionError(`The model could not answer. ${detail}`.trim(), true);
   }
+  // Only a finished response is trusted: a cancelled or still running one, or one without a
+  // status, can carry text that looks complete.
+  if (parsed.status !== 'completed') {
+    throw new ExtractionError('The model answer was not finished.', true);
+  }
   let text: string = '';
   for (let i = 0; i < contents.length; i++) {
     if (contents[i].type === 'output_text' && typeof contents[i].text === 'string') {
@@ -138,20 +150,32 @@ export function describeOpenAiFailure(status: number, raw: string): ExtractionEr
     return new ExtractionError('The demo setup is incomplete: the OpenAI API key was rejected (401). ' +
       'Check it on the Demo setup screen.', false);
   }
+  const error: OpenAiError = errorOf(raw);
   if (status === 429) {
-    return new ExtractionError('The model is rate limited or out of quota (429). Try again later.', true);
+    if (QUOTA_CODES.includes(error.code ?? '') || error.type === QUOTA_TYPE) {
+      return new ExtractionError('The OpenAI account behind the key has no credit or quota left (429). ' +
+        'Trying again will not help until its billing is fixed.', false);
+    }
+    return new ExtractionError('The model is rate limited (429). Try again later.', true);
   }
   if (status >= 500) {
     return new ExtractionError(`The model service had an error (${status}). Try again later.`, true);
   }
-  let detail: string = '';
+  return new ExtractionError(`Model request failed (${status}). ${error.message ?? ''}`.trim(), false);
+}
+
+/** The `error` object of a failure body, or an empty one when the body has none. */
+function errorOf(raw: string): OpenAiError {
+  const empty: OpenAiError = {};
   try {
     const parsed: OpenAiResponse = JSON.parse(raw) as OpenAiResponse;
-    detail = parsed?.error?.message ?? '';
+    if (parsed !== null && typeof parsed === 'object' && parsed.error !== undefined && parsed.error !== null) {
+      return parsed.error;
+    }
   } catch (e) {
-    detail = '';
+    return empty;
   }
-  return new ExtractionError(`Model request failed (${status}). ${detail}`.trim(), false);
+  return empty;
 }
 
 /** The error for a request that got no HTTP answer at all. */
