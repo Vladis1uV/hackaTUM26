@@ -1,6 +1,9 @@
 import { textRecognition } from '@kit.CoreVisionKit';
 import { image } from '@kit.ImageKit';
 import { fileIo } from '@kit.CoreFileKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const TAG: string = 'OcrService';
 
 /** On-device text recognition (Core Vision Kit). Not available on the emulator. */
 export class OcrService {
@@ -18,21 +21,42 @@ export class OcrService {
       }
     }
     const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+    let source: image.ImageSource | undefined = undefined;
     let pixelMap: image.PixelMap | undefined = undefined;
     try {
-      const source: image.ImageSource = image.createImageSource(file.fd);
-      pixelMap = await source.createPixelMap();
-      await source.release();
-    } finally {
-      await fileIo.close(file);
-    }
-    try {
-      const info: textRecognition.VisionInfo = { pixelMap: pixelMap };
+      source = image.createImageSource(file.fd);
+      const decoded: image.PixelMap = await source.createPixelMap();
+      pixelMap = decoded;
+      const info: textRecognition.VisionInfo = { pixelMap: decoded };
       const config: textRecognition.TextRecognitionConfiguration = { isDirectionDetectionSupported: true };
       const result: textRecognition.TextRecognitionResult = await textRecognition.recognizeText(info, config);
       return result.value.trim();
     } finally {
-      await pixelMap.release();
+      // Every native resource gets its own release attempt: a failure while decoding or
+      // while releasing one of them must not leave the others held.
+      const heldPixelMap: image.PixelMap | undefined = pixelMap;
+      const heldSource: image.ImageSource | undefined = source;
+      await this.releaseQuietly('pixel map', async (): Promise<void> => {
+        if (heldPixelMap !== undefined) {
+          await heldPixelMap.release();
+        }
+      });
+      await this.releaseQuietly('image source', async (): Promise<void> => {
+        if (heldSource !== undefined) {
+          await heldSource.release();
+        }
+      });
+      await this.releaseQuietly('file', async (): Promise<void> => {
+        await fileIo.close(file);
+      });
+    }
+  }
+
+  private async releaseQuietly(what: string, release: () => Promise<void>): Promise<void> {
+    try {
+      await release();
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'could not release %{public}s: %{public}s', what, JSON.stringify(e));
     }
   }
 }
