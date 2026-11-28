@@ -1,5 +1,7 @@
 import answerParserTest from './AnswerParser.test';
 import fixturesTest from './Fixtures.test';
+import oneRetryTest from './OneRetry.test';
+import openAiProtocolTest from './OpenAiProtocol.test';
 
 /**
  * Suites of the `understanding` track. Import each suite of this folder and call it here.
@@ -7,4 +9,6 @@ import fixturesTest from './Fixtures.test';
 export default function understandingSuites() {
   answerParserTest();
   fixturesTest();
+  openAiProtocolTest();
+  oneRetryTest();
 }
