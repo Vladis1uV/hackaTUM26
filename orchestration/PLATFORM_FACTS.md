@@ -13,6 +13,7 @@ documentation. Add a line when you verify something; say how you verified it.
 | Agent reminders (`reminderAgentManager`) fail for an ordinary app | probe app |
 | A Calendar Kit event with a reminder is created | probe app |
 | Notifications are published after the user allows them | probe app |
+| The signed debug build of this app installs and launches | `devecocli run`, 2026-11-28 |
 
 ## Verified on the emulator
 

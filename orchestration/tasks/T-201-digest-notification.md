@@ -17,7 +17,8 @@ opens the app.
 - [ ] No notification when nothing was processed.
 - [ ] If the user has not allowed notifications, the service reports that instead of throwing.
 - [ ] `devecocli build` passes.
-- [ ] Checked on: device.
+- [ ] Checked on: build and tests by the owner.
+- [ ] Device check on the pull request by @Vladis1uV: the notification appears and opens the app.
 
 ## Out of scope
 Calling the service from the UI (that is a `ui` task), agent reminders, background scheduling.

@@ -7,7 +7,7 @@ how they stay out of each other's way, and it is the evidence for `AI_WORKFLOW.m
 
 | Role | Who | Does | Does not |
 | --- | --- | --- | --- |
-| Orchestrator | one agent session, run by the conductor | writes the spec, contracts and tasks; reviews reports and PRs; writes checkpoints | write feature code |
+| Orchestrator | one agent session, run by @Vladis1uV | writes the spec, contracts and tasks; reviews reports and PRs; writes checkpoints | write feature code |
 | Worker | one agent session per task, run by the track owner | implements exactly one task inside its track's paths | edit shared files or another track |
 | Human owner | the teammate running the agent | reviews the diff, tests on the device, merges | hand the agent a task that has no task file |
 
@@ -17,10 +17,17 @@ Path ownership is in [`AGENTS.md`](../AGENTS.md#ownership). A worker edits only 
 
 | Track | Scope | Owner |
 | --- | --- | --- |
-| `ui` | screens, components, text resources, entry points for user input | @Ush1su |
+| `ui` | screens, components, text resources, entry points for user input | @Vladis1uV |
 | `understanding` | turning a saved photo or note into structured meaning | @Arsen1y24 |
 | `actions` | storage, the digest run, calendar and notifications | @TalaMoana |
-| `conductor` | spec, contracts, shared config, tests, CI, README, submission | @Vladis1uV |
+| `conductor` | spec, contracts, shared config, tests, CI, README, submission | @Ush1su |
+
+## The phone
+
+The team has one device (HUAWEI Pura 70) and it stays with @Vladis1uV. Every task whose
+work needs the device is assigned to him. Tasks owned by others are verified by build and
+tests; where a device check is still required before merge, the task says so and
+@Vladis1uV runs it on the pull request and writes the result there.
 
 ## The loop
 
