@@ -1,4 +1,5 @@
 import { Capture, Suggestion, SuggestionKind } from '../../model/Capture';
+import { isFollowUpKind, scoreFollowUp } from './FollowUp';
 
 /**
  * How unusual a finding is for this user.
@@ -91,6 +92,15 @@ export function scoreRarity(finding: Suggestion, history: Capture[]): RarityScor
 }
 
 /**
+ * Scores any finding with the rule that fits its kind: missed calls and unanswered messages
+ * by how often the user followed up before (see FollowUp), everything else by how uncommon
+ * its kind is.
+ */
+export function scoreFinding(finding: Suggestion, history: Capture[]): RarityScore {
+  return isFollowUpKind(finding) ? scoreFollowUp(finding, history) : scoreRarity(finding, history);
+}
+
+/**
  * The history a capture is measured against: everything saved before it, without the
  * capture itself. Later items are left out, so the score of a capture does not change when
  * something new is saved after it.
@@ -112,7 +122,7 @@ export function applyRarity(captures: Capture[]): number {
     if (capture.status !== 'digested' || suggestion === undefined || suggestion.rarity !== undefined) {
       continue;
     }
-    const result: RarityScore = scoreRarity(suggestion, historyOf(capture, captures));
+    const result: RarityScore = scoreFinding(suggestion, historyOf(capture, captures));
     suggestion.rarity = result.score;
     suggestion.rarityReason = result.reason;
     scored++;
