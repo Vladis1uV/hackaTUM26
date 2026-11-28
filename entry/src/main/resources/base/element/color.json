@@ -27,6 +27,18 @@
     {
       "name": "secondary_button",
       "value": "#E4E4E4"
+    },
+    {
+      "name": "demo_label_text",
+      "value": "#6A3D00"
+    },
+    {
+      "name": "demo_label_background",
+      "value": "#FFE7C2"
+    },
+    {
+      "name": "stands_out_text",
+      "value": "#0B57D0"
     }
   ]
 }

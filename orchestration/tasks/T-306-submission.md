@@ -17,6 +17,7 @@ Everything the organisers require exists and was produced from `main`.
 - [ ] The demo is recorded on the phone following `docs/demo-script.md`, with simulated parts labelled on screen and in the narration.
 - [ ] The README is true for the final `main`: what runs on the emulator, what needs the phone, what is simulated.
 - [ ] No signing material, key or personal data is in the repository history.
+- [ ] The submitted `.hap` contains no API key: installed fresh, the night run reports that the demo is not set up.
 - [ ] Checked on: device.
 
 ## Out of scope

@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Arsen1y24
-- Status: to do
+- Status: done
 - Depends on: none. T-106 and T-005 wait for this.
 
 ## Goal
