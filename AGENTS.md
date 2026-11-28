@@ -53,6 +53,30 @@ to a type in `ets/model/`.
 generates them. Never commit the `signingConfigs` block. If the file shows as modified
 only because of signing, leave it out of your commit.
 
+### Unit tests
+
+Run the local unit tests with one command from the repository root:
+
+```
+node scripts/unit-test.mjs
+```
+
+It needs DevEco Studio but no device or emulator. Use this command rather than `hvigorw test`
+directly: hvigor reports `BUILD SUCCESSFUL` and exits with 0 even when a test fails, and the
+script turns failed tests into a non-zero exit code. If DevEco Studio is not in its default
+location, set `DEVECO_HOME` to the installation (on macOS, the `Contents` folder). The script
+fills in whatever the shell is missing from that installation (PATH entries, `DEVECO_SDK_HOME`,
+`JAVA_HOME`) and keeps what is already set.
+
+- Tests live in `entry/src/test/<track>/` and use `@ohos/hypium`. Name files `*.test.ets`.
+- To add a suite, import it in your track's `entry/src/test/<track>/Suites.test.ets` and call
+  it there. `entry/src/test/List.test.ets` is shared and already calls every track.
+- Local tests run on the development machine, so they can cover plain logic only. Anything
+  that needs a Kit, a context or a permission is checked on the device.
+- Run the tests before a push that changes code with tests, in addition to `devecocli build`.
+- The script's own logic is checked with `node --test scripts/*.test.mjs`; run it after
+  changing anything under `scripts/`.
+
 ## Non-Negotiable Submission Constraints
 
 These constraints apply to the completed submission. Intermediate work does not need to address all of them at once. Do not block or expand the current task to resolve a submission constraint unless the requested work depends on it, violates it, or would make it materially harder to satisfy later.
