@@ -245,9 +245,9 @@ AI is part of the product: a cloud model turns the text a person saved into a su
   - Text recognition is not part of this: it runs on the phone (Core Vision Kit).
 - Inference flow: hybrid.
   - On the phone: text is recognised in a photo or screenshot, or typed as a note.
-  - Remote: when the user starts the night run, one request is sent per saved item. It holds the instructions, the item's text (cut to 6,000 characters), the day the text was saved and the current day. The answer is JSON that follows a fixed schema: kind, title, start, end, location, summary, actionable, confidence.
+  - Remote: when the user starts the night run, one request is sent per saved item, and a second one with the same content when the first fails in a way that may pass (see "Failure and fallback behavior"). It holds the instructions, the item's text (cut to 6,000 characters), the day the text was saved and the current day. The answer is JSON that follows a fixed schema: kind, title, start, end, location, summary, actionable, confidence.
   - On the phone again: the answer is validated, the suggestion is scored for rarity by plain rules without a model, and an accepted suggestion becomes a calendar event.
-  - The simulated calls and messages and the mock history are built in already understood and are never sent to the model.
+  - The simulated calls and messages and the mock history are built in already understood, so the night run does not send them to the model.
 - Data handling and privacy:
   - Only text leaves the phone: the text recognised in a photo or screenshot, or a note as typed, with the two dates above. Images stay on the phone. The request body holds no capture id and no device data.
   - The text goes to the provider of the cloud model, a third party. On `main` today that is Anthropic, because the only extractor in the code calls the Anthropic API. Once the OpenAI extractor is wired in, it is OpenAI. The app does not control what the provider keeps; that follows the provider's terms for its API.
@@ -259,7 +259,7 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 - Failure and fallback behavior. This is how the code on `main` behaves; task T-106 requires the same of the OpenAI extractor.
   - No key: the night run does not start and the page asks for a key. In demo mode it runs without one: it adds the simulated calls and messages and leaves the user's own items waiting. After T-005 and T-106 the message will name the "Demo setup" screen instead.
   - A rejected key, a rate limit, a server error or a network error each give a message that can be shown. A rate limit, a server error and a network error, which includes a timeout (15 seconds to connect, 90 seconds to answer), are retried once.
-  - An answer that is not JSON, does not match the schema, is cut off or is a refusal never becomes a suggestion. The item is marked as not understood with the reason.
+  - An answer that is not JSON, does not match the schema, is cut off or is a refusal never becomes a suggestion. Except for a refusal, the request is sent once more first. If that fails too, the item is marked as not understood with the reason.
   - A date that does not exist is dropped, and so is an end that is not after the start. A suggestion counts as actionable only when its start is a real date in the future, and text without a clear kind is never actionable. Only an actionable suggestion can go into the calendar.
   - One failed item does not stop the run. It stays in the inbox with its error, can be retried from its row, and is tried again in the next run.
   - Offline: every request fails with a network error and every item stays in the inbox. Text recognition still works. There is no offline substitute for the model.

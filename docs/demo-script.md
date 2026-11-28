@@ -24,8 +24,8 @@ They follow from the organisers' judging criteria for the demonstration:
 ## Before recording
 
 - [ ] The build from `main` is installed on the phone and the OpenAI API key is saved on
-      the hidden "Demo setup" screen. The README says how to reach it ("Demo setup: the
-      model key").
+      the hidden "Demo setup" screen (README, "Demo setup: the model key"; how to reach
+      the screen is added there with task T-005).
 - [ ] The phone is online. A second network (a hotspot from another phone) is ready.
 - [ ] Notifications and calendar access: decide whether the permission dialogs are part of
       the take. If not, grant them in a rehearsal run first.

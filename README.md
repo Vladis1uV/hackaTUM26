@@ -154,8 +154,9 @@ saved, one step is needed on the device:
 
 On `main` today this step cannot be done yet: the key field is still at the top of the
 digest page and labelled "Claude API key", and a key entered there is used with the
-Anthropic API. The extractor for the OpenAI model is task T-106. Without a key the night run does not start and says that a key is missing; in demo
-mode it adds the simulated calls and messages and leaves your own items waiting.
+Anthropic API. The extractor for the OpenAI model is task T-106. Without a key the button
+for the night run is switched off. In demo mode it works without one: the run adds the
+simulated calls and messages and leaves your own items waiting.
 
 ## What runs on the emulator and what needs a device
 
@@ -219,14 +220,14 @@ morning:
 
 Design points:
 
-- **What leaves the device.** The text of every capture is sent to the cloud model: the
+- **What leaves the device.** The text of every capture the user saved is sent to the cloud model: the
   text recognised in a photo or screenshot, and the text of a typed note. Each request
   also carries the day the text was saved and the current day. Photos and screenshots
   themselves are never uploaded. The text goes to the provider of the cloud model, a
   third party. On `main` today that is Anthropic, because the only extractor in the code
   calls the Anthropic API. Once the OpenAI extractor (task T-106) is wired in, it is
   OpenAI. The simulated calls and messages and the mock history are not
-  sent. The API key is sent to the model's API with each request
+  sent: they are built in already understood. The API key is sent to the model's API with each request
   and nowhere else. It is stored in device preferences, and the app's backup is
   limited to its files directories, so the key is not part of a system backup.
 - **Wrong model output.** The answer must match a JSON schema. Dates are then checked as
@@ -252,9 +253,9 @@ AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
   it was saved and the current day; it goes to the model's provider, a third party, and
   images stay on the phone. A failed request never becomes a suggestion: the item stays
   in the inbox with its error and can be retried.
-  The app presents the model as a system model that is simulated through the cloud, and
-  the key is entered once on a hidden screen; see
-  [Demo setup](#demo-setup-the-model-key).
+  The team also decided that the app will present the model as a system model that is
+  simulated through the cloud, and that the key will be entered once on a hidden screen;
+  see [Demo setup](#demo-setup-the-model-key).
   On `main` today the switch is half done. The digest depends on an extractor interface
   that names no provider, and the OpenAI key has its own setting, but the only extractor
   in the code calls the Anthropic Messages API and the digest page still asks for a
@@ -322,8 +323,9 @@ development machines, the emulator or, for report T-200, the phone.
 - Local unit tests run on the development machine in about five seconds, without a device,
   and the test runtime follows the `TZ` environment variable, which made the
   daylight-saving cases testable (*report T-300*).
-- Renaming a file inside the app sandbox, also over an existing file, worked on the
-  emulator on the first try (*reports T-202, T-204*).
+- Renaming a file inside the app sandbox worked on the emulator on the first try
+  (*report T-204*). Saving over an existing inbox file worked there too (*report T-202*)
+  and on the phone (*report T-200*).
 
 ## Repository map
 
