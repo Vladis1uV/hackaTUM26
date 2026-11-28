@@ -1,6 +1,7 @@
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { Suggestion, SUGGESTION_KINDS } from '../model/Capture';
+import { Extractor } from '../model/Extractor';
 import { ClaudeResponse, parseAnswer } from './understanding/AnswerParser';
 import { ExtractionError } from './understanding/ExtractionError';
 
@@ -61,7 +62,7 @@ const SYSTEM_PROMPT: string = 'You turn text that a person saved on their phone 
  * Cloud stand-in for the model that is meant to run inside the OS later.
  * Only recognised text leaves the device, never the photo.
  */
-export class ClaudeExtractor {
+export class ClaudeExtractor implements Extractor {
   /**
    * @param savedAt when the user saved the text; the reference for relative dates.
    * @param now the current time; decides whether the result is still actionable.
