@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { judgeResults } from './unit-test-result.mjs';
 
 const MODULE = 'entry';
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,23 +63,6 @@ function buildEnvironment() {
   return env;
 }
 
-function parseResults(text) {
-  const failed = [];
-  let suite = '';
-  let test = '';
-  for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith('class=')) {
-      suite = line.substring('class='.length);
-    } else if (line.startsWith('test=')) {
-      test = line.substring('test='.length);
-    } else if (line.startsWith('result=') && line !== 'result=Success') {
-      failed.push(`${suite} > ${test} (${line.substring('result='.length)})`);
-    }
-  }
-  const summary = /Tests run: (\d+), Failure: (\d+), Error: (\d+), Pass: (\d+), Ignore: (\d+)/.exec(text);
-  return { failed, summary };
-}
-
 // A result file from an earlier run must never be read as the result of this one.
 rmSync(resultFile, { force: true });
 
@@ -102,18 +86,8 @@ if (!existsSync(resultFile)) {
   process.exit(2);
 }
 
-const { failed, summary } = parseResults(readFileSync(resultFile, 'utf8'));
-if (!summary) {
-  console.error('unit-test: the result file has no summary line; treating the run as failed.');
-  process.exit(2);
+const verdict = judgeResults(readFileSync(resultFile, 'utf8'));
+for (const line of verdict.lines) {
+  console.log(`unit-test: ${line}`);
 }
-const [, total, failures, errors, passed, ignored] = summary.map(Number);
-console.log(`\nunit-test: ${total} run, ${passed} passed, ${failures} failed, ${errors} errors, ${ignored} ignored`);
-for (const name of failed) {
-  console.log(`unit-test: FAILED ${name}`);
-}
-if (total === 0) {
-  console.error('unit-test: no test ran.');
-  process.exit(1);
-}
-process.exit(failures + errors > 0 || failed.length > 0 ? 1 : 0);
+process.exit(verdict.ok ? 0 : 1);
