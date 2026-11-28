@@ -1,5 +1,7 @@
 import { Capture } from '../model/Capture';
 import { canAddToCalendar, suggestionWhen } from './DigestFormat';
+import { DemoChip } from './DemoChip';
+import { standsOut } from '../services/actions/Rarity';
 
 /** What a row of the digest can ask its page to do. */
 export interface DigestRowActions {
@@ -34,6 +36,7 @@ function detailLine(label: ResourceStr, value: string, empty: ResourceStr) {
 @Builder
 export function DigestRow(capture: Capture, busy: boolean, rowError: string, actions: DigestRowActions) {
   Column({ space: 6 }) {
+    DemoChip(capture)
     if (capture.status === 'failed') {
       Text($r('app.string.digest_failed_title'))
         .fontSize(16)
@@ -59,6 +62,14 @@ export function DigestRow(capture: Capture, busy: boolean, rowError: string, act
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       detailLine($r('app.string.digest_when'), suggestionWhen(capture.suggestion), $r('app.string.digest_no_date'))
       detailLine($r('app.string.digest_where'), capture.suggestion.location, $r('app.string.digest_no_place'))
+      if (capture.suggestion.rarityReason !== undefined && capture.suggestion.rarityReason.length > 0) {
+        // Why this item is (or is not) unusual for the user; the unusual ones are listed first.
+        Text(capture.suggestion.rarityReason)
+          .fontSize(14)
+          .fontWeight(standsOut(capture.suggestion.rarity ?? 0) ? FontWeight.Medium : FontWeight.Normal)
+          .fontColor(standsOut(capture.suggestion.rarity ?? 0) ?
+            $r('app.color.stands_out_text') : $r('app.color.secondary_text'))
+      }
       if (capture.suggestion.summary.length > 0) {
         Text(capture.suggestion.summary)
           .fontSize(14)
@@ -66,7 +77,9 @@ export function DigestRow(capture: Capture, busy: boolean, rowError: string, act
       }
 
       if (capture.status === 'digested') {
-        if (!canAddToCalendar(capture.suggestion)) {
+        // Calls and messages are followed up, not scheduled, so the calendar hint would only be noise there.
+        if (!canAddToCalendar(capture.suggestion) && capture.suggestion.kind !== 'call' &&
+          capture.suggestion.kind !== 'message') {
           Text($r('app.string.digest_not_actionable'))
             .fontSize(13)
             .fontColor($r('app.color.secondary_text'))
