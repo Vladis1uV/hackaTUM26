@@ -1,6 +1,6 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings } from '../data/Settings';
-import { maskedKey } from '../components/DigestFormat';
+import { cleanApiKey, maskedKey } from '../components/DigestFormat';
 
 const TAG: string = 'DemoSetupPage';
 
@@ -48,8 +48,15 @@ export struct DemoSetupPage {
   }
 
   private async save(): Promise<void> {
-    const value: string = this.keyInput.trim();
-    if (this.settings === undefined || value.length === 0) {
+    if (this.settings === undefined || this.keyInput.trim().length === 0) {
+      return;
+    }
+    // A pasted key can pick up spaces or letters changed by the keyboard; OpenAI then rejects
+    // it with a bare "400 Bad Request". Clean what is safe to clean and refuse the rest.
+    const value: string = cleanApiKey(this.keyInput);
+    if (value.length === 0) {
+      this.notice = $r('app.string.setup_key_invalid');
+      this.noticeIsError = true;
       return;
     }
     try {

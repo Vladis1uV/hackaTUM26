@@ -275,6 +275,10 @@
     {
       "name": "setup_key_saved",
       "value": "Key saved. The night run now uses the system model."
+    },
+    {
+      "name": "setup_key_invalid",
+      "value": "This is not a valid key: it contains characters no API key has, for example a letter changed by the keyboard. Copy the key again and paste it without editing it. Nothing was saved."
     }
   ]
 }
