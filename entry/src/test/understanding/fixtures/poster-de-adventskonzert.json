@@ -1,0 +1,26 @@
+{
+  "id": "poster-de-adventskonzert",
+  "covers": [
+    "german event poster",
+    "year missing"
+  ],
+  "note": "German poster without a year: the next 13 December on or after the day it was saved is in 2026. The title stays in German.",
+  "source": "photo",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "Adventskonzert\ndes Kammerchors Lindenhof\n\nSonntag, 13. Dezember\n17 Uhr\nStadtkirche am Markt\n\nWerke von Bach, Praetorius\nund Rheinberger\n\nEintritt frei  -  Spenden erbeten\n*",
+  "expected": {
+    "kind": "event",
+    "title": "Adventskonzert des Kammerchors Lindenhof",
+    "titleKeywords": [
+      "adventskonzert"
+    ],
+    "start": "2026-12-13T17:00",
+    "end": "",
+    "location": "Stadtkirche am Markt",
+    "locationKeywords": [
+      "stadtkirche"
+    ],
+    "actionable": true
+  }
+}
