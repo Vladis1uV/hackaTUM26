@@ -2,7 +2,7 @@
 
 - Track: actions (device verification, done by the phone holder)
 - Owner: @Vladis1uV
-- Status: to do
+- Status: done
 - Depends on: none for the first five checks; T-204 for the set-aside check
 
 ## Goal

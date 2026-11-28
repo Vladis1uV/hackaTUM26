@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: to do
+- Status: done
 - Depends on: none (T-002, T-202 and T-203 are merged)
 
 ## Goal
