@@ -33,7 +33,10 @@ export function isLocalDateTime(value: string): boolean {
   return LOCAL_DATE_TIME.test(value);
 }
 
-/** Parses 2026-12-12T20:00 as device-local time. Returns -1 when the value is not valid. */
+/**
+ * Parses 2026-12-12T20:00 as device-local time. Returns -1 when the value is not a real
+ * local date and time.
+ */
 export function localDateTimeToMillis(value: string): number {
   if (!isLocalDateTime(value)) {
     return -1;
@@ -46,8 +49,11 @@ export function localDateTimeToMillis(value: string): number {
   if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) {
     return -1;
   }
+  // Date silently normalises impossible values (30 February, or a local time skipped by a
+  // daylight-saving change), so every component must survive the round trip unchanged.
   const date: Date = new Date(year, month - 1, day, hour, minute);
-  if (date.getMonth() !== month - 1 || date.getDate() !== day) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day ||
+    date.getHours() !== hour || date.getMinutes() !== minute) {
     return -1;
   }
   return date.getTime();
