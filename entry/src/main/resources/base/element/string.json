@@ -85,34 +85,6 @@
       "value": "Morning digest"
     },
     {
-      "name": "digest_key_label",
-      "value": "Claude API key (kept only on this phone)"
-    },
-    {
-      "name": "digest_key_placeholder",
-      "value": "Paste your API key"
-    },
-    {
-      "name": "digest_key_save",
-      "value": "Save key"
-    },
-    {
-      "name": "digest_key_cancel",
-      "value": "Cancel"
-    },
-    {
-      "name": "digest_key_change",
-      "value": "Change"
-    },
-    {
-      "name": "digest_key_saved",
-      "value": "API key saved."
-    },
-    {
-      "name": "digest_need_key",
-      "value": "Save an API key first."
-    },
-    {
       "name": "digest_run",
       "value": "Run the night now (simulation)"
     },
@@ -245,10 +217,6 @@
       "value": "Nothing of yours to look at; the simulated calls and messages were added."
     },
     {
-      "name": "digest_run_waiting_for_key",
-      "value": "The simulated calls and messages were added. %d of your own items wait for a model key."
-    },
-    {
       "name": "pick_screenshot",
       "value": "Save a screenshot"
     },
@@ -269,8 +237,48 @@
       "value": "Message"
     },
     {
-      "name": "digest_waiting_for_key",
-      "value": "Nothing new from the simulated source. %d of your own items wait for a model key."
+      "name": "digest_not_set_up",
+      "value": "The demo is not set up: the system model has no key yet. It is entered once on the Demo setup screen."
+    },
+    {
+      "name": "digest_model_note",
+      "value": "Simulation: the system model is stood in for by an OpenAI model in the cloud. The text of your notes and the text recognised in photos and screenshots are sent to it, with two dates; the images stay on the phone."
+    },
+    {
+      "name": "setup_title",
+      "value": "Demo setup"
+    },
+    {
+      "name": "setup_explanation",
+      "value": "For the demo, the system model is simulated by an OpenAI model in the cloud. The text of notes and the text recognised in photos and screenshots are sent to it, with two dates; the images never leave the phone. The key entered here is stored on this phone and sent only to OpenAI, to authenticate those requests."
+    },
+    {
+      "name": "setup_key_label",
+      "value": "OpenAI API key"
+    },
+    {
+      "name": "setup_key_placeholder",
+      "value": "Paste the OpenAI API key"
+    },
+    {
+      "name": "setup_key_save",
+      "value": "Save key"
+    },
+    {
+      "name": "setup_key_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "setup_key_change",
+      "value": "Change"
+    },
+    {
+      "name": "setup_key_saved",
+      "value": "Key saved. The night run now uses the system model."
+    },
+    {
+      "name": "setup_key_invalid",
+      "value": "This is not a valid key: it contains characters no API key has, for example a letter changed by the keyboard. Copy the key again and paste it without editing it. Nothing was saved."
     }
   ]
 }

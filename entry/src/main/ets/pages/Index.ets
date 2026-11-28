@@ -5,7 +5,8 @@ import { Capture, CaptureSource } from '../model/Capture';
 import { CaptureStore } from '../data/CaptureStore';
 import { OcrService } from '../services/OcrService';
 import { CaptureRow } from '../components/CaptureRow';
-import { DigestPage } from './DigestPage';
+import { DigestPage, SETUP_ROUTE } from './DigestPage';
+import { DemoSetupPage } from './DemoSetupPage';
 import { inDemoMode, realCaptures } from '../components/DemoLabels';
 
 const TAG: string = 'TodayPage';
@@ -153,7 +154,9 @@ struct Index {
   @Builder
   routes(name: string) {
     if (name === DIGEST_ROUTE) {
-      DigestPage({ store: this.store })
+      DigestPage({ store: this.store, pages: this.pages })
+    } else if (name === SETUP_ROUTE) {
+      DemoSetupPage()
     }
   }
 
