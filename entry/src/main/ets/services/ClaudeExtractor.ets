@@ -1,6 +1,10 @@
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { localDateTimeToMillis, Suggestion } from '../model/Capture';
+import { Suggestion } from '../model/Capture';
+import { ClaudeResponse, parseAnswer } from './understanding/AnswerParser';
+import { ExtractionError } from './understanding/ExtractionError';
+
+export { ExtractionError } from './understanding/ExtractionError';
 
 const ENDPOINT: string = 'https://api.anthropic.com/v1/messages';
 const API_VERSION: string = '2026-10-21';
@@ -39,33 +43,6 @@ const SYSTEM_PROMPT: string = 'You turn text that a person saved on their phone 
   '- actionable: true only when start is filled and lies after the current date.\n' +
   '- confidence: how sure you are about title and start taken together.\n' +
   'Do not invent facts that are not in the text. Unknown text fields stay empty.';
-
-interface ClaudeContentBlock {
-  type: string;
-  text?: string;
-}
-
-interface ClaudeError {
-  type?: string;
-  message?: string;
-}
-
-interface ClaudeResponse {
-  type?: string;
-  stop_reason?: string;
-  content?: ClaudeContentBlock[];
-  error?: ClaudeError;
-}
-
-/** A failure the UI can show as-is. */
-export class ExtractionError extends Error {
-  retryable: boolean;
-
-  constructor(message: string, retryable: boolean) {
-    super(message);
-    this.retryable = retryable;
-  }
-}
 
 /**
  * Cloud stand-in for the model that is meant to run inside the OS later.
@@ -139,7 +116,7 @@ export class ClaudeExtractor {
       if (status !== 200) {
         throw new ExtractionError(this.describeHttpFailure(status, raw), status === 429 || status >= 500);
       }
-      return this.parse(raw, now);
+      return parseAnswer(raw, now);
     } finally {
       client.destroy();
     }
@@ -160,61 +137,5 @@ export class ClaudeExtractor {
       return 'The model is rate limited (429). Try again in a minute.';
     }
     return `Model request failed (${status}). ${detail}`.trim();
-  }
-
-  private parse(raw: string, now: Date): Suggestion {
-    let parsed: ClaudeResponse;
-    try {
-      parsed = JSON.parse(raw) as ClaudeResponse;
-    } catch (e) {
-      throw new ExtractionError('The model returned something that is not JSON.', true);
-    }
-    if (parsed.stop_reason === 'refusal') {
-      throw new ExtractionError('The model declined to analyse this text.', false);
-    }
-    if (parsed.stop_reason === 'max_tokens') {
-      throw new ExtractionError('The model answer was cut off.', true);
-    }
-    const blocks: ClaudeContentBlock[] = parsed.content ?? [];
-    let text: string = '';
-    for (let i = 0; i < blocks.length; i++) {
-      if (blocks[i].type === 'text' && blocks[i].text !== undefined) {
-        text = blocks[i].text as string;
-        break;
-      }
-    }
-    if (text.length === 0) {
-      throw new ExtractionError('The model returned no answer.', true);
-    }
-    let suggestion: Suggestion;
-    try {
-      suggestion = JSON.parse(text) as Suggestion;
-    } catch (e) {
-      throw new ExtractionError('The model answer could not be read.', true);
-    }
-    return this.sanitise(suggestion, now);
-  }
-
-  /**
-   * The model can return a date that has the right shape but does not exist, or call a
-   * past event actionable. Dates are checked as real local date-times here, so a
-   * suggestion marked actionable can always be put into the calendar.
-   */
-  private sanitise(suggestion: Suggestion, now: Date): Suggestion {
-    const startMillis: number = localDateTimeToMillis(suggestion.start ?? '');
-    const endMillis: number = localDateTimeToMillis(suggestion.end ?? '');
-    const start: string = startMillis >= 0 ? suggestion.start : '';
-    const end: string = startMillis >= 0 && endMillis > startMillis ? suggestion.end : '';
-    const clean: Suggestion = {
-      kind: suggestion.kind ?? 'other',
-      title: (suggestion.title ?? '').trim(),
-      start: start,
-      end: end,
-      location: (suggestion.location ?? '').trim(),
-      summary: (suggestion.summary ?? '').trim(),
-      actionable: suggestion.actionable === true && startMillis > now.getTime(),
-      confidence: suggestion.confidence ?? 'low'
-    };
-    return clean;
   }
 }
