@@ -57,16 +57,15 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 | --- | --- | --- | --- | --- | --- |
 | [T-003](T-003-screenshot-input-and-source-labels.md) | Screenshot input and a label for every source | ui | @Vladis1uV | to do | phone |
 | [T-004](T-004-demo-mode-and-rarity-in-digest.md) | Demo mode and rarity in the digest | ui | @Vladis1uV | to do | phone |
-| [T-005](T-005-model-settings-on-screen.md) | Model settings on the digest page | ui | @Vladis1uV | blocked by T-307 | phone |
-| [T-104](T-104-real-model-run.md) | Run the fixtures against the self-hosted model | understanding | @Arsen1y24 | blocked by T-105, T-106 | build, endpoint and token |
-| [T-105](T-105-host-a-model.md) | Host a small open model and measure it on the fixtures | understanding | @Ush1su | to do | none (a model host account) |
-| [T-106](T-106-self-hosted-extractor.md) | Extractor for the self-hosted model | understanding | @Arsen1y24 | blocked by T-307 | build |
+| [T-005](T-005-model-settings-on-screen.md) | OpenAI key on the digest page | ui | @Vladis1uV | blocked by T-307 | phone |
+| [T-104](T-104-real-model-run.md) | Run the fixtures against the OpenAI model | understanding | @Arsen1y24 | blocked by T-106 | build, OpenAI key |
+| [T-106](T-106-openai-extractor.md) | Extractor for the OpenAI model | understanding | @Arsen1y24 | blocked by T-307 | build |
 | [T-200](T-200-verify-inbox-storage.md) | Device checks left open by merged tasks | actions | @Vladis1uV | to do | phone |
 | [T-204](T-204-inbox-reader-follows-contract.md) | Never lose an inbox that cannot be read | actions | @TalaMoana | to do | build, emulator |
 | [T-304](T-304-readme-walkthrough.md) | Follow the README from a clean clone | conductor | @Arsen1y24 | to do | build |
 | [T-305](T-305-ai-workflow-upkeep.md) | Bring AI_WORKFLOW.md and the platform feedback up to date | conductor | @Ush1su | to do | none |
 | [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-004, T-005, T-104, T-200, T-304, T-305 | phone |
-| [T-307](T-307-model-endpoint-contract.md) | Contract for a model endpoint the user configures | conductor | @Arsen1y24 | to do | build |
+| [T-307](T-307-model-endpoint-contract.md) | Extractor interface and the OpenAI key in the contracts | conductor | @Arsen1y24 | to do | build |
 
 ### Done
 
@@ -84,14 +83,15 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 | [T-301](done/T-301-readme-and-feedback-log.md) | README skeleton and platform feedback log | @Ush1su | — |
 | [T-302](done/T-302-contract-sources-and-kinds.md) | Extend the contracts for the four features | @Arsen1y24 | — |
 | [T-303](done/T-303-demo-script-and-brief.md) | Demo script and hackathon brief | @Ush1su | — |
+| [T-105](done/T-105-host-a-model.md) | Host a small open model and measure it on the fixtures | @Ush1su | dropped: the team chose an OpenAI model with an API key |
 
 ## Start order
 
-Nothing in the way, one or two per person:
+Nothing in the way:
 
-- @Vladis1uV: T-004, T-003, T-200
+- @Vladis1uV: T-004, then T-003, then T-200 (one branch at a time: the first two touch the same pages)
 - @TalaMoana: T-204
 - @Arsen1y24: T-307 first (T-106 and T-005 wait for it), then T-304
-- @Ush1su: T-105, T-305
+- @Ush1su: T-305, starting with `AI_WORKFLOW.md`; its README part goes in after T-304 is merged, because both edit `README.md`
 
-Then: T-106 and T-005 after T-307; T-104 after T-105 and T-106; T-306 last.
+Then: T-106 and T-005 after T-307; T-104 after T-106; T-306 last.

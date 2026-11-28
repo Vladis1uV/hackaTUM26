@@ -1,4 +1,4 @@
-# T-005 Model settings on the digest page
+# T-005 OpenAI key on the digest page
 
 - Track: ui
 - Owner: @Vladis1uV
@@ -6,16 +6,15 @@
 - Depends on: T-307
 
 ## Goal
-The user can enter the model endpoint and its token on the phone and see which model the
-digest will use.
+The digest page asks for the OpenAI API key and tells the user plainly what is sent where.
 
 ## Paths
 `entry/src/main/ets/pages/`, `entry/src/main/ets/components/`, `entry/src/main/resources/` (not `profile/`).
 
 ## Acceptance
-- [ ] Fields for the endpoint address and the token; the token is never shown in full after saving.
-- [ ] The page says which model answers and that only recognised text is sent to it.
-- [ ] With nothing configured the night run does not start and says what is missing.
+- [ ] The key field and its texts name the OpenAI API key; the key is never shown in full after saving.
+- [ ] The page says that only the recognised text is sent to OpenAI, and that photos stay on the phone.
+- [ ] With no key the night run does not start and says what is missing.
 - [ ] `devecocli build` passes.
 - [ ] Checked on: device.
 
