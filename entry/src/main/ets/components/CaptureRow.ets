@@ -1,4 +1,4 @@
-import { Capture } from '../model/Capture';
+import { Capture, CaptureSource } from '../model/Capture';
 import { DemoChip } from './DemoChip';
 
 function twoDigits(value: number): string {
@@ -15,12 +15,28 @@ function when(millis: number): string {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())} ${time}`;
 }
 
+/** The label for where a capture came from. Every source has its own; none falls back to "note". */
+function sourceLabel(source: CaptureSource): Resource {
+  switch (source) {
+    case 'photo':
+      return $r('app.string.source_photo');
+    case 'screenshot':
+      return $r('app.string.source_screenshot');
+    case 'note':
+      return $r('app.string.source_note');
+    case 'call':
+      return $r('app.string.source_call');
+    case 'message':
+      return $r('app.string.source_message');
+  }
+}
+
 /** One saved item (Today list, demo history): where it came from, when, and its text. */
 @Builder
 export function CaptureRow(capture: Capture) {
   Column({ space: 4 }) {
     Row({ space: 8 }) {
-      Text(capture.source === 'photo' ? $r('app.string.source_photo') : $r('app.string.source_note'))
+      Text(sourceLabel(capture.source))
         .fontSize(13)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.secondary_text'))
