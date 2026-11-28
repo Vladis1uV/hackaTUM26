@@ -2,8 +2,9 @@
 
 This project uses AI-assisted development. Keep this document current and public-safe. Do not include credentials, tokens, personal data, private endpoints, or confidential prompts.
 
-State of this document: everything merged into `main` up to pull request [#19], which is
-checkpoint CP-02 plus the model decision. Brought up to date in task T-305.
+State of this document: everything merged into `main` up to pull request [#24], and task
+T-304, which was in review as [#25] when this was written. Brought up to date in task
+T-305, whose branch is built on the T-304 branch.
 
 To update it later: add one work-log line per newly merged task, add its pull request to
 the review table, recount the totals under that table, and check that every agent named
@@ -13,8 +14,8 @@ in a new report is in the tools table.
 
 | Model, agent, MCP server, or Agent Skill | Version or source | Role in the project |
 | --- | --- | --- |
-| Claude Code with Claude Fable 5.2 | Anthropic CLI | Orchestrator: idea evaluation against the platform, spec, contracts, task files, review at checkpoints. Also wrote the first non-UI slice ([#1]). Worker agent for T-102, T-201, T-202, T-203, T-300, T-301, T-303 and T-305. |
-| Claude Code with Claude Opus 5.5 | Anthropic CLI | Worker agent for T-001, T-002, T-100, T-101 and T-302. |
+| Claude Code with Claude Fable 5.2 | Anthropic CLI | Orchestrator: idea evaluation against the platform, spec, contracts, task files, review at checkpoints. Also wrote the first non-UI slice ([#1]). Worker agent for T-102, T-201, T-202, T-203, T-204, T-300, T-301, T-303 and T-305. |
+| Claude Code with Claude Opus 5.5 | Anthropic CLI | Worker agent for T-001, T-002, T-100, T-101, T-302, T-304 and T-307. |
 | Claude Code subagents | started by the T-305 worker session, same model as that session | Review of the T-305 branch before the pull request went to the team: every statement and number checked against the reports and the pull requests. |
 | Codex with GPT-6 | named by the reviewer in the review on [#11] | Review of the first T-302 pull request against the task's acceptance list. |
 | DevEco CLI (`devecocli`) 1.3.12 | npm `@deveco/deveco-cli` | Build, lint, install, logs, UI inspection and HarmonyOS documentation search for the agents |
@@ -50,7 +51,8 @@ under "Review" below.
 
 ### Merged tasks
 
-One line per task merged into `main`, in task order.
+One line per task merged into `main`, in task order. T-304 and T-305 were in review when
+this was written and are marked so.
 
 | Task | Tool/model | Generated or changed | Report | Pull request | Human review and validation |
 | --- | --- | --- | --- | --- | --- |
@@ -62,11 +64,14 @@ One line per task merged into `main`, in task order.
 | T-201 Notify when the digest is ready | Claude Code, Fable 5.2 | `services/actions/DigestNotifier.ets`, `DigestNotice.ets`, 15 unit tests | [T-201](orchestration/reports/T-201.md) | [#10] | Build, 23 unit tests; eight device-check steps on the emulator, seven by the agent and one by hand. Review: 1 finding, fixed. Open: the Pura 70 check, and the step for a switched-off category on any target |
 | T-202 Mock user history and rarity scoring | Claude Code, Fable 5.2 | `data/DemoHistory.ets`, `services/actions/Rarity.ets`, `data/CaptureValidation.ets`, 40 unit tests | [T-202](orchestration/reports/T-202.md) | [#14] | Build, 63 unit tests; eight steps through the real inbox file on the emulator. Review: 1 finding, fixed. Open: the Pura 70 check |
 | T-203 Simulated call and message source | Claude Code, Fable 5.2 | `services/actions/SimulatedContacts.ets`, `FollowUp.ets`, 22 unit tests | [T-203](orchestration/reports/T-203.md) | [#15] | Build, 85 unit tests; not run on a device or emulator, as the task asks. Review: approved, no findings |
+| T-204 Never lose an inbox that cannot be read | Claude Code, Fable 5.2 | `data/InboxRecovery.ets`, `data/CaptureStore.ets`, 21 unit tests | [T-204](orchestration/reports/T-204.md) | [#20] | Build, 140 unit tests; 13 steps with real files in the sandbox on the emulator. Review: approved with 1 finding on test coverage, still open. Open: the case where the file cannot be renamed is covered by unit tests only; the Pura 70 check is part of T-200 |
 | T-300 Unit test harness | Claude Code, Fable 5.2 | `scripts/unit-test.mjs` and its checks, `entry/src/test/` layout, 8 unit tests, the "Unit tests" section of `AGENTS.md` | [T-300](orchestration/reports/T-300.md) | [#9] | Build; 8 unit tests in six time zones; 22 checks of the script itself. Review: 3 findings, all fixed. Not run on Windows or Linux |
-| T-301 README skeleton and platform feedback log | Claude Code, Fable 5.2 | `README.md` | [T-301](orchestration/reports/T-301.md) | [#8] | Review only; the owner has no toolchain. Review: 2 findings, both fixed. Open: nobody has followed the steps from a clean clone (T-304) |
+| T-301 README skeleton and platform feedback log | Claude Code, Fable 5.2 | `README.md` | [T-301](orchestration/reports/T-301.md) | [#8] | Review only; the owner has no toolchain. Review: 2 findings, both fixed. The steps were first followed from a clean clone later, in T-304 |
 | T-302 Extend the contracts for the four features | Claude Code, Opus 5.5 | `model/Capture.ets`, `orchestration/CONTRACTS.md` | [T-302](orchestration/reports/T-302.md) | [#12], after [#11] was closed | The first pull request was closed after a review asked for changes; the second was approved after the reviewer built it. No findings in the change itself |
 | T-303 Demo script and hackathon brief | Claude Code, Fable 5.2 | `docs/demo-script.md`, `HACKATHON_BRIEF.md` | [T-303](orchestration/reports/T-303.md) | [#7] | Review only. Review: 2 findings, both fixed. Nothing was rehearsed |
-| T-305 Bring `AI_WORKFLOW.md` and the platform feedback up to date | Claude Code, Fable 5.2 | This file | [T-305](orchestration/reports/T-305.md) | this pull request | Review only; no build needed. Checked by review subagents against the reports and the pull requests before the human review |
+| T-304 Follow the README from a clean clone (in review) | Claude Code, Opus 5.5 | `README.md`: the four open items, a Test section, clearer steps | [T-304](orchestration/reports/T-304.md) | [#25] | The steps were followed on a clean clone on macOS: build, 140 unit tests, install and launch on the emulator, and the signing step by the owner in DevEco Studio. No review on the pull request yet |
+| T-305 Bring `AI_WORKFLOW.md` and the platform feedback up to date (in review) | Claude Code, Fable 5.2 | This file; the platform feedback and the model's name in `README.md` | [T-305](orchestration/reports/T-305.md) | this pull request | Review only; no build needed. Checked by review subagents against the reports and the pull requests before the human review |
+| T-307 Extractor interface and the OpenAI key in the contracts | Claude Code, Opus 5.5 | `model/Extractor.ets`, `data/Settings.ets`, `services/DigestService.ets`, `orchestration/CONTRACTS.md` | [T-307](orchestration/reports/T-307.md) | [#24] | Build and 140 unit tests, by the author and again by the reviewer; no device check, nothing on screen changes. Review: approved, no findings |
 
 ### Orchestrator work between tasks
 
@@ -89,19 +94,20 @@ One orchestrator agent plans and reviews; it does not write feature code. Each t
 Tasks are assigned by what each person can run: one teammate has the phone, two can build
 and run the emulator, one has no toolchain and takes fixtures, documents and review. Twelve
 of the first thirteen tasks were merged by checkpoint CP-02; the thirteenth, T-200, collects
-the device checks the others left open.
+the device checks the others left open. Two tasks of the second set, T-204 and T-307, have
+been merged since.
 
 Two pairs of tasks were built on top of each other before the first was merged ([#10] on
 [#9], [#15] on [#14]). That worked, but each pair had to be merged in order.
 
 ### Testing and debugging
 
-- Every push requires a passing `devecocli build`. Three tasks were written on a machine
-  where `devecocli` was not installed yet (T-100, T-101, T-302). For T-100 and T-101 the
-  author built with `hvigorw assembleHap` from DevEco Studio instead, and for all three the
-  reviewer ran `devecocli build`.
-- Local unit tests run with `node scripts/unit-test.mjs`, without a device. `main` had 119
-  tests, all passing, at checkpoint CP-02. They cover plain logic only, so each service
+- Every push requires a passing `devecocli build`. Four tasks were written on a machine
+  where `devecocli` was not installed yet (T-100, T-101, T-302, T-307). For T-100, T-101
+  and T-307 the author built with `hvigorw assembleHap` from DevEco Studio instead, and for
+  all four the reviewer ran `devecocli build`.
+- Local unit tests run with `node scripts/unit-test.mjs`, without a device. `main` had 140
+  tests, all passing, when T-307 was merged. They cover plain logic only, so each service
   keeps its rules in a file that imports no Kit.
 - Each report states what was checked on the phone, on the emulator, or by building only,
   and what was not checked. Open device checks are collected in task T-200.
@@ -130,33 +136,36 @@ Requests for missing evidence are listed separately and are not counted.
 | [#16] | T-002 | 2 | 2 | 0 | another teammate's account |
 | [#17] | T-100 | 0 | 0 | 0 | another teammate's account |
 | [#18] | T-101 | 1 | 0 | 1 | another teammate's account |
-| Total | | 26 | 22 | 4 | |
+| [#20] | T-204 | 1 | 0 | 1 | another teammate's account |
+| [#24] | T-307 | 0 | 0 | 0 | another teammate's account |
+| Total | | 27 | 22 | 5 | |
 
 What the numbers say:
 
-- Review found 26 defects in 13 merged pull requests. 22 were fixed before the merge.
+- Review raised 27 findings in 15 merged pull requests. 22 were fixed before the merge.
 - A build shows none of them: they are errors in logic, in data or in what a document
   claims. Every finding on code was raised on a branch that built.
-- 17 of the 26 are on [#1], [#9], [#10], [#14] and [#16]. There the reviewers ran the
+- 17 of the 27 are on [#1], [#9], [#10], [#14] and [#16]. There the reviewers ran the
   logic outside the platform, under Node.js with the platform calls replaced by stubs, and
   reproduced most findings before writing them. The findings on the documents came from
   comparing the text with the code ([#7], [#8]) and with the tool's reference ([#8]).
 - By kind, as grouped for this document: saved data lost or unreadable (4), dates and
   times (4), a state or status handled wrongly (6), a document or test data that did not
-  match the code (5), a test run that could pass without testing anything (2), and five
+  match the code (5), a test that could pass without testing what it is for (3), and five
   others: the API key included in a backup, image resources not released, an environment
   setting ignored, unused code, and an answer check that was too loose.
-- Three reviews approved without findings ([#12], [#15], [#17]). On [#12] and [#17] the
-  reviewer ran `devecocli build`, which the author did not have.
+- Four reviews approved without findings ([#12], [#15], [#17], [#24]). On [#12], [#17]
+  and [#24] the reviewer ran `devecocli build`, which the author did not have at the time.
 
-The four findings that were open at the merge:
+The five findings that were open at the merge:
 
 | From | Finding | State |
 | --- | --- | --- |
 | [#1] | When a stored suggestion is unreadable, the capture is set back to `new` even if the user had already accepted or dismissed it, so an added event can be offered again | Open, no task. Posted 20 seconds before the merge. The code is now in `data/CaptureValidation.ets` |
 | [#1] | A stored capture that is `digested` but has no suggestion stays that way and is never looked at again | Open, no task. Same comment as above |
-| [#6] | An inbox file that cannot be read is treated as empty, and the next save replaces it | Task T-204, in review as pull request #20 |
+| [#6] | An inbox file that cannot be read is treated as empty, and the next save replaces it | Fixed afterwards by task T-204, merged as [#20] |
 | [#18] | The answer parser accepts an answer with a field the schema does not allow | Open, no task. The pull request was merged nine minutes after the review asked for changes |
+| [#20] | The test for a file that cannot be set aside checks the recovery state, not the save, so it would still pass if the guard in `save()` were removed | Open, no task. The review approved and called it non-blocking |
 
 Requests for evidence, not counted above: on [#6] the reviewer asked for the photo path to
 be checked on the Pura 70 (done by hand, except the restart) and for an unverified item to
@@ -191,18 +200,18 @@ first two points as drift.
 - Text recognition does not run on the emulator, so the photo and screenshot path needs the phone.
 - The mock user's history, the call and message source and the overnight trigger are simulated.
 - Device checks on the Pura 70 are open for T-201 and T-202, and for a photo capture after a restart (T-001). They are collected in T-200.
-- Three review findings are open on `main` without a task; see "Review".
+- Four review findings are open on `main` without a task; see "Review".
 - Local unit tests cover plain logic only. Code that calls a Kit is checked on a device, and a file that nothing imports is not even compiled by the build.
 - The unit-test script has run on macOS only (report T-300).
-- Nobody has followed the README's build, sign and install steps from a clean clone yet (T-304).
+- The README's build, sign and install steps have been followed from a clean clone on macOS with the emulator only, not on Windows or Linux and not with the phone (report T-304).
 - Some reviews were posted from the author's own account; see "Review".
 
 ## Lessons learned
 
 - A passing build is weak evidence. The build skips files that nothing imports, and the test command exits with 0 when a test fails (reports T-201 and T-300).
-- Review that reproduces the failure finds what building does not: 26 defects in 13 pull requests, none of them shown by the build.
-- A finding posted just before a merge is lost unless it becomes a task. Three of the four open findings have none.
-- Keep the rules of a service in a file that imports no Kit. That made 119 local unit tests possible without a device.
+- Review that reproduces the failure finds what building does not: 27 findings in 15 pull requests, none of them shown by the build.
+- A finding that is open at the merge is lost unless it becomes a task. Of the five, one became a task and was fixed; the other four have none.
+- Keep the rules of a service in a file that imports no Kit. That made 140 local unit tests possible without a device.
 - A contract in types does not hold at a JSON boundary. Validate stored data and model answers against the same exported lists.
 - Reports that say plainly what was not checked made the open device work visible as one task instead of being forgotten.
 - A task file has to list every path the work needs. Two tasks needed paths their files did not name; checkpoint CP-02 accepted both afterwards.
@@ -216,7 +225,8 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 
 - Model or service:
   - Decided on 2026-11-28 (`docs/DECISIONS.md`): an OpenAI model, called over HTTPS with an API key. The model name is chosen in task T-106 and will be recorded in the decisions log. OpenAI is a third party.
-  - State of `main`: the OpenAI extractor is not written yet. The only extractor in the code, `services/ClaudeExtractor.ets`, was written for the Anthropic Messages API (model `claude-opus-5-5`) and has never been run with a real key. The switch is three tasks: T-307 (one extractor interface and the key setting), T-106 (the OpenAI extractor) and T-005 (the key field and the notice on the digest page). The old extractor then stays in the code unused until the team decides.
+  - State of `main`: the OpenAI extractor is not written yet. The only extractor in the code, `services/ClaudeExtractor.ets`, was written for the Anthropic Messages API (model `claude-opus-5-5`) and has never been run with a real key. The digest page still builds the digest with it.
+  - The switch is three tasks. T-307 is merged: the digest depends on an extractor interface that names no provider, and the OpenAI key has its own setting. T-106 (the OpenAI extractor) and T-005 (the key field and the notice on the digest page) are open. The old extractor then stays in the code unused until the team decides.
   - Either way the cloud model stands in for a model that would live in the OS.
   - Text recognition is not part of this: it runs on the phone (Core Vision Kit).
 - Inference flow: hybrid.
@@ -228,7 +238,7 @@ AI is part of the product: a cloud model turns the text a person saved into a su
   - Only text leaves the phone: the text recognised in a photo or screenshot, or a note as typed, with the two dates above. Images stay on the phone. The request body holds no capture id and no device data.
   - The text goes to the model provider, a third party. The app does not control what the provider keeps; that follows the provider's terms for its API.
   - Nothing is sent in the background. A request is made only when the user starts the night run or retries an item.
-  - The API key is the user's own. It is entered on the phone, stored in device preferences, left out of the app's backup, and sent only to the model's API. It is not in the repository or in the package.
+  - The API key is the user's own. It is entered on the phone, stored in device preferences, left out of the app's backup, and sent only to the model's API. It is not in the repository or in the package. The OpenAI key has its own entry, separate from the earlier provider's, so that a key stored for one is never sent to the other.
   - The app keeps the saved texts and suggestions in one file in its own sandbox.
   - Text inside a saved item is treated as data. The instructions tell the model not to follow anything written in it, and a fixture covers a text that tries.
   - Not on `main` yet: the digest page saying in plain words that the text is sent to OpenAI and that photos stay on the phone (task T-005). The page's labels still name the earlier provider.
@@ -266,3 +276,6 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 [#17]: https://github.com/Vladis1uV/hackaTUM26/pull/17
 [#18]: https://github.com/Vladis1uV/hackaTUM26/pull/18
 [#19]: https://github.com/Vladis1uV/hackaTUM26/pull/19
+[#20]: https://github.com/Vladis1uV/hackaTUM26/pull/20
+[#24]: https://github.com/Vladis1uV/hackaTUM26/pull/24
+[#25]: https://github.com/Vladis1uV/hackaTUM26/pull/25
