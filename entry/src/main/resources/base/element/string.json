@@ -242,7 +242,7 @@
     },
     {
       "name": "digest_model_note",
-      "value": "Simulation: the system model is stood in for by an OpenAI model in the cloud. Only the recognised text and two dates are sent; photos stay on the phone."
+      "value": "Simulation: the system model is stood in for by an OpenAI model in the cloud. The text of your notes and the text recognised in photos and screenshots are sent to it, with two dates; the images stay on the phone."
     },
     {
       "name": "setup_title",
@@ -250,7 +250,7 @@
     },
     {
       "name": "setup_explanation",
-      "value": "For the demo, the system model is simulated by an OpenAI model in the cloud. Its key is entered here once and stays on this phone. Only recognised text and two dates are sent to it; photos never leave the phone."
+      "value": "For the demo, the system model is simulated by an OpenAI model in the cloud. The text of notes and the text recognised in photos and screenshots are sent to it, with two dates; the images never leave the phone. The key entered here is stored on this phone and sent only to OpenAI, to authenticate those requests."
     },
     {
       "name": "setup_key_label",
