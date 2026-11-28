@@ -3,7 +3,7 @@
 - Track: understanding
 - Owner: @Arsen1y24
 - Status: ready
-- Depends on: T-300 for running the tests; the fixtures can be written before
+- Depends on: T-102 for the fixture files, T-300 for running the tests
 
 ## Goal
 A fixed set of saved texts with the expected suggestion for each, and tests that prove a
@@ -13,7 +13,7 @@ wrong or malformed model answer never becomes an actionable suggestion.
 `entry/src/main/ets/services/ClaudeExtractor.ets`, `entry/src/main/ets/services/understanding/`, `entry/src/test/understanding/`.
 
 ## Acceptance
-- [ ] At least eight fixtures: English and German posters, a note with a relative date, text without a date, text containing an instruction aimed at the model, empty text.
+- [ ] The fixtures from T-102 are loaded by the tests; gaps found while testing are reported back, not patched silently.
 - [ ] Tests cover: non-JSON answer, missing fields, impossible date, past date marked actionable, refusal, truncated answer.
 - [ ] Answer parsing can be tested without a network call.
 - [ ] `devecocli build` passes.

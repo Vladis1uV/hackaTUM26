@@ -13,21 +13,31 @@ how they stay out of each other's way, and it is the evidence for `AI_WORKFLOW.m
 
 ## Tracks
 
-Path ownership is in [`AGENTS.md`](../AGENTS.md#ownership). A worker edits only its track's paths.
+A track is a set of paths, not a person. Path ownership is in
+[`AGENTS.md`](../AGENTS.md#ownership): a task names one track and may touch only that
+track's paths.
 
-| Track | Scope | Owner |
-| --- | --- | --- |
-| `ui` | screens, components, text resources, entry points for user input | @Vladis1uV |
-| `understanding` | turning a saved photo or note into structured meaning | @Arsen1y24 |
-| `actions` | storage, the digest run, calendar and notifications | @TalaMoana |
-| `conductor` | spec, contracts, shared config, tests, CI, README, submission | @Ush1su |
+| Track | Scope |
+| --- | --- |
+| `ui` | screens, components, text resources, entry points for user input |
+| `understanding` | turning a saved photo or note into structured meaning |
+| `actions` | storage, the digest run, calendar and notifications |
+| `conductor` | spec, contracts, shared config, tests, CI, README, submission |
 
-## The phone
+## Who can run what
 
-The team has one device (HUAWEI Pura 70) and it stays with @Vladis1uV. Every task whose
-work needs the device is assigned to him. Tasks owned by others are verified by build and
-tests; where a device check is still required before merge, the task says so and
-@Vladis1uV runs it on the pull request and writes the result there.
+Tasks are assigned by capability: a task goes to someone who can run what it needs.
+
+| Person | Phone and emulator | DevEco Studio (can build) | Gets |
+| --- | --- | --- | --- |
+| @Vladis1uV | yes | yes | everything that must run on the phone or emulator; device checks on others' pull requests; runs the orchestrator |
+| @TalaMoana | no | yes | code verified by build and tests |
+| @Arsen1y24 | no | yes | code verified by build and tests |
+| @Ush1su | no | no | work that needs no toolchain: fixtures and test data, documentation, demo script, review |
+
+A task states what it needs in the index under "Needs". When a task owned by someone
+without the phone still needs a device check, @Vladis1uV runs it on the pull request and
+writes the result there.
 
 ## The loop
 
