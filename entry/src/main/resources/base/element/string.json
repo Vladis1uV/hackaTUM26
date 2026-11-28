@@ -267,6 +267,10 @@
     {
       "name": "source_message",
       "value": "Message"
+    },
+    {
+      "name": "digest_waiting_for_key",
+      "value": "Nothing new from the simulated source. %d of your own items wait for a model key."
     }
   ]
 }

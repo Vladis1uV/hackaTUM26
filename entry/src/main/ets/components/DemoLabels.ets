@@ -36,3 +36,13 @@ export function demoHistoryItems(captures: Capture[]): Capture[] {
 export function realCaptures(captures: Capture[]): Capture[] {
   return captures.filter((capture: Capture) => !isDemo(capture));
 }
+
+/**
+ * How many simulated calls and messages are waiting in the digest, not yet accepted or
+ * dismissed. After a run this says whether the simulated source brought anything: one the
+ * user already dismissed is kept dismissed and not offered again.
+ */
+export function offeredSimulated(captures: Capture[]): number {
+  return captures.filter((capture: Capture) => isDemo(capture) && capture.id.startsWith(SIMULATED_ID_PREFIX) &&
+    capture.status === 'digested').length;
+}
