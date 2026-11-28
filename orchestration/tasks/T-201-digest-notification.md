@@ -1,0 +1,26 @@
+# T-201 Notify when the digest is ready
+
+- Track: actions
+- Owner: TBD
+- Status: ready
+- Depends on: none
+
+## Goal
+When a digest run finishes, the user gets one system notification that summarises it and
+opens the app.
+
+## Paths
+`entry/src/main/ets/services/actions/`, `entry/src/test/actions/`.
+
+## Acceptance
+- [ ] A service takes a `DigestReport` and publishes one notification with the counts.
+- [ ] No notification when nothing was processed.
+- [ ] If the user has not allowed notifications, the service reports that instead of throwing.
+- [ ] `devecocli build` passes.
+- [ ] Checked on: device.
+
+## Out of scope
+Calling the service from the UI (that is a `ui` task), agent reminders, background scheduling.
+
+## Pointers
+`DigestReport` in `DigestService.ets`; `PLATFORM_FACTS.md`: notifications work, agent reminders do not.

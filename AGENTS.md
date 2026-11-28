@@ -8,6 +8,51 @@ The submission must target HarmonyOS, OpenHarmony, or Oniro at API 20 or later. 
 
 Read [`hackathon-resources/README.md`](hackathon-resources/README.md) first. The challenge statement is not bundled in this checkout; treat the version published at https://github.com/onirodeveloper/hackatum2026-challenge/blob/main/huawei-challenge.md as the authoritative statement of requirements and fetch it from there. If a rule appears ambiguous or may have changed, ask the user to confirm it. The user can check current information or contact the organizers if needed.
 
+## Working in Parallel
+
+Four people work in this repository at the same time, each with their own agent. The
+working agreement is in [`orchestration/README.md`](orchestration/README.md). The short version:
+
+- Work only on a task that has a file in `orchestration/tasks/`. One task, one branch
+  (`<track>/T-NNN-<slug>`), one agent session, one pull request.
+- Edit only the paths your track owns (table below). If you need a change anywhere else,
+  do not make it; ask for it in your report under "Needs from others".
+- Start every commit message with the task id, for example `[T-012] Add note input`.
+- Run `devecocli build` before every push. `main` must always build.
+- Finish by writing `orchestration/reports/T-NNN.md`, then stop. Do not take on extra scope.
+- Everything in the repository is written in English.
+
+### Ownership
+
+Paths are relative to `entry/src/main/` unless they start at the repository root.
+
+| Track | Owns |
+| --- | --- |
+| `ui` | `ets/pages/`, `ets/components/`, `resources/` except `resources/base/profile/` |
+| `understanding` | `ets/services/OcrService.ets`, `ets/services/ClaudeExtractor.ets`, `ets/services/understanding/` |
+| `actions` | `ets/services/DigestService.ets`, `ets/services/CalendarService.ets`, `ets/services/actions/`, `ets/data/` |
+| `conductor` | everything else, including the shared files listed below |
+
+Each track also owns the tests for its own code under `entry/src/test/<track>/`, and the
+report file of its own task.
+
+### Shared files
+
+These change only in a `conductor` task, because every track depends on them:
+
+- `ets/model/` (the contracts), `ets/entryability/`, `module.json5`, `resources/base/profile/`
+- `/build-profile.json5`, `/oh-package.json5`, `/hvigorfile.ts`, `/AppScope/`, `/entry/build-profile.json5`
+- `/AGENTS.md`, `/README.md`, `/AI_WORKFLOW.md`, `/HACKATHON_BRIEF.md`, `/docs/`, `/orchestration/` (except your own report), `/.github/`, `/.claude/`
+
+A new permission, a new dependency or a new ability is a shared change. So is any change
+to a type in `ets/model/`.
+
+### Signing
+
+`build-profile.json5` holds each developer's local signing paths after DevEco Studio
+generates them. Never commit the `signingConfigs` block. If the file shows as modified
+only because of signing, leave it out of your commit.
+
 ## Non-Negotiable Submission Constraints
 
 These constraints apply to the completed submission. Intermediate work does not need to address all of them at once. Do not block or expand the current task to resolve a submission constraint unless the requested work depends on it, violates it, or would make it materially harder to satisfy later.
@@ -41,7 +86,7 @@ If the project uses git, work the way a hackathon teammate on a shared repo woul
 
 - **Add a `.gitignore` if missing.** If the repository has no `.gitignore`, add one appropriate to the toolchain (build output, IDE/editor files, local config, SDK/DevEco caches, signing material, etc.) before the first commit that would otherwise pick up generated or machine-local files.
 - **Commit often.** Commit after each small, working step rather than batching a day's work into one commit. Frequent commits make it easy to bisect a regression and cheap to roll back a bad experiment under time pressure.
-- **Branch for new work.** Create a new branch for each feature, platform-capability integration, or risky experiment instead of committing directly to the main/demo branch. Keep the branch that judges will see buildable at all times; land finished, working slices into it rather than half-done work. Small, low-risk changes (typo fixes, README/docs tweaks, minor config adjustments) may be committed directly to main without asking.
+- **Branch for new work.** Create one branch per task, named `<track>/T-NNN-<slug>`, instead of committing directly to the main/demo branch. Keep the branch that judges will see buildable at all times; land finished, working slices into it rather than half-done work. Small, low-risk changes (typo fixes, README/docs tweaks, minor config adjustments) may be committed directly to main without asking.
 - **Write descriptive commit messages.** State what changed and, when not obvious, why - future-you or a teammate should be able to scan `git log` and understand the project's progress without reading every diff.
 - **Keep history public-safe.** Never commit credentials, signing secrets, personal data, tokens, or private endpoints, consistent with the Non-Negotiable Submission Constraints above. Check `git status`/`git diff` before committing, especially after a broad `git add`.
 - **Leave merging to main to the user.** Once a feature branch's vertical slice is validated on the real target (see Agent Working Rules above), let the user know it's ready. Do not merge it into the main/demo branch yourself, and do not ask the user to merge - merging to main is the user's call to make and perform.
