@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { Capture, Suggestion } from '../../main/ets/model/Capture';
-import { demoHistory } from '../../main/ets/data/DemoHistory';
+import { demoHistory, withDemoHistory, withoutDemoData } from '../../main/ets/data/DemoHistory';
 import {
   applyRarity,
   historyOf,
@@ -113,11 +113,61 @@ export default function rarityTest() {
       expect(waiting.suggestion).assertUndefined();
     });
 
-    it('does not score a capture twice', 0, () => {
+    it('gives the same score again when nothing changed', 0, () => {
       const all: Capture[] = sampleHistory();
-      all.push(captureOf('fresh', 9000, 'photo', 'digested', 'product'));
+      const fresh: Capture = captureOf('fresh', 9000, 'photo', 'digested', 'product');
+      all.push(fresh);
       expect(applyRarity(all)).assertEqual(1);
       expect(applyRarity(all)).assertEqual(0);
+      expect((fresh.suggestion as Suggestion).rarity).assertEqual(0.9);
+    });
+
+    it('scores again when the history is loaded after the first score', 0, () => {
+      const fresh: Capture = captureOf('fresh', NOW, 'photo', 'digested', 'product');
+      // Scored before any history exists: nothing to compare with.
+      expect(applyRarity([fresh])).assertEqual(1);
+      expect((fresh.suggestion as Suggestion).rarity).assertEqual(0);
+      expect((fresh.suggestion as Suggestion).rarityReason)
+        .assertEqual('Not enough history yet to say what is unusual for you.');
+
+      const withHistory: Capture[] = withDemoHistory([fresh], NOW);
+      expect(applyRarity(withHistory)).assertEqual(1);
+      expect((fresh.suggestion as Suggestion).rarity).assertEqual(0.92);
+      expect((fresh.suggestion as Suggestion).rarityReason)
+        .assertEqual('Unusual for you: only 1 of your 37 saved items was a product.');
+    });
+
+    it('scores again when the history is removed, so no reason refers to data that is gone', 0, () => {
+      const fresh: Capture = captureOf('fresh', NOW, 'photo', 'digested', 'product');
+      const withHistory: Capture[] = withDemoHistory([fresh], NOW);
+      applyRarity(withHistory);
+      expect((fresh.suggestion as Suggestion).rarity).assertEqual(0.92);
+
+      const cleaned: Capture[] = withoutDemoData(withHistory);
+      expect(applyRarity(cleaned)).assertEqual(1);
+      expect((fresh.suggestion as Suggestion).rarity).assertEqual(0);
+      expect((fresh.suggestion as Suggestion).rarityReason)
+        .assertEqual('Not enough history yet to say what is unusual for you.');
+    });
+
+    it('replaces a score that was stored by an earlier run', 0, () => {
+      const all: Capture[] = sampleHistory();
+      const fresh: Capture = captureOf('fresh', 9000, 'photo', 'digested', 'product');
+      (fresh.suggestion as Suggestion).rarity = 0.1;
+      (fresh.suggestion as Suggestion).rarityReason = 'stale';
+      all.push(fresh);
+      expect(applyRarity(all)).assertEqual(1);
+      expect((fresh.suggestion as Suggestion).rarity).assertEqual(0.9);
+    });
+
+    it('never scores history items or captures the user already decided on', 0, () => {
+      const all: Capture[] = demoHistory(NOW);
+      const decided: Capture = captureOf('decided', NOW, 'photo', 'added', 'product');
+      all.push(decided);
+      expect(applyRarity(all)).assertEqual(0);
+      expect(applyRarity(all)).assertEqual(0);
+      expect((decided.suggestion as Suggestion).rarity).assertUndefined();
+      expect((all[0].suggestion as Suggestion).rarity).assertUndefined();
     });
 
     it('does not let a later capture change an earlier score', 0, () => {

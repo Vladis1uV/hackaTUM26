@@ -195,6 +195,23 @@ export default function simulatedContactsTest() {
       expect(scoreFinding(suggestionOf('event', 'Concert'), demoHistory(NOW)).score).assertEqual(0);
     });
 
+    it('corrects the scores when the history is loaded after the calls were scored', 0, () => {
+      // Scored with no history: every contact is new, all three look the same.
+      const before: Capture[] = withSimulatedCaptures([], NOW);
+      expect(applyRarity(before)).assertEqual(3);
+      expect((byTitle(before, 'Call back Mum').suggestion as Suggestion).rarity).assertEqual(NO_PRECEDENT_SCORE);
+      expect((byTitle(before, 'Call back unknown number').suggestion as Suggestion).rarity)
+        .assertEqual(NO_PRECEDENT_SCORE);
+
+      const after: Capture[] = withDemoHistory(before, NOW);
+      expect(applyRarity(after)).assertEqual(3);
+      expect((byTitle(after.filter((capture: Capture) => capture.status === 'digested'), 'Call back Mum')
+        .suggestion as Suggestion).rarity).assertEqual(1);
+      const order: string[] = unusualFirst(after.filter((capture: Capture) => capture.status === 'digested'))
+        .map((capture: Capture) => (capture.suggestion as Suggestion).title);
+      expect(order.join(' > ')).assertEqual('Call back Mum > Reply to Jonas > Call back unknown number');
+    });
+
     it('fills the scores in one pass and puts Mum above the unknown number', 0, () => {
       const all: Capture[] = withSimulatedCaptures(demoHistory(NOW), NOW);
       expect(applyRarity(all)).assertEqual(3);
