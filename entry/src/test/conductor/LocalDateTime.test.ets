@@ -13,6 +13,18 @@ function format(year: number, month: number, day: number, hour: number, minute: 
 }
 
 /**
+ * Moves a wall-clock time by whole minutes without asking the time zone anything, so the
+ * result may be a time that does not exist locally. The fields are carried through UTC,
+ * which has no gaps, and that handles the roll-over into another day, month or year.
+ */
+function shiftWallClock(year: number, month: number, day: number, hour: number, minute: number,
+  deltaMinutes: number): string {
+  const shifted: Date = new Date(Date.UTC(year, month - 1, day, hour, minute) + deltaMinutes * MINUTE_MS);
+  return format(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate(), shifted.getUTCHours(),
+    shifted.getUTCMinutes());
+}
+
+/**
  * Finds a local wall-clock time that does not exist in the given year because the clocks
  * of the zone the tests run in were moved forward. Returns an empty string when the zone
  * has no such change, so the test does not depend on the machine's time zone.
@@ -33,17 +45,8 @@ function findSkippedLocalTime(year: number): string {
           break;
         }
       }
-      let skippedHour: number = afterJump.getHours();
-      let skippedMinute: number = afterJump.getMinutes() - 1;
-      if (skippedMinute < 0) {
-        skippedMinute = 59;
-        skippedHour--;
-      }
-      if (skippedHour < 0) {
-        return '';
-      }
-      return format(afterJump.getFullYear(), afterJump.getMonth() + 1, afterJump.getDate(), skippedHour,
-        skippedMinute);
+      return shiftWallClock(afterJump.getFullYear(), afterJump.getMonth() + 1, afterJump.getDate(),
+        afterJump.getHours(), afterJump.getMinutes(), -1);
     }
     previous = current;
   }
@@ -98,17 +101,24 @@ export default function localDateTimeTest() {
       expect(localDateTimeToMillis(skipped)).assertEqual(-1);
     });
 
+    it('finds a gap that ends at midnight on the day before', 0, () => {
+      // Pure wall-clock arithmetic, the same in every zone: the minute before 00:00 belongs
+      // to the previous day, month and year.
+      expect(shiftWallClock(2026, 3, 29, 0, 0, -1)).assertEqual('2026-03-28T23:59');
+      expect(shiftWallClock(2026, 3, 1, 0, 0, -1)).assertEqual('2026-02-28T23:59');
+      expect(shiftWallClock(2026, 1, 1, 0, 0, -1)).assertEqual('2025-12-31T23:59');
+      expect(shiftWallClock(2026, 3, 28, 23, 59, 1)).assertEqual('2026-03-29T00:00');
+    });
+
     it('accepts the first minute after a daylight-saving gap', 0, () => {
       const skipped: string = findSkippedLocalTime(2026);
       if (skipped.length === 0) {
         return;
       }
-      // The gap ends one minute after the skipped time found above.
-      const hour: number = Number.parseInt(skipped.substring(11, 13));
-      const minute: number = Number.parseInt(skipped.substring(14, 16));
-      const afterGap: string = minute === 59
-        ? `${skipped.substring(0, 11)}${twoDigits(hour + 1)}:00`
-        : `${skipped.substring(0, 14)}${twoDigits(minute + 1)}`;
+      // The gap ends one minute after the skipped time found above, possibly on the next day.
+      const afterGap: string = shiftWallClock(Number.parseInt(skipped.substring(0, 4)),
+        Number.parseInt(skipped.substring(5, 7)), Number.parseInt(skipped.substring(8, 10)),
+        Number.parseInt(skipped.substring(11, 13)), Number.parseInt(skipped.substring(14, 16)), 1);
       expect(localDateTimeToMillis(afterGap) > 0).assertTrue();
     });
   });

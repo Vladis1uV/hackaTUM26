@@ -72,6 +72,8 @@ location, set `DEVECO_HOME` to the installation (on macOS, the `Contents` folder
 - Local tests run on the development machine, so they can cover plain logic only. Anything
   that needs a Kit, a context or a permission is checked on the device.
 - Run the tests before a push that changes code with tests, in addition to `devecocli build`.
+- The script's own verdict logic is checked with `node --test scripts/unit-test-result.test.mjs`;
+  run it after changing anything under `scripts/`.
 
 ## Non-Negotiable Submission Constraints
 
