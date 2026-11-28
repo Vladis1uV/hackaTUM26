@@ -1,7 +1,7 @@
 # T-201 Notify when the digest is ready
 
 - Track: actions
-- Owner: TBD
+- Owner: @TalaMoana
 - Status: ready
 - Depends on: none
 

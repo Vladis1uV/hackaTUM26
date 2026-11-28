@@ -1,7 +1,7 @@
 # T-100 Extraction fixtures and answer validation
 
 - Track: understanding
-- Owner: TBD
+- Owner: @Arsen1y24
 - Status: ready
 - Depends on: T-300 for running the tests; the fixtures can be written before
 

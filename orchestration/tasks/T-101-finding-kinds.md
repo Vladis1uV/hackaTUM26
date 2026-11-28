@@ -1,7 +1,7 @@
 # T-101 Recognise the kinds of findings in photos and screenshots
 
 - Track: understanding
-- Owner: TBD
+- Owner: @Arsen1y24
 - Status: ready
 - Depends on: T-302
 

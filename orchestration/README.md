@@ -17,10 +17,10 @@ Path ownership is in [`AGENTS.md`](../AGENTS.md#ownership). A worker edits only 
 
 | Track | Scope | Owner |
 | --- | --- | --- |
-| `ui` | screens, components, text resources, entry points for user input | TBD |
-| `understanding` | turning a saved photo or note into structured meaning | TBD |
-| `actions` | storage, the digest run, calendar and notifications | TBD |
-| `conductor` | spec, contracts, shared config, tests, CI, README, submission | TBD |
+| `ui` | screens, components, text resources, entry points for user input | @Ush1su |
+| `understanding` | turning a saved photo or note into structured meaning | @Arsen1y24 |
+| `actions` | storage, the digest run, calendar and notifications | @TalaMoana |
+| `conductor` | spec, contracts, shared config, tests, CI, README, submission | @Vladis1uV |
 
 ## The loop
 

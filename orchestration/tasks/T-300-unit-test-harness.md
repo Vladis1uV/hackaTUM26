@@ -1,7 +1,7 @@
 # T-300 Unit test harness
 
 - Track: conductor
-- Owner: TBD
+- Owner: @Vladis1uV
 - Status: ready
 - Depends on: none
 

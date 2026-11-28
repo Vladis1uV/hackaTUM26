@@ -1,7 +1,7 @@
 # T-203 Simulated call and message source
 
 - Track: actions
-- Owner: TBD
+- Owner: @TalaMoana
 - Status: ready
 - Depends on: T-302
 

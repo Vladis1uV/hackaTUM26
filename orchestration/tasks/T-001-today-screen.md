@@ -1,7 +1,7 @@
 # T-001 Today screen: save a photo or a note
 
 - Track: ui
-- Owner: TBD
+- Owner: @Ush1su
 - Status: ready
 - Depends on: none
 

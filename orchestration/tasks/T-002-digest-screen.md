@@ -1,7 +1,7 @@
 # T-002 Morning digest: run the night step, accept or dismiss
 
 - Track: ui
-- Owner: TBD
+- Owner: @Ush1su
 - Status: ready
 - Depends on: T-001
 

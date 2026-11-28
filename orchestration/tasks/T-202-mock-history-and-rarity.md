@@ -1,7 +1,7 @@
 # T-202 Mock user history and rarity scoring
 
 - Track: actions
-- Owner: TBD
+- Owner: @TalaMoana
 - Status: ready
 - Depends on: T-302
 
