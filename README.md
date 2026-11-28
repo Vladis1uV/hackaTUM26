@@ -46,7 +46,7 @@ This README is extended as work lands. On `main` today:
 | DevEco CLI (`devecocli`) | 1.3.12 | npm package `@deveco/deveco-cli`; needs Node.js and npm |
 | Test device | HUAWEI Pura 70, HarmonyOS 6.0.0, API 20 | the device the team verifies on |
 | Emulator | DevEco Studio Emulator, phone image with API 20 or later | walked through on the image `HarmonyOS-6.1.1/phone_all_arm` (HarmonyOS 6.1.1, API 24), instance "Pura 9" |
-| API key for the cloud model | - | needed for the extraction step only; entered once on the device, never in the repository or the package. It will be an OpenAI key once the digest page is switched to the OpenAI extractor (task T-005); the digest on `main` still calls the Anthropic API. See [Demo setup](#demo-setup-the-model-key) |
+| OpenAI API key | - | needed for the extraction step only; entered once on the hidden "Demo setup" screen, never in the repository or the package. See [Demo setup](#demo-setup-the-model-key) |
 
 The project has no third-party runtime dependencies. The test libraries `@ohos/hypium`
 1.0.25 and `@ohos/hamock` 1.0.0 are development dependencies (`oh-package.json5`).
@@ -141,23 +141,22 @@ the Pura 9 emulator (task T-304, `orchestration/reports/T-304.md`).
 
 ## Demo setup: the model key
 
-The package contains no API key. Saving photos and notes, the demo history and the
-simulated calls and messages work without one. Before the digest can understand what was
-saved, one step is needed on the device:
+The package contains no API key. Saving photos and notes and loading the demo history
+work without one. Before the digest can understand what was saved, one step is needed on
+the device:
 
-1. Open the "Demo setup" screen. By decision it is hidden and the normal screens have no
-   key field, because the model stands in for one inside the OS. *The screen and the
-   gesture that opens it are task T-005 and are not on `main` yet. The gesture is written
-   here when T-005 lands.*
-2. Enter an OpenAI API key and save it. The key is stored on the device only, is left out
-   of the app's backup, and is sent to the model's API and nowhere else.
+1. Open "Morning digest" and hold its title for about two seconds (the gesture needs 1.5
+   seconds). The "Demo setup" screen opens. It is hidden on purpose: the normal screens
+   have no key field, because the model stands in for one inside the OS.
+2. Paste an OpenAI API key and save it. The screen then shows only the last four
+   characters. The key is stored on the device only, is left out of the app's backup, and
+   is sent to OpenAI to authenticate the requests and nowhere else.
 
-On `main` today this step cannot be done yet: the key field is still at the top of the
-digest page and labelled "Claude API key", and a key entered there is used with the
-Anthropic API. The extractor for the OpenAI model is in the code (task T-106), and task
-T-005 switches the digest page to it. Without a key the button
-for the night run is switched off. In demo mode it works without one: the run adds the
-simulated calls and messages and leaves your own items waiting.
+Without a key the night run and Retry do not start; the page says that the demo is not
+set up and names this screen. The screen removes spaces from a pasted key and refuses one
+with characters no key has, because a phone keyboard can change a key while it is pasted.
+A key saved by a build from before this screen is not used: it was a key for another
+provider.
 
 ## What runs on the emulator and what needs a device
 
@@ -182,7 +181,7 @@ findings are in [`orchestration/PLATFORM_FACTS.md`](orchestration/PLATFORM_FACTS
 | Part | Status |
 | --- | --- |
 | Text recognition from photos and screenshots | real, on the device (Core Vision Kit) |
-| Understanding the text | real, by a cloud model; it stands in for a model that would live in the OS. Only text is sent, never the image. Decided: an OpenAI model called with an API key. On `main` today the request still goes to the Anthropic API |
+| Understanding the text | real, by an OpenAI model called with an API key; it stands in for a model that would live in the OS, and the app says so on screen. Only text is sent, never the image |
 | Calendar event with reminder | real (Calendar Kit) |
 | Rarity logic | real, simple rules over the stored history |
 | The person's history | **simulated:** a mock user with artificial history |
@@ -199,7 +198,7 @@ A native ArkTS/ArkUI app with one module, `entry`. Paths are under `entry/src/ma
 | --- | --- | --- |
 | Model | `model/Capture.ets` | `Capture` (one saved thing), `Suggestion` (what was understood), and strict parsing of local date-times |
 | Storage | `data/CaptureStore.ets`, `data/Settings.ets` | the inbox as one JSON file in the app sandbox, written to a temporary file and renamed so a failed save keeps the previous inbox; the API key in device preferences |
-| Understanding | `services/OcrService.ets`, `model/Extractor.ets`, `services/ClaudeExtractor.ets`, `services/understanding/` | text recognition on the device; one request per saved text to the cloud model, sent once more after a failure that may pass, with the answer validated before it is used. The digest depends on the `Extractor` interface, which names no provider. There are two implementations: `ClaudeExtractor` for the Anthropic API, which the digest page uses today, and `understanding/OpenAiExtractor.ets` for the OpenAI model (task T-106), which task T-005 switches the page to |
+| Understanding | `services/OcrService.ets`, `model/Extractor.ets`, `services/understanding/`, `services/ClaudeExtractor.ets` | text recognition on the device; one request per saved text to the cloud model, sent once more after a failure that may pass, with the answer validated before it is used. The digest depends on the `Extractor` interface, which names no provider. The digest page uses `understanding/OpenAiExtractor.ets` for the OpenAI model. `ClaudeExtractor.ets`, written first for the Anthropic API, is still in the code and unused |
 | Actions | `services/DigestService.ets`, `services/CalendarService.ets` | the night step over everything still waiting; the calendar event for an accepted suggestion |
 | UI | `pages/` | scaffold page today; the screens are tasks T-001 and T-002 |
 
@@ -224,12 +223,10 @@ Design points:
 - **What leaves the device.** The text of every capture the user saved is sent to the cloud model: the
   text recognised in a photo or screenshot, and the text of a typed note. Each request
   also carries the day the text was saved and the current day. Photos and screenshots
-  themselves are never uploaded. The text goes to the provider of the cloud model, a
-  third party. On `main` today that is Anthropic, because the digest page still uses the
-  extractor that calls the Anthropic API. Once the page uses the OpenAI extractor (task
-  T-005), it is OpenAI. The simulated calls and messages and the mock history are not
-  sent: they are built in already understood. The API key is sent to the model's API with each request
-  and nowhere else. It is stored in device preferences, and the app's backup is
+  themselves are never uploaded. The text goes to OpenAI, a third party; the digest page
+  and the "Demo setup" screen say so. The simulated calls and messages and the mock
+  history are not sent: they are built in already understood. The API key is sent to
+  OpenAI with each request and nowhere else. It is stored in device preferences, and the app's backup is
   limited to its files directories, so the key is not part of a system backup.
 - **Wrong model output.** The answer must match a JSON schema. Dates are then checked as
   real local date-times, and a suggestion counts as actionable only if its start lies in
@@ -248,22 +245,17 @@ cross-cutting decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
 
-- **In the product:** a cloud model turns saved text, recognised or typed, into a
-  suggestion. The team decided on an OpenAI model, called with an API key the user enters
-  on the phone ([`docs/DECISIONS.md`](docs/DECISIONS.md)). Only text is sent, with the day
-  it was saved and the current day; it goes to the model's provider, a third party, and
-  images stay on the phone. A failed request never becomes a suggestion: the item stays
-  in the inbox with its error and can be retried.
-  The team also decided that the app will present the model as a system model that is
-  simulated through the cloud, and that the key will be entered once on a hidden screen;
-  see [Demo setup](#demo-setup-the-model-key).
-  On `main` today the switch is not finished. The digest depends on an extractor
-  interface that names no provider, the OpenAI key has its own setting, and the extractor
-  for the OpenAI model (`gpt-6-luna`, task T-106) is in the code. But the digest page
-  still uses the extractor that calls the Anthropic Messages API and still asks for a
-  Claude API key. So a run with a working key sends the text to Anthropic today, not to
-  OpenAI. Task T-005 switches the page and adds the hidden screen. No model has answered
-  the app yet.
+- **In the product:** an OpenAI model (`gpt-6-luna`) turns saved text, recognised or
+  typed, into a suggestion. It is called with an API key that is entered once on the
+  phone; see [Demo setup](#demo-setup-the-model-key). Only text is sent, with the day it
+  was saved and the current day; it goes to OpenAI, a third party, and images stay on the
+  phone. The app presents the model as a system model that is simulated through the
+  cloud, and says so on the digest page. A failed request never becomes a suggestion: the
+  item stays in the inbox with its error and can be retried.
+  The model has answered the app in one session so far, on the phone with a real key:
+  two saved items were understood and an accepted suggestion became a calendar event
+  (report T-005). The test fixtures have not been sent to the model yet; that is task
+  T-104.
 - **In development:** four people each run a coding agent on one task at a time. The
   working agreement, the tasks, the reports and the checkpoints are in
   [`orchestration/`](orchestration/README.md).
@@ -272,7 +264,7 @@ AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
 
 Collected from [`orchestration/PLATFORM_FACTS.md`](orchestration/PLATFORM_FACTS.md),
 [`AI_WORKFLOW.md`](AI_WORKFLOW.md) and the task reports in `orchestration/reports/`: every
-report of a task merged up to pull request #29. Checked on a HUAWEI Pura 70 with
+report of a task merged up to pull request #30. Checked on a HUAWEI Pura 70 with
 HarmonyOS 6.0.0 (API 20) unless marked otherwise; rows that name a report come from the
 development machines, the emulator or, for report T-200, the phone.
 
@@ -309,6 +301,8 @@ development machines, the emulator or, for report T-200, the phone.
 | DevEco CLI | *Report T-304:* version 1.3.12 advertises `1.3.13-alpha` after its commands, although updating would overwrite the organisers' patches. | Ignore the hint; see [Build](#build). |
 | DevEco CLI | *Report T-004:* when the emulator had locked its screen, `devecocli ui click` failed with "Node not found" instead of reporting a locked screen. | Swipe up and start the ability again with `aa start`. |
 | DevEco CLI | *Report T-004:* `devecocli ui scrollsearch` does not accept a comma inside a `text=` value ("Selector parse error"). | Match a prefix with `text^=`. |
+| DevEco CLI | *Report T-005:* `devecocli ui longclick` presses for 1000 ms by default, which is shorter than the app's 1500 ms long press, so the first try did nothing. | Pass `--duration 2000`. |
+| Text input | *Report T-005, notes:* when the API key was pasted into a text field on the phone, the keyboard added spaces and changed letters, and the service rejected the key. | The setup screen removes spaces and refuses a key with characters no key has. |
 | Emulator | *Report T-304:* starting the emulator outside DevEco Studio stops at an interactive license prompt, so an agent cannot start it unattended. | Start it from DevEco Studio's Device Manager. |
 
 ### What worked well
