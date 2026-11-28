@@ -23,6 +23,10 @@
     {
       "name": "error_text",
       "value": "#EF9A9A"
+    },
+    {
+      "name": "secondary_button",
+      "value": "#333333"
     }
   ]
 }

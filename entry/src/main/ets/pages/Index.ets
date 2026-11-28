@@ -5,8 +5,10 @@ import { Capture, CaptureSource } from '../model/Capture';
 import { CaptureStore } from '../data/CaptureStore';
 import { OcrService } from '../services/OcrService';
 import { CaptureRow } from '../components/CaptureRow';
+import { DigestPage } from './DigestPage';
 
 const TAG: string = 'TodayPage';
+const DIGEST_ROUTE: string = 'digest';
 
 /**
  * Local midnight that starts today, and the one that starts tomorrow. Built from calendar
@@ -29,8 +31,8 @@ function errorMessage(e: Object): string {
 @Entry
 @Component
 struct Index {
-  /** The whole inbox, oldest first, exactly as stored. */
-  @State captures: Capture[] = [];
+  /** The whole inbox, oldest first, exactly as stored. Shared with the digest page. */
+  @Provide('inbox') captures: Capture[] = [];
   @State noteText: string = '';
   @State busy: boolean = false;
   /** Last outcome shown under the inputs: a resource, or a service message shown as it is. */
@@ -38,6 +40,7 @@ struct Index {
   @State noticeIsError: boolean = false;
 
   private store: CaptureStore | undefined = undefined;
+  private readonly pages: NavPathStack = new NavPathStack();
   private readonly ocr: OcrService = new OcrService();
 
   aboutToAppear(): void {
@@ -140,7 +143,24 @@ struct Index {
     }
   }
 
+  @Builder
+  routes(name: string) {
+    if (name === DIGEST_ROUTE) {
+      DigestPage({ store: this.store })
+    }
+  }
+
   build() {
+    Navigation(this.pages) {
+      this.today()
+    }
+    .hideTitleBar(true)
+    .mode(NavigationMode.Stack)
+    .navDestination(this.routes)
+  }
+
+  @Builder
+  today() {
     Column({ space: 12 }) {
       Text($r('app.string.today_title'))
         .fontSize(28)
@@ -210,6 +230,16 @@ struct Index {
         .layoutWeight(1)
         .width('100%')
       }
+
+      Blank()
+
+      Button($r('app.string.open_digest'))
+        .id('openDigest')
+        .width('100%')
+        .enabled(!this.busy)
+        .onClick(() => {
+          this.pages.pushPathByName(DIGEST_ROUTE, null);
+        })
     }
     .width('100%')
     .height('100%')
