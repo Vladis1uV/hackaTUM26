@@ -46,7 +46,7 @@ This README is extended as work lands. On `main` today:
 | DevEco CLI (`devecocli`) | 1.3.12 | npm package `@deveco/deveco-cli`; needs Node.js and npm |
 | Test device | HUAWEI Pura 70, HarmonyOS 6.0.0, API 20 | the device the team verifies on |
 | Emulator | DevEco Studio Emulator, phone image with API 20 or later | walked through on the image `HarmonyOS-6.1.1/phone_all_arm` (HarmonyOS 6.1.1, API 24), instance "Pura 9" |
-| API key for the cloud model | - | needed for the extraction step only; entered once on the device, never in the repository or the package. It will be an OpenAI key once task T-106 lands; the code on `main` still calls the Anthropic API. See [Demo setup](#demo-setup-the-model-key) |
+| API key for the cloud model | - | needed for the extraction step only; entered once on the device, never in the repository or the package. It will be an OpenAI key once the digest page is switched to the OpenAI extractor (task T-005); the digest on `main` still calls the Anthropic API. See [Demo setup](#demo-setup-the-model-key) |
 
 The project has no third-party runtime dependencies. The test libraries `@ohos/hypium`
 1.0.25 and `@ohos/hamock` 1.0.0 are development dependencies (`oh-package.json5`).
@@ -145,16 +145,17 @@ The package contains no API key. Saving photos and notes, the demo history and t
 simulated calls and messages work without one. Before the digest can understand what was
 saved, one step is needed on the device:
 
-1. Open the "Demo setup" screen. It is hidden: the normal screens have no key field,
-   because the model stands in for one inside the OS. *The screen and the gesture that
-   opens it are task T-005 and are not on `main` yet. The gesture is written here when
-   T-005 lands.*
+1. Open the "Demo setup" screen. By decision it is hidden and the normal screens have no
+   key field, because the model stands in for one inside the OS. *The screen and the
+   gesture that opens it are task T-005 and are not on `main` yet. The gesture is written
+   here when T-005 lands.*
 2. Enter an OpenAI API key and save it. The key is stored on the device only, is left out
    of the app's backup, and is sent to the model's API and nowhere else.
 
 On `main` today this step cannot be done yet: the key field is still at the top of the
 digest page and labelled "Claude API key", and a key entered there is used with the
-Anthropic API. The extractor for the OpenAI model is task T-106. Without a key the button
+Anthropic API. The extractor for the OpenAI model is in the code (task T-106), and task
+T-005 switches the digest page to it. Without a key the button
 for the night run is switched off. In demo mode it works without one: the run adds the
 simulated calls and messages and leaves your own items waiting.
 
@@ -198,7 +199,7 @@ A native ArkTS/ArkUI app with one module, `entry`. Paths are under `entry/src/ma
 | --- | --- | --- |
 | Model | `model/Capture.ets` | `Capture` (one saved thing), `Suggestion` (what was understood), and strict parsing of local date-times |
 | Storage | `data/CaptureStore.ets`, `data/Settings.ets` | the inbox as one JSON file in the app sandbox, written to a temporary file and renamed so a failed save keeps the previous inbox; the API key in device preferences |
-| Understanding | `services/OcrService.ets`, `model/Extractor.ets`, `services/ClaudeExtractor.ets`, `services/understanding/` | text recognition on the device; one request per saved text to the cloud model, with the answer validated before it is used. The digest depends on the `Extractor` interface, which names no provider. The one implementation today was written for the Anthropic API; the one for the OpenAI model is task T-106 |
+| Understanding | `services/OcrService.ets`, `model/Extractor.ets`, `services/ClaudeExtractor.ets`, `services/understanding/` | text recognition on the device; one request per saved text to the cloud model, sent once more after a failure that may pass, with the answer validated before it is used. The digest depends on the `Extractor` interface, which names no provider. There are two implementations: `ClaudeExtractor` for the Anthropic API, which the digest page uses today, and `understanding/OpenAiExtractor.ets` for the OpenAI model (task T-106), which task T-005 switches the page to |
 | Actions | `services/DigestService.ets`, `services/CalendarService.ets` | the night step over everything still waiting; the calendar event for an accepted suggestion |
 | UI | `pages/` | scaffold page today; the screens are tasks T-001 and T-002 |
 
@@ -224,9 +225,9 @@ Design points:
   text recognised in a photo or screenshot, and the text of a typed note. Each request
   also carries the day the text was saved and the current day. Photos and screenshots
   themselves are never uploaded. The text goes to the provider of the cloud model, a
-  third party. On `main` today that is Anthropic, because the only extractor in the code
-  calls the Anthropic API. Once the OpenAI extractor (task T-106) is wired in, it is
-  OpenAI. The simulated calls and messages and the mock history are not
+  third party. On `main` today that is Anthropic, because the digest page still uses the
+  extractor that calls the Anthropic API. Once the page uses the OpenAI extractor (task
+  T-005), it is OpenAI. The simulated calls and messages and the mock history are not
   sent: they are built in already understood. The API key is sent to the model's API with each request
   and nowhere else. It is stored in device preferences, and the app's backup is
   limited to its files directories, so the key is not part of a system backup.
@@ -256,12 +257,13 @@ AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
   The team also decided that the app will present the model as a system model that is
   simulated through the cloud, and that the key will be entered once on a hidden screen;
   see [Demo setup](#demo-setup-the-model-key).
-  On `main` today the switch is half done. The digest depends on an extractor interface
-  that names no provider, and the OpenAI key has its own setting, but the only extractor
-  in the code calls the Anthropic Messages API and the digest page still asks for a
+  On `main` today the switch is not finished. The digest depends on an extractor
+  interface that names no provider, the OpenAI key has its own setting, and the extractor
+  for the OpenAI model (`gpt-6-luna`, task T-106) is in the code. But the digest page
+  still uses the extractor that calls the Anthropic Messages API and still asks for a
   Claude API key. So a run with a working key sends the text to Anthropic today, not to
-  OpenAI. The extractor for the OpenAI model is task T-106, the hidden screen is task
-  T-005. No model has answered the app yet.
+  OpenAI. Task T-005 switches the page and adds the hidden screen. No model has answered
+  the app yet.
 - **In development:** four people each run a coding agent on one task at a time. The
   working agreement, the tasks, the reports and the checkpoints are in
   [`orchestration/`](orchestration/README.md).
@@ -270,7 +272,7 @@ AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
 
 Collected from [`orchestration/PLATFORM_FACTS.md`](orchestration/PLATFORM_FACTS.md),
 [`AI_WORKFLOW.md`](AI_WORKFLOW.md) and the task reports in `orchestration/reports/`: every
-report of a task merged up to pull request #28. Checked on a HUAWEI Pura 70 with
+report of a task merged up to pull request #29. Checked on a HUAWEI Pura 70 with
 HarmonyOS 6.0.0 (API 20) unless marked otherwise; rows that name a report come from the
 development machines, the emulator or, for report T-200, the phone.
 
@@ -297,14 +299,14 @@ development machines, the emulator or, for report T-200, the phone.
 | ArkTS | Untyped object literals are not allowed, which makes building a JSON request body verbose. | The JSON schema of the model's answer is kept as text. |
 | ArkTS | *Report T-307:* there is no structural typing. A class that matches an interface still needs an explicit `implements` before it can be passed where the interface is expected. | Add `implements` to the class. |
 | ArkTS | *Report T-201:* the warning "Function may throw exceptions. Special handling is required." is attached to the function that contains the call, even when every caller wraps that function in `try`. | Move the call inside a `try` block in the function itself. |
-| Build | *Reports T-201, T-202:* the build does not compile an `.ets` file that nothing imports. A new file can contain compile errors and `devecocli build` still passes. | Compile a new file through a temporary import that is not committed, until something uses it. |
+| Build | *Reports T-201, T-202, T-106:* the build does not compile an `.ets` file that nothing imports. A new file can contain compile errors and `devecocli build` still passes. | Compile a new file through a temporary import that is not committed, until something uses it. |
 | Unit tests | *Report T-300:* `hvigorw test` prints `BUILD SUCCESSFUL` and exits with 0 when a unit test fails. The failure shows only as `ERROR:` lines in the output and in a result file. | `scripts/unit-test.mjs` reads the result file and sets the exit code. |
 | Unit tests | *Report T-300:* `devecocli` 1.3.12 has no command for local unit tests; `devecocli testing` needs the separate DevEco Testing product. | The tests run through `hvigorw`, wrapped by the script. |
 | Unit tests | *Report T-300:* `console.info` output from a local unit test does not appear in the hvigor output. | Show a value through the message of a temporary assertion. |
 | Unit tests | *Reports T-100, T-304:* on a checkout without `oh_modules` the local tests cannot resolve `@ohos/hypium` (`Failed to resolve OhmUrl`). | Run `devecocli build` or `ohpm install --all` once first; see [Test](#test). |
 | Toolchain | *Report T-301:* nothing can be built or run without DevEco Studio, so a teammate without it cannot verify the build steps they write. | Tasks are assigned by what each person can run, and a teammate with DevEco Studio followed the steps (*report T-304*). |
 | DevEco CLI | *Reports T-100, T-101, T-302, T-307:* `devecocli` is installed separately from DevEco Studio. On one machine it was not installed yet while four tasks were written, so `devecocli build` could not be run there. | Where possible the author built with `hvigorw assembleHap` from DevEco Studio; the reviewer ran `devecocli build`. |
-| DevEco CLI | *Report T-304:* version 1.3.12 advertises `1.3.13-alpha` after every command, although updating would overwrite the organisers' patches. | Ignore the hint; see [Build](#build). |
+| DevEco CLI | *Report T-304:* version 1.3.12 advertises `1.3.13-alpha` after its commands, although updating would overwrite the organisers' patches. | Ignore the hint; see [Build](#build). |
 | DevEco CLI | *Report T-004:* when the emulator had locked its screen, `devecocli ui click` failed with "Node not found" instead of reporting a locked screen. | Swipe up and start the ability again with `aa start`. |
 | DevEco CLI | *Report T-004:* `devecocli ui scrollsearch` does not accept a comma inside a `text=` value ("Selector parse error"). | Match a prefix with `text^=`. |
 | Emulator | *Report T-304:* starting the emulator outside DevEco Studio stops at an interactive license prompt, so an agent cannot start it unattended. | Start it from DevEco Studio's Device Manager. |
