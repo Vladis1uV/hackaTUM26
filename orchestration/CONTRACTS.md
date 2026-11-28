@@ -40,6 +40,7 @@ Dates in a `Suggestion` are local date-times written `YYYY-MM-DDTHH:MM`, or empt
 | --- | --- | --- | --- | --- |
 | `OcrService` | `services/OcrService.ets` | understanding | ui | `recognizeFromUri(uri)` returns the text or throws; `isSupported()` is false on the emulator |
 | `ClaudeExtractor` | `services/ClaudeExtractor.ets` | understanding | actions | `extract(text, apiKey, savedAt, now)` returns a validated `Suggestion` or throws `ExtractionError` with a message fit to show |
+| OpenAI extractor (T-106) | `services/understanding/` | understanding | actions | the same promise as above, through the extractor interface from T-307; it becomes the one the digest uses |
 | `DigestService` | `services/DigestService.ets` | actions | ui | `run(...)` updates captures in place and calls back after each item; never throws for a single bad item |
 | `CalendarService` | `services/CalendarService.ets` | actions | ui | `addEvent(context, suggestion)` returns the event id or throws with a message fit to show |
 | `CaptureStore` | `data/CaptureStore.ets` | actions | ui | `load()` never throws and accepts every source and status in the model; a file it cannot read is set aside, never overwritten (T-204); `save()` keeps the previous inbox if it fails |

@@ -17,7 +17,7 @@ the Pura 70, and each result is written where the task left the gap.
 - [ ] Inbox storage: a photo capture is still listed after closing and reopening the app (left open by T-001).
 - [ ] Notification: the device-check table in report T-201 is run and filled in, including step 8.
 - [ ] Demo history: it loads and is removed, and real captures stay (left open by T-202).
-- [ ] Digest: with a working model, a run produces suggestions and accepting one creates the calendar event (left open by T-002; needs T-106 or a key for the current extractor).
+- [ ] Digest: with a working model, a run produces suggestions and accepting one creates the calendar event (left open by T-002; needs T-106, T-005 and an OpenAI key).
 - [ ] After T-204: a corrupt `captures.json` is set aside and the next save does not overwrite it.
 - [ ] Each result is recorded as passed, failed or not run, with the commit that was tested.
 - [ ] Checked on: device.
