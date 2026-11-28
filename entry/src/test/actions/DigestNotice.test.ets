@@ -2,7 +2,8 @@ import { describe, expect, it } from '@ohos/hypium';
 import {
   buildDigestNotice,
   DigestNotice,
-  statusForPublishError
+  DigestNotifyResult,
+  resultForPublishError
 } from '../../main/ets/services/actions/DigestNotice';
 
 function textFor(processed: number, understood: number, failed: number): string {
@@ -56,16 +57,45 @@ export default function digestNoticeTest() {
     });
   });
 
-  describe('statusForPublishError', () => {
+  describe('resultForPublishError', () => {
     it('reads the two "notifications are off" codes as not allowed', 0, () => {
-      expect(statusForPublishError(1600004)).assertEqual('notAllowed');
-      expect(statusForPublishError(1600020)).assertEqual('notAllowed');
+      expect(resultForPublishError(1600004, undefined).status).assertEqual('notAllowed');
+      expect(resultForPublishError(1600020, undefined).status).assertEqual('notAllowed');
     });
 
-    it('reads every other code as a failure', 0, () => {
-      expect(statusForPublishError(1600001)).assertEqual('failed');
-      expect(statusForPublishError(1600009)).assertEqual('failed');
-      expect(statusForPublishError(0)).assertEqual('failed');
+    it('reads a category the user switched off as not allowed, and says which kind', 0, () => {
+      const result: DigestNotifyResult = resultForPublishError(1600005, false);
+      expect(result.status).assertEqual('notAllowed');
+      expect(result.message)
+        .assertEqual('Service notifications are switched off for this app, so the digest was not announced.');
+    });
+
+    it('does not blame the user when the category is missing or could not be read', 0, () => {
+      const result: DigestNotifyResult = resultForPublishError(1600005, undefined);
+      expect(result.status).assertEqual('failed');
+      expect(result.message).assertEqual('The digest notification could not be sent (error 1600005).');
+    });
+
+    it('reads a slot error for a category that is switched on as a failure', 0, () => {
+      expect(resultForPublishError(1600005, true).status).assertEqual('failed');
+    });
+
+    it('ignores the category state for every other code', 0, () => {
+      expect(resultForPublishError(1600001, false).status).assertEqual('failed');
+      expect(resultForPublishError(1600004, true).status).assertEqual('notAllowed');
+    });
+
+    it('reads every other code as a failure that names the code', 0, () => {
+      expect(resultForPublishError(1600001, undefined).status).assertEqual('failed');
+      expect(resultForPublishError(1600009, undefined).message)
+        .assertEqual('The digest notification could not be sent (error 1600009).');
+      expect(resultForPublishError(0, undefined).status).assertEqual('failed');
+    });
+
+    it('reads an error without a code as a failure without inventing one', 0, () => {
+      const result: DigestNotifyResult = resultForPublishError(undefined, undefined);
+      expect(result.status).assertEqual('failed');
+      expect(result.message).assertEqual('The digest notification could not be sent.');
     });
   });
 }

@@ -18,6 +18,8 @@ export interface DigestNotifyResult {
 /** Notification Kit error codes that mean the user has notifications switched off for this app. */
 const NOTIFICATION_DISABLED: number = 1600004;
 const NOTIFICATION_NOT_PERMITTED: number = 1600020;
+/** "Notification slot disabled": the category is switched off, or it does not exist. */
+export const NOTIFICATION_SLOT_DISABLED: number = 1600005;
 
 /** A count from a report as a whole number that is never negative. */
 function wholeCount(value: number): number {
@@ -57,11 +59,6 @@ export function buildDigestNotice(report: DigestReport): DigestNotice | undefine
   return { title: 'Your digest is ready', text: text };
 }
 
-/** Sorts a Notification Kit error code into "the user said no" and every other failure. */
-export function statusForPublishError(code: number): DigestNotifyStatus {
-  return code === NOTIFICATION_DISABLED || code === NOTIFICATION_NOT_PERMITTED ? 'notAllowed' : 'failed';
-}
-
 export const NOTHING_PROCESSED: DigestNotifyResult = {
   status: 'nothing',
   message: 'Nothing was processed, so no notification was sent.'
@@ -71,3 +68,31 @@ export const NOTIFICATIONS_NOT_ALLOWED: DigestNotifyResult = {
   status: 'notAllowed',
   message: 'Notifications are switched off for this app, so the digest was not announced.'
 };
+
+export const NOTIFICATION_KIND_NOT_ALLOWED: DigestNotifyResult = {
+  status: 'notAllowed',
+  message: 'Service notifications are switched off for this app, so the digest was not announced.'
+};
+
+/**
+ * Turns a failed publish into what the caller is told.
+ *
+ * `code` is the Notification Kit error code, or undefined when the error carried none.
+ * `slotEnabled` matters only for NOTIFICATION_SLOT_DISABLED: that code is documented for two
+ * causes, a category the user switched off and a category that does not exist. Only the
+ * first is the user's decision, so the caller looks the category up and passes what it
+ * found: false when the category exists and is switched off, true when it is on, and
+ * undefined when it is missing or could not be read.
+ */
+export function resultForPublishError(code: number | undefined, slotEnabled: boolean | undefined): DigestNotifyResult {
+  if (code === undefined) {
+    return { status: 'failed', message: 'The digest notification could not be sent.' };
+  }
+  if (code === NOTIFICATION_DISABLED || code === NOTIFICATION_NOT_PERMITTED) {
+    return NOTIFICATIONS_NOT_ALLOWED;
+  }
+  if (code === NOTIFICATION_SLOT_DISABLED && slotEnabled === false) {
+    return NOTIFICATION_KIND_NOT_ALLOWED;
+  }
+  return { status: 'failed', message: `The digest notification could not be sent (error ${code}).` };
+}

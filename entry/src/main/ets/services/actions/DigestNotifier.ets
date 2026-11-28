@@ -7,14 +7,17 @@ import {
   DigestNotice,
   DigestNotifyResult,
   NOTHING_PROCESSED,
+  NOTIFICATION_SLOT_DISABLED,
   NOTIFICATIONS_NOT_ALLOWED,
-  statusForPublishError
+  resultForPublishError
 } from './DigestNotice';
 
 /** One fixed id, so a new digest replaces the previous notification instead of piling up. */
 const DIGEST_NOTIFICATION_ID: number = 2001;
 const WANT_AGENT_REQUEST_CODE: number = 2001;
 const MAIN_ABILITY: string = 'EntryAbility';
+/** The category the digest notification is published in. */
+const DIGEST_SLOT: notificationManager.SlotType = notificationManager.SlotType.SERVICE_INFORMATION;
 
 /**
  * Tells the user that a digest run has finished, with one system notification that opens
@@ -49,7 +52,7 @@ export class DigestNotifier {
       const openApp: WantAgent = await wantAgent.getWantAgent(openAppInfo);
       const request: notificationManager.NotificationRequest = {
         id: DIGEST_NOTIFICATION_ID,
-        notificationSlotType: notificationManager.SlotType.SERVICE_INFORMATION,
+        notificationSlotType: DIGEST_SLOT,
         content: {
           notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
           normal: {
@@ -63,14 +66,25 @@ export class DigestNotifier {
       await notificationManager.publish(request);
       return { status: 'published', message: notice.text };
     } catch (e) {
-      const code: number | undefined = (e as BusinessError).code;
-      if (typeof code !== 'number') {
-        return { status: 'failed', message: 'The digest notification could not be sent.' };
-      }
-      if (statusForPublishError(code) === 'notAllowed') {
-        return NOTIFICATIONS_NOT_ALLOWED;
-      }
-      return { status: 'failed', message: `The digest notification could not be sent (error ${code}).` };
+      const rawCode: number | undefined = (e as BusinessError).code;
+      const code: number | undefined = typeof rawCode === 'number' ? rawCode : undefined;
+      const slotEnabled: boolean | undefined =
+        code === NOTIFICATION_SLOT_DISABLED ? await this.digestSlotEnabled() : undefined;
+      return resultForPublishError(code, slotEnabled);
+    }
+  }
+
+  /**
+   * Whether the user has the digest's notification category switched on. Undefined when the
+   * category does not exist or cannot be read, so a missing category is never reported as
+   * the user's choice.
+   */
+  private async digestSlotEnabled(): Promise<boolean | undefined> {
+    try {
+      const slot: notificationManager.NotificationSlot = await notificationManager.getSlot(DIGEST_SLOT);
+      return slot.enabled;
+    } catch (e) {
+      return undefined;
     }
   }
 
