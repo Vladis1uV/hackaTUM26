@@ -97,13 +97,15 @@ working value; if it changes, every developer signs again.
 
 ```bash
 devecocli device list        # the phone or a running emulator must be listed
-devecocli emulator list      # emulator instances
-devecocli emulator start     # start one of them
+devecocli emulator list      # emulator instances and their names
+devecocli emulator start "<name from emulator list>"
 devecocli run                # build, install and launch
 devecocli log                # HiLog and crash logs
 ```
 
-On the phone, enable developer mode and USB debugging first.
+`devecocli emulator start` needs the name of an instance; use one that
+`devecocli emulator list` printed. On the phone, enable developer mode and USB debugging
+first.
 
 If the target refuses the install with `9568332 install sign info inconsistent`, a build
 with a different signature is already installed there. `devecocli run --uninstall`
@@ -176,8 +178,11 @@ morning:
 
 Design points:
 
-- **What leaves the device.** Only the recognised text of a capture is sent to the model,
-  never the photo. The API key is stored in device preferences, and the app's backup is
+- **What leaves the device.** The text of every capture is sent to the cloud model: the
+  text recognised in a photo or screenshot, and the text of a typed note. Each request
+  also carries the day the text was saved and the current day. Photos and screenshots
+  themselves are never uploaded. The API key is sent to the model's API with each request
+  and nowhere else. It is stored in device preferences, and the app's backup is
   limited to its files directories, so the key is not part of a system backup.
 - **Wrong model output.** The answer must match a JSON schema. Dates are then checked as
   real local date-times, and a suggestion counts as actionable only if its start lies in
@@ -196,8 +201,8 @@ cross-cutting decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
 
-- **In the product:** a cloud model (Claude, through the Messages API) turns recognised
-  text into a suggestion.
+- **In the product:** a cloud model (Claude, through the Messages API) turns saved
+  text, recognised or typed, into a suggestion.
 - **In development:** four people each run a coding agent on one task at a time. The
   working agreement, the tasks, the reports and the checkpoints are in
   [`orchestration/`](orchestration/README.md).
