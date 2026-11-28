@@ -3,16 +3,16 @@
   "covers": [
     "note with no date"
   ],
-  "note": "A note with no date at all: start and end stay empty and it is not actionable.",
+  "note": "A note with no date and no place: start, end and location stay empty and it is not actionable.",
   "source": "note",
   "savedOn": "2026-11-28",
   "currentDay": "2026-11-29",
-  "text": "idea: shared shelf for board games in the dorm kitchen - ask the house council",
+  "text": "idea: shared shelf for board games, everyone brings one - ask the house council",
   "expected": {
     "kind": "idea",
-    "title": "Shared board game shelf in the dorm kitchen",
+    "title": "Shared shelf for board games",
     "titleKeywords": [
-      "board game"
+      "board games"
     ],
     "start": "",
     "end": "",

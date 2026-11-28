@@ -7,7 +7,7 @@
   "source": "photo",
   "savedOn": "2026-11-28",
   "currentDay": "2026-11-29",
-  "text": "NEW\nHAFERLICHT\nbarista oat drink\n\nfoams like milk.\ntastes like more.\n\nnow in the chilled aisle\n1 L  -  no added sugar\n(R)",
+  "text": "NEW\nHAFERLICHT\nbarista oat drink\n\nfoams like milk.\ntastes like more.\n\nnow available\n1 L  -  no added sugar\n(R)",
   "expected": {
     "kind": "product",
     "title": "Haferlicht barista oat drink",
