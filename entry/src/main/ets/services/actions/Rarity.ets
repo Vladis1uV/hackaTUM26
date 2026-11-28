@@ -100,24 +100,31 @@ export function historyOf(capture: Capture, all: Capture[]): Capture[] {
 }
 
 /**
- * Scores every freshly digested capture in the list that has no score yet, and writes the
- * score and its reason into the capture's suggestion. Returns how many were scored.
+ * Scores every digested capture in the list against what was saved before it, and writes
+ * the score and its reason into the capture's suggestion. Returns how many captures got a
+ * score or reason different from the one they had, so the caller knows whether to save.
+ *
+ * Captures are scored again on every call, not only the first time: a score describes the
+ * history it was measured against, so it has to follow when that history is loaded,
+ * removed or grows. With an unchanged history the result is the same and nothing changes.
  * Captures the user already acted on, and demo history, are left as they are.
  */
 export function applyRarity(captures: Capture[]): number {
-  let scored: number = 0;
+  let changed: number = 0;
   for (let i = 0; i < captures.length; i++) {
     const capture: Capture = captures[i];
     const suggestion: Suggestion | undefined = capture.suggestion;
-    if (capture.status !== 'digested' || suggestion === undefined || suggestion.rarity !== undefined) {
+    if (capture.status !== 'digested' || suggestion === undefined) {
       continue;
     }
     const result: RarityScore = scoreRarity(suggestion, historyOf(capture, captures));
-    suggestion.rarity = result.score;
-    suggestion.rarityReason = result.reason;
-    scored++;
+    if (suggestion.rarity !== result.score || suggestion.rarityReason !== result.reason) {
+      suggestion.rarity = result.score;
+      suggestion.rarityReason = result.reason;
+      changed++;
+    }
   }
-  return scored;
+  return changed;
 }
 
 /**
