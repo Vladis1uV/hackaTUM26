@@ -2,8 +2,8 @@
 
 - Track: understanding
 - Owner: @Arsen1y24
-- Status: blocked by T-106
-- Depends on: T-106. Needs the key in the environment (`OPENAI_API_KEY`); it is never written to a file.
+- Status: to do
+- Depends on: none (T-106 is merged). Needs the key in the environment (`OPENAI_API_KEY`); it is never written to a file.
 
 ## Goal
 Know before the demo that the request the app sends is accepted, and how often the

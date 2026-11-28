@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Ush1su
-- Status: to do
+- Status: in review (PR #31, follow-up to PR #27)
 - Depends on: none
 
 ## Goal
