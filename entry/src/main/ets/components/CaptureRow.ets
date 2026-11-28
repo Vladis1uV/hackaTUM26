@@ -5,7 +5,7 @@ function twoDigits(value: number): string {
 }
 
 /** Local time of day, e.g. 09:05. */
-export function timeOfDay(millis: number): string {
+function timeOfDay(millis: number): string {
   const date: Date = new Date(millis);
   return `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
 }

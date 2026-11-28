@@ -7,11 +7,17 @@ import { OcrService } from '../services/OcrService';
 import { CaptureRow } from '../components/CaptureRow';
 
 const TAG: string = 'TodayPage';
-const DAY_MILLIS: number = 24 * 60 * 60 * 1000;
 
-function startOfToday(): number {
+/**
+ * Local midnight that starts today, and the one that starts tomorrow. Built from calendar
+ * fields rather than by adding 24 hours, so a daylight-saving change (a 23- or 25-hour day)
+ * does not move the boundary.
+ */
+function todayBounds(): number[] {
   const now: Date = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const from: number = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const to: number = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  return [from, to];
 }
 
 function errorMessage(e: Object): string {
@@ -46,8 +52,9 @@ struct Index {
   }
 
   private todayCaptures(): Capture[] {
-    const from: number = startOfToday();
-    const to: number = from + DAY_MILLIS;
+    const bounds: number[] = todayBounds();
+    const from: number = bounds[0];
+    const to: number = bounds[1];
     return this.captures
       .filter((c: Capture) => c.createdAt >= from && c.createdAt < to)
       .reverse();
