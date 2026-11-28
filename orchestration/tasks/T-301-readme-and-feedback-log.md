@@ -14,7 +14,7 @@ rest can be added as work lands instead of at the end.
 
 ## Acceptance
 - [ ] Sections: what it is, requirements and versions, build, sign, install and launch, what runs on the emulator and what needs a device, what is simulated, architecture, platform feedback (problems and what worked well).
-- [ ] Build and launch steps were followed from a clean clone by someone other than the author.
+- [ ] Build and launch steps are written from `AGENTS.md` and the organisers' guide, and are followed from a clean clone by a teammate who has DevEco Studio (named in the report).
 - [ ] Platform feedback already lists the problems recorded in `PLATFORM_FACTS.md` and the reports.
 - [ ] No keys, signing material or personal data.
 
