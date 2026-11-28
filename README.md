@@ -42,10 +42,10 @@ This README is extended as work lands. On `main` today:
 | --- | --- | --- |
 | Platform | HarmonyOS, API 20 | `targetSdkVersion` and `compatibleSdkVersion` are both `6.0.0(20)` in `build-profile.json5` |
 | Device type | phone | `entry/src/main/module.json5` |
-| DevEco Studio | *to be filled in by the teammate who walks through these steps* | provides the SDK, hvigor, ohpm and hdc, and generates the signing material |
+| DevEco Studio | 6.1.1.280 (macOS) | provides the SDK, hvigor, ohpm and hdc, and generates the signing material |
 | DevEco CLI (`devecocli`) | 1.3.12 | npm package `@deveco/deveco-cli`; needs Node.js and npm |
 | Test device | HUAWEI Pura 70, HarmonyOS 6.0.0, API 20 | the device the team verifies on |
-| Emulator | DevEco Studio Emulator, phone image with API 20 or later | *image name and version to be filled in* |
+| Emulator | DevEco Studio Emulator, phone image with API 20 or later | walked through on the image `HarmonyOS-6.1.1/phone_all_arm` (HarmonyOS 6.1.1, API 24), instance "Pura 9" |
 | Claude API key | - | needed for the extraction step only; entered in the app, never in the repository |
 
 The project has no third-party runtime dependencies. The test libraries `@ohos/hypium`
@@ -64,25 +64,42 @@ devecocli -V        # 1.3.12
 devecocli build
 ```
 
-`devecocli build` runs `ohpm install` and the hvigor build. The DevEco Studio toolchain
-(hvigor, ohpm, hdc) must be available in the environment.
+`devecocli build` runs `ohpm install` and the hvigor build. It finds DevEco Studio on its
+own: with DevEco Studio in `/Applications` on macOS, nothing had to be added to `PATH`.
+
+`devecocli` prints "New cli version ... available, run `devecocli update`" after most
+commands. Ignore it (see below).
 
 Do not run `devecocli update` and do not reinstall the package during the event: the
 organisers' setup applies compatibility patches to version 1.3.12, and reinstalling
 overwrites them. Rerun the organisers' setup prompt instead.
 
-The `.hap` is written under `entry/build/default/outputs/default/`. *Exact file name to be
-confirmed in the walk-through.*
+The `.hap` is written to `entry/build/default/outputs/default/`:
+`entry-default-unsigned.hap` without signing material, and also `entry-default-signed.hap`
+once signing is set up (next section). Only the signed one can be installed.
+
+## Test
+
+```bash
+node scripts/unit-test.mjs
+```
+
+Runs the local unit tests under `entry/src/test/` on the development machine; no device or
+emulator is needed. Run `devecocli build` once first: it installs the test libraries
+(`ohpm install`), and without them the tests fail with `Failed to resolve OhmUrl` for
+`@ohos/hypium`. The script exits non-zero when a test fails. Details in `AGENTS.md`,
+"Unit tests".
 
 ## Sign
 
 Signing is per developer. The repository contains no signing material, and
 `build-profile.json5` is committed with an empty `signingConfigs` list.
 
-1. Open the project in DevEco Studio and sign in with a Huawei account.
-2. File > Project Structure > Signing Configs: tick "Automatically generate signature".
-   DevEco Studio writes the local paths of the generated material into the `signingConfigs`
-   block of `build-profile.json5`.
+1. Open the project in DevEco Studio.
+2. File > Project Structure > Signing Configs: tick "Automatically generate signature" and
+   sign in with a Huawei account when asked. DevEco Studio writes the local paths of the
+   generated material (under `~/.ohos/config/` on macOS) into the `signingConfigs` block of
+   `build-profile.json5`.
 3. Never commit that block. If `build-profile.json5` shows as modified only because of
    signing, leave it out of the commit. Key and certificate files (`*.p12`, `*.p7b`,
    `*.cer`, `*.csr`) are ignored by `.gitignore`.
@@ -104,17 +121,23 @@ devecocli log                # HiLog and crash logs
 ```
 
 `devecocli emulator start` needs the name of an instance; use one that
-`devecocli emulator list` printed. On the phone, enable developer mode and USB debugging
-first.
+`devecocli emulator list` printed. If the list is empty, create an instance in DevEco
+Studio's Device Manager. Starting the emulator binary directly stopped at a prompt to accept
+Huawei's license agreement; starting from Device Manager worked. `devecocli emulator
+license view` / `accept` exist for this but were not tried, and `devecocli emulator start`
+was not tried because the emulator was already running. On the phone, enable developer
+mode and USB debugging first.
+
+`devecocli run` ends with `start ability successfully` and `Smoke: PASS` when the app is
+installed and launched. `devecocli log --crash` prints `No crash logs found.` when the app
+has not crashed.
 
 If the target refuses the install with `9568332 install sign info inconsistent`, a build
 with a different signature is already installed there. `devecocli run --uninstall`
 removes it first; this also deletes that app's data on the target.
 
-*These steps are written from `AGENTS.md` and the organisers' guide
-(`hackathon-resources/devecocli.md`). They still have to be followed once from a clean
-clone by a teammate who has DevEco Studio; the result is recorded in
-`orchestration/reports/T-301.md`.*
+These steps were followed from a clean clone on macOS with DevEco Studio 6.1.1.280 and
+the Pura 9 emulator (task T-304, `orchestration/reports/T-304.md`).
 
 ## What runs on the emulator and what needs a device
 
