@@ -64,7 +64,9 @@ node scripts/unit-test.mjs
 It needs DevEco Studio but no device or emulator. Use this command rather than `hvigorw test`
 directly: hvigor reports `BUILD SUCCESSFUL` and exits with 0 even when a test fails, and the
 script turns failed tests into a non-zero exit code. If DevEco Studio is not in its default
-location, set `DEVECO_HOME` to the installation (on macOS, the `Contents` folder).
+location, set `DEVECO_HOME` to the installation (on macOS, the `Contents` folder). The script
+fills in whatever the shell is missing from that installation (PATH entries, `DEVECO_SDK_HOME`,
+`JAVA_HOME`) and keeps what is already set.
 
 - Tests live in `entry/src/test/<track>/` and use `@ohos/hypium`. Name files `*.test.ets`.
 - To add a suite, import it in your track's `entry/src/test/<track>/Suites.test.ets` and call
@@ -72,8 +74,8 @@ location, set `DEVECO_HOME` to the installation (on macOS, the `Contents` folder
 - Local tests run on the development machine, so they can cover plain logic only. Anything
   that needs a Kit, a context or a permission is checked on the device.
 - Run the tests before a push that changes code with tests, in addition to `devecocli build`.
-- The script's own verdict logic is checked with `node --test scripts/unit-test-result.test.mjs`;
-  run it after changing anything under `scripts/`.
+- The script's own logic is checked with `node --test scripts/*.test.mjs`; run it after
+  changing anything under `scripts/`.
 
 ## Non-Negotiable Submission Constraints
 

@@ -5,12 +5,14 @@
 // fails, so this script reads the result file hvigor writes and sets the exit code from it.
 //
 // Usage: node scripts/unit-test.mjs
-// DEVECO_HOME may point at the DevEco Studio installation if it is not in the default place.
+// DEVECO_HOME may point at the DevEco Studio installation. It is used whenever it is set, to fill
+// in whatever the shell is missing (PATH entries, DEVECO_SDK_HOME, JAVA_HOME).
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chooseDevEcoHome, fillFromDevEco } from './unit-test-env.mjs';
 import { judgeResults } from './unit-test-result.mjs';
 
 const MODULE = 'entry';
@@ -19,17 +21,18 @@ const resultFile = join(projectRoot, MODULE, '.test', 'default', 'intermediates'
   'test_result.txt');
 const isWindows = process.platform === 'win32';
 
-function devEcoHomes() {
-  const homes = [];
-  if (process.env.DEVECO_HOME) {
-    homes.push(process.env.DEVECO_HOME);
-  }
+function isDevEcoHome(home) {
+  return existsSync(join(home, 'tools', 'hvigor', 'bin'));
+}
+
+function defaultDevEcoHome() {
+  const candidates = [];
   if (process.platform === 'darwin') {
-    homes.push('/Applications/DevEco-Studio.app/Contents');
+    candidates.push('/Applications/DevEco-Studio.app/Contents');
   } else if (isWindows) {
-    homes.push('C:\\Program Files\\Huawei\\DevEco Studio', 'D:\\Program Files\\Huawei\\DevEco Studio');
+    candidates.push('C:\\Program Files\\Huawei\\DevEco Studio', 'D:\\Program Files\\Huawei\\DevEco Studio');
   }
-  return homes.filter((home) => existsSync(join(home, 'tools', 'hvigor', 'bin')));
+  return candidates.find(isDevEcoHome);
 }
 
 function onPath(command) {
@@ -37,30 +40,26 @@ function onPath(command) {
   return probe.status === 0;
 }
 
-/** The environment hvigor needs; uses the DevEco Studio installation when the shell is not set up. */
+/** The environment hvigor needs; see unit-test-env.mjs for the rules. */
 function buildEnvironment() {
   const env = { ...process.env };
   // The date tests cover a daylight-saving gap; a fixed zone makes every machine test the same gap.
   if (!env.TZ) {
     env.TZ = 'Europe/Berlin';
   }
-  if (onPath('hvigorw')) {
-    return env;
-  }
-  const home = devEcoHomes()[0];
-  if (!home) {
-    console.error('unit-test: hvigorw is not on PATH and DevEco Studio was not found.');
+  const explicitHome = env.DEVECO_HOME;
+  const choice = chooseDevEcoHome({
+    explicitHome,
+    explicitHomeValid: explicitHome ? isDevEcoHome(explicitHome) : false,
+    hvigorOnPath: onPath('hvigorw'),
+    defaultHome: defaultDevEcoHome(),
+  });
+  if (choice.error) {
+    console.error(`unit-test: ${choice.error}`);
     console.error('unit-test: set DEVECO_HOME to the DevEco Studio installation (on macOS the Contents folder).');
     process.exit(2);
   }
-  const javaHome = process.platform === 'darwin' ? join(home, 'jbr', 'Contents', 'Home') : join(home, 'jbr');
-  const pathKey = Object.keys(env).find((key) => key.toUpperCase() === 'PATH') ?? 'PATH';
-  const nodeBin = isWindows ? join(home, 'tools', 'node') : join(home, 'tools', 'node', 'bin');
-  env[pathKey] = [join(home, 'tools', 'hvigor', 'bin'), join(home, 'tools', 'ohpm', 'bin'), nodeBin,
-    join(javaHome, 'bin'), env[pathKey] ?? ''].join(delimiter);
-  env.DEVECO_SDK_HOME = env.DEVECO_SDK_HOME ?? join(home, 'sdk');
-  env.JAVA_HOME = env.JAVA_HOME ?? javaHome;
-  return env;
+  return choice.home ? fillFromDevEco(env, choice.home, process.platform) : env;
 }
 
 // A result file from an earlier run must never be read as the result of this one.
