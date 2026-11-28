@@ -1,7 +1,7 @@
 # T-200 Verify inbox storage on the device
 
-- Track: actions
-- Owner: @TalaMoana
+- Track: actions (device verification, done by the phone holder)
+- Owner: @Vladis1uV
 - Status: ready
 - Depends on: T-001 for a screen to drive it, or a temporary test entry
 

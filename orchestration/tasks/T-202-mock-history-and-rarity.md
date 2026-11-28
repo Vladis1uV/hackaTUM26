@@ -18,7 +18,8 @@ unusual a new finding is against that history.
 - [ ] The rule is simple enough to explain in one sentence, and is covered by tests for a common and a rare case.
 - [ ] Real captures are never mixed up with demo data when the history is removed.
 - [ ] `devecocli build` passes.
-- [ ] Checked on: build and tests; device for load and remove.
+- [ ] Checked on: build and tests by the owner.
+- [ ] Device check on the pull request by @Vladis1uV: demo history loads and is removed.
 
 ## Out of scope
 Learning models, the UI for loading the history (a `ui` task), changing the contract.

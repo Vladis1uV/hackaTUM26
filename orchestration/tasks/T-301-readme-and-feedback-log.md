@@ -1,7 +1,7 @@
 # T-301 README skeleton and platform feedback log
 
 - Track: conductor
-- Owner: @Vladis1uV
+- Owner: @Ush1su
 - Status: ready
 - Depends on: none
 

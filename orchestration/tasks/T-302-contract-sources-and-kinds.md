@@ -1,7 +1,7 @@
 # T-302 Extend the contracts for the four features
 
 - Track: conductor
-- Owner: @Vladis1uV
+- Owner: @Ush1su
 - Status: ready
 - Depends on: none. Tasks T-101, T-202 and T-203 depend on this one.
 
