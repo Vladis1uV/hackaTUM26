@@ -247,6 +247,10 @@
     {
       "name": "digest_run_waiting_for_key",
       "value": "The simulated calls and messages were added. %d of your own items wait for a model key."
+    },
+    {
+      "name": "digest_waiting_for_key",
+      "value": "Nothing new from the simulated source. %d of your own items wait for a model key."
     }
   ]
 }

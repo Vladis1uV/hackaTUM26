@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { Capture, CaptureSource } from '../../main/ets/model/Capture';
 import { demoHistory, withDemoHistory } from '../../main/ets/data/DemoHistory';
-import { simulatedCaptures } from '../../main/ets/services/actions/SimulatedContacts';
-import { demoHistoryItems, demoLabel, inDemoMode, realCaptures } from '../../main/ets/components/DemoLabels';
+import { simulatedCaptures, withSimulatedCaptures } from '../../main/ets/services/actions/SimulatedContacts';
+import { demoHistoryItems, demoLabel, inDemoMode, offeredSimulated, realCaptures } from '../../main/ets/components/DemoLabels';
 
 const NOW: number = new Date(2026, 10, 28, 12, 0).getTime();
 
@@ -70,6 +70,26 @@ export default function demoLabelsTest() {
       const real: Capture[] = realCaptures(all);
       expect(real.length).assertEqual(1);
       expect(real[0].id).assertEqual('a');
+    });
+  });
+
+  describe('offeredSimulated', () => {
+    it('counts what the simulated source brings on the first run', 0, () => {
+      expect(offeredSimulated(withSimulatedCaptures([], NOW))).assertEqual(simulatedCaptures(NOW).length);
+    });
+
+    it('is zero on a second run after everything simulated was dismissed', 0, () => {
+      const first: Capture[] = withSimulatedCaptures([], NOW);
+      first.forEach((c: Capture) => {
+        c.status = 'dismissed';
+      });
+      expect(offeredSimulated(withSimulatedCaptures(first, NOW))).assertEqual(0);
+    });
+
+    it('does not count real captures', 0, () => {
+      const real: Capture = capture('a', 'note', false);
+      real.status = 'digested';
+      expect(offeredSimulated([real])).assertEqual(0);
     });
   });
 }

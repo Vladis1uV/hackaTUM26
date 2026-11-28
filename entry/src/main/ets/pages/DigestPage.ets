@@ -13,7 +13,7 @@ import { DigestNotifyResult } from '../services/actions/DigestNotice';
 import { DigestRow, DigestRowActions } from '../components/DigestRow';
 import { canAddToCalendar, maskedKey } from '../components/DigestFormat';
 import { CaptureRow } from '../components/CaptureRow';
-import { demoHistoryItems, inDemoMode } from '../components/DemoLabels';
+import { demoHistoryItems, inDemoMode, offeredSimulated } from '../components/DemoLabels';
 import { withDemoHistory, withoutDemoData } from '../data/DemoHistory';
 import { withSimulatedCaptures } from '../services/actions/SimulatedContacts';
 import { applyRarity, unusualFirst } from '../services/actions/Rarity';
@@ -244,9 +244,13 @@ export struct DigestPage {
       if (saveError.length > 0) {
         this.showError(saveError);
       } else if (pending > 0 && toModel === 0) {
-        this.showInfo($r('app.string.digest_run_waiting_for_key', pending));
+        // Only say the simulated source brought something when it did: items the user
+        // already dismissed stay dismissed and are not offered again.
+        this.showInfo(offeredSimulated(this.captures) > 0 ?
+          $r('app.string.digest_run_waiting_for_key', pending) : $r('app.string.digest_waiting_for_key', pending));
       } else if (pending === 0) {
-        this.showInfo($r('app.string.digest_run_simulated_only'));
+        this.showInfo(offeredSimulated(this.captures) > 0 ?
+          $r('app.string.digest_run_simulated_only') : $r('app.string.digest_nothing_new'));
       } else if (report.failed === 0) {
         this.showInfo($r('app.string.digest_run_all', report.understood));
       } else {
