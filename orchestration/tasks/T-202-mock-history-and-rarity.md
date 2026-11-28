@@ -3,7 +3,7 @@
 - Track: actions
 - Owner: @TalaMoana
 - Status: ready
-- Depends on: T-302
+- Depends on: T-302 (done)
 
 ## Goal
 The app can load an artificial history for a mock user, and a simple rule scores how

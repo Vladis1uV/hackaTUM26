@@ -3,7 +3,7 @@
 - Track: understanding
 - Owner: @Arsen1y24
 - Status: ready
-- Depends on: T-302
+- Depends on: T-302 (done), T-103 for fixtures with the new kinds
 
 ## Goal
 Extraction tells apart a poster or event, a label or advertised product, and a social
@@ -14,6 +14,8 @@ media post, and fills the fields each kind needs.
 
 ## Acceptance
 - [ ] Each kind in the contract has at least two fixtures with the expected result.
+- [ ] The schema and the prompt use the kinds in `SUGGESTION_KINDS`; the old kinds `deadline`, `place` and `idea` are gone.
+- [ ] `sanitise` maps any kind that is not in `SUGGESTION_KINDS` to `other`.
 - [ ] Text with no clear kind comes back as "other" and not actionable, rather than guessed.
 - [ ] An answer that does not match the schema is rejected, not passed on.
 - [ ] `devecocli build` passes.

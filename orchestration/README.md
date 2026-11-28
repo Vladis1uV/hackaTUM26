@@ -31,7 +31,7 @@ Tasks are assigned by capability: a task goes to someone who can run what it nee
 | Person | Phone and emulator | DevEco Studio (can build) | Gets |
 | --- | --- | --- | --- |
 | @Vladis1uV | yes | yes | everything that must run on the phone or emulator; device checks on others' pull requests; runs the orchestrator |
-| @TalaMoana | no | yes | code verified by build and tests |
+| @TalaMoana | emulator only | yes | code verified by build, tests and the emulator |
 | @Arsen1y24 | no | yes | code verified by build and tests |
 | @Ush1su | no | no | work that needs no toolchain: fixtures and test data, documentation, demo script, review |
 

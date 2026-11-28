@@ -2,8 +2,8 @@
 
 - Track: actions
 - Owner: @TalaMoana
-- Status: ready
-- Depends on: none
+- Status: done (merged; the device check on the Pura 70 is still open, see T-200)
+- Depends on: T-300
 
 ## Goal
 When a digest run finishes, the user gets one system notification that summarises it and

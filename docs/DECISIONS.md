@@ -3,6 +3,7 @@
 One line per decision that affects more than one area. Newest on top.
 Format: `YYYY-MM-DD HH:MM — <decision> — <why> (<who/PR>)`
 
+- 2026-11-28 — An inbox file that cannot be read is set aside, never overwritten; the reader accepts every source and status in the model — found in review of T-001 and T-302, a failed load followed by a save lost the inbox (CP-02, T-204)
 - 2026-11-28 — Tasks are assigned by capability, not by track: Vladis1uV has the phone and emulator, TalaMoana and Arsen1y24 can build, Ush1su has no toolchain and takes fixtures, documentation and the demo script — a task must go to someone who can run what it needs (team)
 - 2026-11-28 — The phone stays with Vladis1uV, who owns every task that needs it (ui track, T-200) and runs device checks on others' PRs; Ush1su takes the conductor track — one device for four people (team)
 - 2026-11-28 — Scope is four features: text from photos, screenshots, missed calls and messages, notes that stand out; calls and messages are a simulated source; "stands out" is simple rarity against a mock user's artificial history — real call history and the gallery are closed to ordinary apps, and there is no real history to learn from in a demo (team)

@@ -3,7 +3,7 @@
 - Track: actions
 - Owner: @TalaMoana
 - Status: ready
-- Depends on: T-302
+- Depends on: T-302 (done), T-204 (the inbox must accept call and message sources first)
 
 ## Goal
 A source that produces missed-call and unanswered-message captures from built-in sample
