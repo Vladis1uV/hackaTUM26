@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Arsen1y24
-- Status: ready
+- Status: done
 - Depends on: none. Tasks T-101, T-202 and T-203 depend on this one.
 
 ## Goal

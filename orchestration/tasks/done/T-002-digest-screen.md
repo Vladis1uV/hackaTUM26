@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: ready
+- Status: done (merged; the success path with a working model is not verified, see T-200 and T-106)
 - Depends on: T-001
 
 ## Goal
@@ -17,6 +17,8 @@ simulation, and then accept a suggestion into the calendar or dismiss it.
 - [ ] The night-run button is labelled as a simulation and shows progress per item.
 - [ ] Each digested capture shows title, date and place; a failed one shows its error and can be retried.
 - [ ] Accept adds a calendar event and marks the capture `added`; dismiss marks it `dismissed`.
+- [ ] A row whose capture changed status redraws (list keys are capture ids today; see report T-001).
+- [ ] After the run, `DigestNotifier.notify` is called with the report; `requestPermission` is asked once at a sensible moment. When the result is `notAllowed` or `failed`, its message is shown; when notifications were switched off in Settings, the screen points there instead of asking again.
 - [ ] `devecocli build` passes.
 - [ ] Checked on: device.
 
@@ -24,4 +26,4 @@ simulation, and then accept a suggestion into the calendar or dismiss it.
 Changing how extraction or the calendar work, background scheduling, a home-screen card.
 
 ## Pointers
-`DigestService`, `CalendarService`, `Settings` in `CONTRACTS.md`.
+`DigestService`, `CalendarService`, `Settings`, `DigestNotifier` in `CONTRACTS.md`; "Needs from others" in report T-201.

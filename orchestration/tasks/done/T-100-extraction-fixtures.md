@@ -2,8 +2,8 @@
 
 - Track: understanding
 - Owner: @Arsen1y24
-- Status: ready
-- Depends on: T-102 for the fixture files, T-300 for running the tests
+- Status: done
+- Depends on: T-102 (done), T-300 (done)
 
 ## Goal
 A fixed set of saved texts with the expected suggestion for each, and tests that prove a

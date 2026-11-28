@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: ready
+- Status: done
 - Depends on: none
 
 ## Goal
