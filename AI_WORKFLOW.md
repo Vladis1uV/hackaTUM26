@@ -70,7 +70,7 @@ this was written and are marked so.
 | T-302 Extend the contracts for the four features | Claude Code, Opus 5.5 | `model/Capture.ets`, `orchestration/CONTRACTS.md` | [T-302](orchestration/reports/T-302.md) | [#12], after [#11] was closed | The first pull request was closed after a review asked for changes; the second was approved after the reviewer built it. No findings in the change itself |
 | T-303 Demo script and hackathon brief | Claude Code, Fable 5.2 | `docs/demo-script.md`, `HACKATHON_BRIEF.md` | [T-303](orchestration/reports/T-303.md) | [#7] | Review only. Review: 2 findings, both fixed. Nothing was rehearsed |
 | T-304 Follow the README from a clean clone (in review) | Claude Code, Opus 5.5 | `README.md`: the four open items, a Test section, clearer steps | [T-304](orchestration/reports/T-304.md) | [#25] | The steps were followed on a clean clone on macOS: build, 140 unit tests, install and launch on the emulator, and the signing step by the owner in DevEco Studio. No review on the pull request yet |
-| T-305 Bring `AI_WORKFLOW.md` and the platform feedback up to date (in review) | Claude Code, Fable 5.2 | This file; the platform feedback and the model's name in `README.md` | [T-305](orchestration/reports/T-305.md) | this pull request | Review only; no build needed. Checked by review subagents against the reports and the pull requests before the human review |
+| T-305 Bring `AI_WORKFLOW.md` and the platform feedback up to date (in review) | Claude Code, Fable 5.2 | This file; the platform feedback and the model's name in `README.md` | [T-305](orchestration/reports/T-305.md) | [#27] | Review only; no build needed. Checked by review subagents against the reports and the pull requests before the human review |
 | T-307 Extractor interface and the OpenAI key in the contracts | Claude Code, Opus 5.5 | `model/Extractor.ets`, `data/Settings.ets`, `services/DigestService.ets`, `orchestration/CONTRACTS.md` | [T-307](orchestration/reports/T-307.md) | [#24] | Build and 140 unit tests, by the author and again by the reviewer; no device check, nothing on screen changes. Review: approved, no findings |
 
 ### Orchestrator work between tasks
@@ -279,3 +279,4 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 [#20]: https://github.com/Vladis1uV/hackaTUM26/pull/20
 [#24]: https://github.com/Vladis1uV/hackaTUM26/pull/24
 [#25]: https://github.com/Vladis1uV/hackaTUM26/pull/25
+[#27]: https://github.com/Vladis1uV/hackaTUM26/pull/27
