@@ -1,0 +1,25 @@
+# T-301 README skeleton and platform feedback log
+
+- Track: conductor
+- Owner: @Vladis1uV
+- Status: ready
+- Depends on: none
+
+## Goal
+The README has the sections the submission needs, filled with what is already true, so the
+rest can be added as work lands instead of at the end.
+
+## Paths
+`/README.md`, `/HACKATHON_BRIEF.md`.
+
+## Acceptance
+- [ ] Sections: what it is, requirements and versions, build, sign, install and launch, what runs on the emulator and what needs a device, what is simulated, architecture, platform feedback (problems and what worked well).
+- [ ] Build and launch steps were followed from a clean clone by someone other than the author.
+- [ ] Platform feedback already lists the problems recorded in `PLATFORM_FACTS.md` and the reports.
+- [ ] No keys, signing material or personal data.
+
+## Out of scope
+The demo recording, the pitch.
+
+## Pointers
+Required deliverables and judging criteria in the organisers' challenge statement.
