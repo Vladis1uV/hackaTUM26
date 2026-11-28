@@ -3,7 +3,7 @@
 This project uses AI-assisted development. Keep this document current and public-safe. Do not include credentials, tokens, personal data, private endpoints, or confidential prompts.
 
 State of this document: everything merged into `main` up to pull request [#29]. Brought
-up to date in task T-305 ([#27]) and corrected in a follow-up after its review.
+up to date in task T-305 ([#27]) and corrected in a follow-up ([#31]) after its review.
 
 To update it later: add one work-log line per newly merged task, add its pull request to
 the review table, recount the totals under that table, and check that every agent named
@@ -72,7 +72,7 @@ One line per task merged into `main`, in task order.
 | T-302 Extend the contracts for the four features | Claude Code, Opus 5.5 | `model/Capture.ets`, `orchestration/CONTRACTS.md` | [T-302](orchestration/reports/T-302.md) | [#12], after [#11] was closed | The first pull request was closed after a review asked for changes; the second was approved after the reviewer built it. No findings in the change itself |
 | T-303 Demo script and hackathon brief | Claude Code, Fable 5.2 | `docs/demo-script.md`, `HACKATHON_BRIEF.md` | [T-303](orchestration/reports/T-303.md) | [#7] | Review only. Review: 2 findings, both fixed. Nothing was rehearsed |
 | T-304 Follow the README from a clean clone | Claude Code, Opus 5.5 | `README.md`: the four open items, a Test section, clearer steps | [T-304](orchestration/reports/T-304.md) | [#25] | The steps were followed on a clean clone on macOS: build, 140 unit tests, install and launch on the emulator, and the signing step by the owner in DevEco Studio. The reviewer repeated the build and the tests. Review: approved with 1 finding, still open |
-| T-305 Bring `AI_WORKFLOW.md` and the platform feedback up to date | Claude Code, Fable 5.2 | This file; the platform feedback, the model and the key in `README.md`; one checklist item in `docs/demo-script.md` | [T-305](orchestration/reports/T-305.md) | [#27], then a follow-up | Review only; no build needed. Review on [#27] by a teammate: 1 finding, fixed, then approved. [#27] was merged while the second round of review subagents was running; what that round found is corrected in the follow-up pull request |
+| T-305 Bring `AI_WORKFLOW.md` and the platform feedback up to date | Claude Code, Fable 5.2 | This file; the platform feedback, the model and the key in `README.md`; one checklist item in `docs/demo-script.md` | [T-305](orchestration/reports/T-305.md) | [#27], then [#31] | Review only; no build needed. Review on [#27] by a teammate: 1 finding, fixed, then approved. [#27] was merged while the second round of review subagents was running; what that round found is corrected in [#31], which was in review when this was written |
 | T-307 Extractor interface and the OpenAI key in the contracts | Claude Code, Opus 5.5 | `model/Extractor.ets`, `data/Settings.ets`, `services/DigestService.ets`, `orchestration/CONTRACTS.md`, two lines in `services/ClaudeExtractor.ets` | [T-307](orchestration/reports/T-307.md) | [#24] | Build and 140 unit tests, by the author and again by the reviewer; no device check, nothing on screen changes. Review: approved, no findings |
 
 ### Orchestrator work between tasks
@@ -322,3 +322,4 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 [#27]: https://github.com/Vladis1uV/hackaTUM26/pull/27
 [#28]: https://github.com/Vladis1uV/hackaTUM26/pull/28
 [#29]: https://github.com/Vladis1uV/hackaTUM26/pull/29
+[#31]: https://github.com/Vladis1uV/hackaTUM26/pull/31
