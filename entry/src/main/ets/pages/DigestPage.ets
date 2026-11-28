@@ -10,7 +10,7 @@ import { CalendarService } from '../services/CalendarService';
 import { DigestNotifier } from '../services/actions/DigestNotifier';
 import { DigestNotifyResult } from '../services/actions/DigestNotice';
 import { DigestRow, DigestRowActions } from '../components/DigestRow';
-import { maskedKey } from '../components/DigestFormat';
+import { canAddToCalendar, maskedKey } from '../components/DigestFormat';
 
 const TAG: string = 'DigestPage';
 
@@ -144,6 +144,11 @@ export struct DigestPage {
   }
 
   private async runNight(): Promise<void> {
+    // The lock is taken before the first await: a second tap while the permission dialog
+    // is open must not start a second run over the same captures.
+    if (this.running || this.busyId !== '') {
+      return;
+    }
     const key: string = this.settings !== undefined ? this.settings.getApiKey() : '';
     if (key.length === 0) {
       this.showError($r('app.string.digest_need_key'));
@@ -154,19 +159,17 @@ export struct DigestPage {
       this.showInfo($r('app.string.digest_nothing_new'));
       return;
     }
-    // Asked before the run, while the user is looking at the screen, not when the run ends.
-    await this.askForNotificationsOnce();
-
     this.running = true;
     this.runDone = 0;
     this.runTotal = pending;
     this.notice = '';
     this.notifyNotice = '';
     this.showNotificationSettings = false;
-    let saveError: string = '';
-    let report: DigestReport;
     try {
-      report = await this.digest.run(this.captures, key, new Date(), (capture: Capture) => {
+      // Asked before the run, while the user is looking at the screen, not when the run ends.
+      await this.askForNotificationsOnce();
+      let saveError: string = '';
+      const report: DigestReport = await this.digest.run(this.captures, key, new Date(), (capture: Capture) => {
         this.runDone++;
         const error: string = this.persist();
         if (error.length > 0) {
@@ -174,18 +177,20 @@ export struct DigestPage {
         }
         hilog.info(0x0001, TAG, 'digested %{public}s: %{public}s', capture.id, capture.status);
       });
+      if (saveError.length > 0) {
+        this.showError(saveError);
+      } else if (report.failed === 0) {
+        this.showInfo($r('app.string.digest_run_all', report.understood));
+      } else {
+        this.showInfo($r('app.string.digest_run_some', report.understood, report.failed));
+      }
+      await this.announce(report);
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'night run failed: %{public}s', JSON.stringify(e));
+      this.showError(errorMessage(e as Object));
     } finally {
       this.running = false;
     }
-
-    if (saveError.length > 0) {
-      this.showError(saveError);
-    } else if (report.failed === 0) {
-      this.showInfo($r('app.string.digest_run_all', report.understood));
-    } else {
-      this.showInfo($r('app.string.digest_run_some', report.understood, report.failed));
-    }
-    await this.announce(report);
   }
 
   private async announce(report: DigestReport): Promise<void> {
@@ -218,7 +223,7 @@ export struct DigestPage {
   }
 
   private async accept(capture: Capture): Promise<void> {
-    if (capture.suggestion === undefined || this.busyId !== '') {
+    if (capture.suggestion === undefined || !canAddToCalendar(capture.suggestion) || this.busyId !== '') {
       return;
     }
     this.busyId = capture.id;

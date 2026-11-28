@@ -1,5 +1,5 @@
 import { Capture } from '../model/Capture';
-import { suggestionWhen } from './DigestFormat';
+import { canAddToCalendar, suggestionWhen } from './DigestFormat';
 
 /** What a row of the digest can ask its page to do. */
 export interface DigestRowActions {
@@ -66,10 +66,18 @@ export function DigestRow(capture: Capture, busy: boolean, rowError: string, act
       }
 
       if (capture.status === 'digested') {
+        if (!canAddToCalendar(capture.suggestion)) {
+          Text($r('app.string.digest_not_actionable'))
+            .fontSize(13)
+            .fontColor($r('app.color.secondary_text'))
+        }
         Row({ space: 8 }) {
-          Button($r('app.string.digest_accept'))
-            .enabled(!busy)
-            .onClick(() => actions.onAccept())
+          // Only an upcoming, dated suggestion can become a calendar event; Dismiss is always offered.
+          if (canAddToCalendar(capture.suggestion)) {
+            Button($r('app.string.digest_accept'))
+              .enabled(!busy)
+              .onClick(() => actions.onAccept())
+          }
           Button($r('app.string.digest_dismiss'))
             .type(ButtonType.Capsule)
             .backgroundColor($r('app.color.secondary_button'))

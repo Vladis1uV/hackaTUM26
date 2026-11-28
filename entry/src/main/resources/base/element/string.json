@@ -183,6 +183,10 @@
     {
       "name": "digest_dismissed",
       "value": "Dismissed."
+    },
+    {
+      "name": "digest_not_actionable",
+      "value": "No upcoming date, so this cannot go into the calendar."
     }
   ]
 }

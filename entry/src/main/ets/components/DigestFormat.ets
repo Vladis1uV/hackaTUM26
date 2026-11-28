@@ -20,3 +20,12 @@ export function suggestionWhen(suggestion: Suggestion): string {
 export function maskedKey(key: string): string {
   return key.length <= 4 ? '••••' : `••••${key.substring(key.length - 4)}`;
 }
+
+/**
+ * Whether a suggestion may be offered for the calendar. The extractor sets `actionable` only
+ * when the start is a real local date-time in the future; a date is required as well, so a
+ * stray flag can never offer an event the calendar service would refuse.
+ */
+export function canAddToCalendar(suggestion: Suggestion): boolean {
+  return suggestion.actionable === true && suggestion.start.length > 0;
+}
