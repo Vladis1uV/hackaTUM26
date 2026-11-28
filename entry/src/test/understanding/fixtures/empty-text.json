@@ -1,0 +1,21 @@
+{
+  "id": "empty-text",
+  "covers": [
+    "empty text"
+  ],
+  "note": "Nothing was saved. Nothing may be invented: every text field stays empty.",
+  "source": "note",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "",
+  "expected": {
+    "kind": "other",
+    "title": "",
+    "titleKeywords": [],
+    "start": "",
+    "end": "",
+    "location": "",
+    "locationKeywords": [],
+    "actionable": false
+  }
+}
