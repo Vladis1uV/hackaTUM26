@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { Suggestion } from '../../main/ets/model/Capture';
-import { canAddToCalendar, maskedKey, suggestionWhen } from '../../main/ets/components/DigestFormat';
+import { canAddToCalendar, cleanApiKey, maskedKey, suggestionWhen } from '../../main/ets/components/DigestFormat';
 
 function suggestion(start: string, end: string, actionable: boolean = true): Suggestion {
   return {
@@ -53,6 +53,29 @@ export default function digestFormatTest() {
 
     it('does not offer a suggestion the extractor marked not actionable', 0, () => {
       expect(canAddToCalendar(suggestion('2020-01-01T09:00', '', false))).assertFalse();
+    });
+  });
+
+  describe('cleanApiKey', () => {
+    it('keeps a clean key as it is', 0, () => {
+      expect(cleanApiKey('sk-proj-Ab_12-xY')).assertEqual('sk-proj-Ab_12-xY');
+    });
+
+    it('removes spaces, line breaks and invisible characters', 0, () => {
+      expect(cleanApiKey(' sk-proj-Ab 12\nxY\u200B ')).assertEqual('sk-proj-Ab12xY');
+    });
+
+    it('refuses a key with a letter no key contains', 0, () => {
+      expect(cleanApiKey('sk-proj-Ab\u0417cd')).assertEqual('');
+      expect(cleanApiKey('sk-proj-Ab\u0E1Fcd')).assertEqual('');
+    });
+
+    it('refuses an assignment pasted with the key', 0, () => {
+      expect(cleanApiKey('OPENAI_API_KEY=sk-proj-Abcd')).assertEqual('');
+    });
+
+    it('refuses an empty input', 0, () => {
+      expect(cleanApiKey('  \n ')).assertEqual('');
     });
   });
 }
