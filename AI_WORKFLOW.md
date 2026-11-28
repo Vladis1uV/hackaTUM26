@@ -30,12 +30,13 @@ disclosure" below.
 - `AGENTS.md` - repository-wide hackathon constraints and working agreement.
 - `orchestration/prompts/orchestrator.md` - the instruction the orchestrator session works under.
 - `orchestration/prompts/worker-kickoff.md` - the prompt every worker agent is started with.
-- `orchestration/tasks/` - every task handed to an agent, with its acceptance checks. Finished tasks are in `orchestration/tasks/done/`.
+- `orchestration/tasks/` - every task handed to an agent, with its acceptance checks. Tasks archived at a checkpoint are in `orchestration/tasks/done/`.
 - `orchestration/reports/README.md` - the template every worker agent reports in.
 
 ## AI-assisted work log
 
-All entries are from 2026-11-28. A pull request number links to the pull request; the
+All entries are from 2026-11-28, except the follow-up to T-305, which was written in the
+night to 2026-11-29. A pull request number links to the pull request; the
 last column says what was checked and by whom. Counts of review findings are explained
 under "Review" below.
 
@@ -99,9 +100,11 @@ of the first thirteen tasks were merged by checkpoint CP-02; the thirteenth, T-2
 the device checks the others left open. It and seven tasks of the second set (T-003,
 T-004, T-106, T-204, T-304, T-305 and T-307) have been merged since.
 
-Five pull requests were built on a branch that was not merged yet: [#10] on [#9], [#15]
-on [#14], [#18] on [#17], [#22] on [#21] and [#27] on [#25]. Each needed the other to be
-merged first. That happened for [#15], [#18] and [#27]. [#10] was merged before [#9], so T-300 reached
+Six pull requests were built on a branch that was not merged yet: [#2] on the branch of
+[#1], [#10] on [#9], [#15] on [#14], [#18] on [#17], [#22] on [#21] and [#27] on [#25].
+[#2] was merged into the branch of [#1] before that landed and reached `main` with it. The
+other five needed the first pull request to be merged first. That happened for [#15],
+[#18] and [#27]. [#10] was merged before [#9], so T-300 reached
 `main` inside the pull request of T-201 and [#9] was empty when it was merged. [#22] was
 merged into the branch it was built on after that branch had already landed, so its
 commits had to go to `main` again as [#28].
@@ -114,7 +117,7 @@ commits had to go to `main` again as [#28].
   all four the reviewer ran `devecocli build`. On T-307 the author ran it too once it was
   installed.
 - Local unit tests run with `node scripts/unit-test.mjs`, without a device. The last task
-  merged, T-106, ran 178 tests, all passing ([#29]). They cover plain logic only, so the
+  with code that was merged, T-106, ran 178 tests, all passing ([#29]). They cover plain logic only, so the
   services whose rules are tested keep those rules in a file that imports no Kit.
 - Each report states what was checked on the phone, on the emulator, or by building only,
   and what was not checked. Task T-200 then ran the open device checks on the Pura 70 and
@@ -168,8 +171,9 @@ What the numbers say:
 - 21 of the 34 are on [#1], [#9], [#10], [#14], [#16], [#18], [#21] and [#29]. There the
   reviewers ran the logic outside the platform (under Node.js, with the platform calls
   replaced by stubs, or by calling the code under review directly) and reproduced most
-  findings before writing them. The findings on the documents came from
-  comparing the text with the code ([#7], [#8]) and with the tool's reference ([#8]).
+  findings before writing them. The findings on documents and test data came from comparing
+  the text with the code, with a tool's reference, with another document or with the
+  state of `main`.
 - By kind, as grouped for this document: saved data lost or unreadable (4), dates and
   times (4), a state or status handled wrongly (8), a document or test data that was wrong
   or incomplete (9), a test that could pass without testing what it is for (3), and six
@@ -250,8 +254,8 @@ drift.
 - Keep the rules of a service in a file that imports no Kit. That made 178 local unit tests possible without a device.
 - A contract in types does not hold at a JSON boundary. Validate stored data and model answers against the same exported lists.
 - Reports that say plainly what was not checked made the open device work visible. One task then ran those checks on the phone and wrote the results back into the reports.
-- A task file has to list every path the work needs. Four tasks needed paths their files did not name: T-300 and T-201, which checkpoint CP-02 accepted afterwards, T-307, where the owner approved two lines in another track's file, and T-102, whose file allowed JSON files only and asked for a README.
-- One task, one branch and path ownership let four agents work at once without conflicts. Work built on an unmerged branch has to be merged in order and into `main`; of five such pull requests, two were not.
+- A task file has to list every path the work needs. T-300 needed `scripts/` and `AGENTS.md`, which checkpoint CP-02 accepted afterwards; T-307 needed two lines in another track's file, which the owner approved; and the file of T-102 allowed JSON files only and asked for a README.
+- One task, one branch and path ownership let four agents work at once without conflicts. Work built on an unmerged branch has to be merged in order; of six such pull requests, two were not.
 - Check an idea against the platform before building on it. The probe app on the phone showed that agent reminders are closed to ordinary apps and that on-device entity extraction misses dates, before any feature depended on either.
 - Decide the model before building around it. The extractor was written for one provider, and the product is now on its third plan for the model.
 
@@ -279,7 +283,7 @@ AI is part of the product: a cloud model turns the text a person saved into a su
   - Text inside a saved item is treated as data. The instructions tell the model not to follow anything written in it, and a fixture covers a text that tries.
   - Not on `main` yet: the digest page saying in plain words that the system model is simulated, that the text is sent to an OpenAI model and that photos stay on the phone (task T-005). The page's labels still name the earlier provider.
 - Failure and fallback behavior. Both extractors behave as follows, except where one is named; the digest on `main` uses the first one.
-  - No key: the button for the night run is switched off and the page shows the key field. In demo mode the run works without a key: it adds the simulated calls and messages and leaves the user's own items waiting. Both extractors also refuse an empty key with a message that names the "Demo setup" screen, which does not exist until T-005.
+  - No key: the button for the night run is switched off and the page shows the key field. In demo mode the run works without a key: it adds the simulated calls and messages and leaves the user's own items waiting. Both extractors also refuse an empty key with a message that names the "Demo setup" screen. Their message for a rejected key names it too, and that one can be shown today, although the screen does not exist until T-005.
   - A rejected key, a rate limit, a server error or a network error each give a message that can be shown. A rate limit, a server error and a network error, which includes a timeout, are retried once. The time allowed is 15 seconds to connect and 90 seconds to answer (60 in the OpenAI extractor). The OpenAI extractor does not retry a rate-limit answer that says the account has no credit or quota left.
   - An answer that is not JSON, does not match the schema, is cut off or is a refusal never becomes a suggestion. Except for a refusal, the request is sent once more first. If that fails too, the item is marked as not understood with the reason. The OpenAI extractor also rejects an answer whose status is not "completed".
   - A date that does not exist is dropped, and so is an end that is not after the start. A suggestion counts as actionable only when its start is a real date in the future, and text without a clear kind is never actionable. Only an actionable suggestion with a start can go into the calendar. The date is compared with the time of the run and is not checked again when the user accepts later.
