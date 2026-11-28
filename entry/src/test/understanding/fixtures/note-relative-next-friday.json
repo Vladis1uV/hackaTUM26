@@ -9,7 +9,7 @@
   "currentDay": "2026-11-30",
   "text": "hand in lab report physics next Friday 12:00 !!",
   "expected": {
-    "kind": "deadline",
+    "kind": "note",
     "title": "Hand in physics lab report",
     "titleKeywords": [
       "lab report"

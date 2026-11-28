@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { Suggestion } from '../../main/ets/model/Capture';
+import { Suggestion, SUGGESTION_KINDS } from '../../main/ets/model/Capture';
 import { parseAnswer } from '../../main/ets/services/understanding/AnswerParser';
 import { ExtractionError } from '../../main/ets/services/understanding/ExtractionError';
 import { AnswerFields, answerFields, middayOf, responseWithAnswer, responseWithText } from './ModelAnswer';
@@ -77,6 +77,29 @@ export default function answerParserTest() {
       const fields: AnswerFields = answerFields(FUTURE, true);
       fields.confidence = 'certain';
       expect(failureOf(responseWithAnswer(fields)) !== undefined).assertTrue();
+    });
+
+    it('rejects a kind outside the contract, including the old ones', 0, () => {
+      const kinds: string[] = ['deadline', 'place', 'idea', 'poster', 'Event', ''];
+      for (let i = 0; i < kinds.length; i++) {
+        const fields: AnswerFields = answerFields(FUTURE, true);
+        fields.kind = kinds[i];
+        expect(kinds[i] + ':' + (failureOf(responseWithAnswer(fields)) !== undefined)).assertEqual(kinds[i] + ':true');
+      }
+    });
+
+    it('accepts every kind of the contract', 0, () => {
+      for (let i = 0; i < SUGGESTION_KINDS.length; i++) {
+        const fields: AnswerFields = answerFields(FUTURE, true);
+        fields.kind = SUGGESTION_KINDS[i];
+        expect(parseAnswer(responseWithAnswer(fields), NOW).kind).assertEqual(SUGGESTION_KINDS[i]);
+      }
+    });
+
+    it('never marks other actionable, even with a future date', 0, () => {
+      const fields: AnswerFields = answerFields(FUTURE, true);
+      fields.kind = 'other';
+      expect(parseAnswer(responseWithAnswer(fields), NOW).actionable).assertFalse();
     });
 
     it('drops an impossible date and never marks it actionable', 0, () => {

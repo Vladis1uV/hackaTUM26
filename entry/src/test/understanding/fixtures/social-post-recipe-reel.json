@@ -1,0 +1,25 @@
+{
+  "id": "social-post-recipe-reel",
+  "covers": [
+    "social media post",
+    "no date",
+    "no place"
+  ],
+  "note": "A screenshot of a recipe reel. No date and no place: a social post the person may want to come back to, not actionable. The account is invented.",
+  "source": "screenshot",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "18:03                         5G  41%\nReels\n\nnoodle.nerd  Follow\n5-minute miso butter noodles\nmiso, butter, garlic, chili crisp\nsave this for later!\n#easyrecipes\n12.4k   98   Share",
+  "expected": {
+    "kind": "social_post",
+    "title": "Miso butter noodles",
+    "titleKeywords": [
+      "miso butter noodles"
+    ],
+    "start": "",
+    "end": "",
+    "location": "",
+    "locationKeywords": [],
+    "actionable": false
+  }
+}
