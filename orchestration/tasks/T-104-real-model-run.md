@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Arsen1y24
-- Status: ready
+- Status: blocked by T-101
 - Depends on: T-101. Needs an API key in the environment; it is never written to a file.
 
 ## Goal

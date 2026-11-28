@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: ready
+- Status: blocked by T-004, T-304, T-305
 - Depends on: T-004, T-304, T-305
 
 ## Goal

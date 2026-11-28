@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: ready
+- Status: blocked by T-204
 - Depends on: T-204
 
 ## Goal

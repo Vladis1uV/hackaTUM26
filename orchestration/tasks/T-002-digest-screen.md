@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: ready
+- Status: to do
 - Depends on: T-001
 
 ## Goal

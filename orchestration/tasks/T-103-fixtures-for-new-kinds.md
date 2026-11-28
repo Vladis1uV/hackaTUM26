@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Ush1su
-- Status: ready
+- Status: to do
 - Depends on: none. T-101 uses the result.
 
 ## Goal

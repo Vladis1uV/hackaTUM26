@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Arsen1y24
-- Status: ready
+- Status: to do
 - Depends on: T-102 (done), T-300 (done)
 
 ## Goal

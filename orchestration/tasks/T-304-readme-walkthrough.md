@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Arsen1y24
-- Status: ready
+- Status: to do
 - Depends on: none
 
 ## Goal

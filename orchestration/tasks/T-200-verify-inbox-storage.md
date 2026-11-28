@@ -2,7 +2,7 @@
 
 - Track: actions (device verification, done by the phone holder)
 - Owner: @Vladis1uV
-- Status: ready
+- Status: blocked by T-204
 - Depends on: T-001 (done), T-204
 
 ## Goal

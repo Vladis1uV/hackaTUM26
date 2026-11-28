@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Arsen1y24
-- Status: ready
+- Status: blocked by T-103
 - Depends on: T-302 (done), T-103 for fixtures with the new kinds
 
 ## Goal
