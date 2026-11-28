@@ -25,6 +25,8 @@ documentation. Add a line when you verify something; say how you verified it.
 | Fact |
 | --- |
 | Reading the user's gallery needs `ohos.permission.READ_IMAGEVIDEO`, a restricted permission; the photo picker needs none |
+| That permission is granted only after AppGallery Connect review (about three working days) and only for backup, album organising or automatic video generation |
+| Call logs and messages are behind restricted permissions |
 | Subscribing to other apps' notifications exists only from API 22 |
 | Apps cannot set the ringer mode; the do-not-disturb query API exists only from API 23 |
 | Deferred background work can be conditioned on charging and idle (`workScheduler`) |

@@ -42,7 +42,11 @@ Contracts, files and facts worth reading first.
 | [T-001](T-001-today-screen.md) | ui | ready |
 | [T-002](T-002-digest-screen.md) | ui | ready |
 | [T-100](T-100-extraction-fixtures.md) | understanding | ready |
+| [T-101](T-101-finding-kinds.md) | understanding | ready, after T-302 |
 | [T-200](T-200-verify-inbox-storage.md) | actions | ready |
 | [T-201](T-201-digest-notification.md) | actions | ready |
+| [T-202](T-202-mock-history-and-rarity.md) | actions | ready, after T-302 |
+| [T-203](T-203-simulated-call-source.md) | actions | ready, after T-302 |
 | [T-300](T-300-unit-test-harness.md) | conductor | ready |
 | [T-301](T-301-readme-and-feedback-log.md) | conductor | ready |
+| [T-302](T-302-contract-sources-and-kinds.md) | conductor | ready, do first |

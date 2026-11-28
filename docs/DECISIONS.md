@@ -3,6 +3,7 @@
 One line per decision that affects more than one area. Newest on top.
 Format: `YYYY-MM-DD HH:MM — <decision> — <why> (<who/PR>)`
 
+- 2026-11-28 — Scope is four features: text from photos, screenshots, missed calls and messages, notes that stand out; calls and messages are a simulated source; "stands out" is simple rarity against a mock user's artificial history — real call history and the gallery are closed to ordinary apps, and there is no real history to learn from in a demo (team)
 - 2026-11-28 — Four tracks (ui, understanding, actions, conductor) with path ownership in AGENTS.md; shared files change only in conductor tasks — lets four agents work at once without conflicts (orchestration setup PR)
 - 2026-11-28 — Reminders go through Calendar Kit events, not agent reminders — agent reminders are closed to ordinary apps on phones, confirmed on the Pura 70 (PR #1)
 - 2026-11-28 — The API key is entered in the app and stored in device preferences; backup is limited to the files directories — keeps the key out of the repository, the package and system backups (PR #1)

@@ -1,0 +1,26 @@
+# T-101 Recognise the kinds of findings in photos and screenshots
+
+- Track: understanding
+- Owner: TBD
+- Status: ready
+- Depends on: T-302
+
+## Goal
+Extraction tells apart a poster or event, a label or advertised product, and a social
+media post, and fills the fields each kind needs.
+
+## Paths
+`entry/src/main/ets/services/ClaudeExtractor.ets`, `entry/src/main/ets/services/understanding/`, `entry/src/test/understanding/`.
+
+## Acceptance
+- [ ] Each kind in the contract has at least two fixtures with the expected result.
+- [ ] Text with no clear kind comes back as "other" and not actionable, rather than guessed.
+- [ ] An answer that does not match the schema is rejected, not passed on.
+- [ ] `devecocli build` passes.
+- [ ] Checked on: build and tests; say which fixtures were run against the real model.
+
+## Out of scope
+Rarity, calendar actions, web lookups for prices or tickets.
+
+## Pointers
+T-100 for the fixture format; `PLATFORM_FACTS.md` for the recognition languages.
