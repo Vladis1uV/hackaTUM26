@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Ush1su
-- Status: to do
+- Status: dropped (2026-11-28: the team chose an OpenAI model with an API key instead of hosting a model; see `docs/DECISIONS.md`)
 - Depends on: none. Needs no DevEco toolchain.
 
 ## Goal

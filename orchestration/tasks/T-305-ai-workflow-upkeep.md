@@ -10,12 +10,12 @@
 far, so the end of the hackathon needs an update, not a rewrite.
 
 ## Paths
-`/AI_WORKFLOW.md`, `/README.md` (platform feedback section only).
+`/AI_WORKFLOW.md`, `/README.md` (platform feedback section, and the places that name the model).
 
 ## Acceptance
 - [ ] Every model and agent named in a report is in the tools table (Claude Opus 5.5 is missing today).
 - [ ] The work log has one line per merged task, pointing at its report and pull request.
-- [ ] The AI feature disclosure is filled in for the model the team decided on (see `docs/DECISIONS.md`): what is sent, what is not, where it runs, failure behaviour.
+- [ ] The AI feature disclosure is filled in for the OpenAI model (see `docs/DECISIONS.md`): only recognised text is sent, it goes to a third party, images stay on the phone, and how failures are handled. The README says the same wherever it still names another model.
 - [ ] Every item under "Problems with the platform or tooling" in the reports is in the README feedback table.
 - [ ] How review found defects is stated with numbers taken from the pull requests.
 - [ ] Checked on: review only; no build needed.

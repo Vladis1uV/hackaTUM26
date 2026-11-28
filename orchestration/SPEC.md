@@ -41,7 +41,7 @@ history belongs to a mock user and is loaded as labelled demo data.
 | Part | Status |
 | --- | --- |
 | Text recognition from photos and screenshots | real, on the device (Core Vision Kit) |
-| Understanding the text | real, cloud model; stands in for a model that would live in the OS |
+| Understanding the text | real, an OpenAI model called with an API key; it stands in for a model that would live in the OS. Only recognised text is sent, never the image |
 | Calendar event with reminder | real (Calendar Kit) |
 | Rarity logic | real, simple rules over the stored history |
 | The person's history | simulated: a mock user with artificial history |
