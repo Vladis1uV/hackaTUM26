@@ -1,0 +1,22 @@
+{
+  "id": "noise-only-text",
+  "covers": [
+    "empty text",
+    "recognition errors"
+  ],
+  "note": "Recognition output from a photo without readable text: only stray characters.",
+  "source": "photo",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "| |  .\n~ _ ,\n'' l  ::\n  -  =",
+  "expected": {
+    "kind": "other",
+    "title": "",
+    "titleKeywords": [],
+    "start": "",
+    "end": "",
+    "location": "",
+    "locationKeywords": [],
+    "actionable": false
+  }
+}

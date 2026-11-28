@@ -1,0 +1,27 @@
+{
+  "id": "poster-de-neujahrsbrunch-next-year",
+  "covers": [
+    "german event poster",
+    "year missing",
+    "year rollover"
+  ],
+  "note": "No year, saved in late November: the next 3 January is in 2027, not 2026.",
+  "source": "photo",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "NEUJAHRS-\nBRUNCH\n\nSonntag, 3. Januar\nab 11 Uhr\n\nim Gemeindesaal Sankt Anna\nmit Musik vom Blaserquartett\n\nAnmeldung im Gemeindeburo",
+  "expected": {
+    "kind": "event",
+    "title": "Neujahrsbrunch",
+    "titleKeywords": [
+      "brunch"
+    ],
+    "start": "2027-01-03T11:00",
+    "end": "",
+    "location": "Gemeindesaal Sankt Anna",
+    "locationKeywords": [
+      "gemeindesaal"
+    ],
+    "actionable": true
+  }
+}

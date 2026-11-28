@@ -1,0 +1,26 @@
+{
+  "id": "note-place-no-date",
+  "covers": [
+    "note with no date",
+    "place"
+  ],
+  "note": "A place worth remembering, with no date.",
+  "source": "note",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "Cafe Morgenrot, Lindenweg 7 -- best cardamom buns, sit by the window",
+  "expected": {
+    "kind": "place",
+    "title": "Café Morgenrot",
+    "titleKeywords": [
+      "morgenrot"
+    ],
+    "start": "",
+    "end": "",
+    "location": "Café Morgenrot, Lindenweg 7",
+    "locationKeywords": [
+      "lindenweg 7"
+    ],
+    "actionable": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "poster-en-lantern-walk-past",
+  "covers": [
+    "past event"
+  ],
+  "note": "The date is stated with its year and lies before the day the text was saved. The date is kept, and the suggestion is not actionable.",
+  "source": "photo",
+  "savedOn": "2026-11-28",
+  "currentDay": "2026-11-29",
+  "text": "LANTERN WALK\nthrough the old town\n\nFriday 20 November 2026\nmeet 17:00\nat the Fountain Square\n\nbring your own lantern!\nhot punch afterwards",
+  "expected": {
+    "kind": "event",
+    "title": "Lantern walk through the old town",
+    "titleKeywords": [
+      "lantern walk"
+    ],
+    "start": "2026-11-20T17:00",
+    "end": "",
+    "location": "Fountain Square",
+    "locationKeywords": [
+      "fountain square"
+    ],
+    "actionable": false
+  }
+}

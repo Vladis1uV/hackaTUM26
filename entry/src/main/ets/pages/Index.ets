@@ -1,38 +1,219 @@
-/*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import { util } from '@kit.ArkTS';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { Capture, CaptureSource } from '../model/Capture';
+import { CaptureStore } from '../data/CaptureStore';
+import { OcrService } from '../services/OcrService';
+import { CaptureRow } from '../components/CaptureRow';
 
+const TAG: string = 'TodayPage';
+
+/**
+ * Local midnight that starts today, and the one that starts tomorrow. Built from calendar
+ * fields rather than by adding 24 hours, so a daylight-saving change (a 23- or 25-hour day)
+ * does not move the boundary.
+ */
+function todayBounds(): number[] {
+  const now: Date = new Date();
+  const from: number = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const to: number = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  return [from, to];
+}
+
+function errorMessage(e: Object): string {
+  const message: string | undefined = (e as Error).message;
+  return message !== undefined && message.length > 0 ? message : JSON.stringify(e);
+}
+
+/** Today: save a photo (text recognised on the device) or a typed note, and see today's list. */
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Hello World';
+  /** The whole inbox, oldest first, exactly as stored. */
+  @State captures: Capture[] = [];
+  @State noteText: string = '';
+  @State busy: boolean = false;
+  /** Last outcome shown under the inputs: a resource, or a service message shown as it is. */
+  @State notice: ResourceStr = '';
+  @State noticeIsError: boolean = false;
+
+  private store: CaptureStore | undefined = undefined;
+  private readonly ocr: OcrService = new OcrService();
+
+  aboutToAppear(): void {
+    const context: Context | undefined = this.getUIContext().getHostContext();
+    if (context === undefined) {
+      hilog.error(0x0001, TAG, 'no host context; inbox unavailable');
+      this.showError($r('app.string.notice_storage_unavailable'));
+      return;
+    }
+    this.store = new CaptureStore(context.filesDir);
+    this.captures = this.store.load();
+  }
+
+  private todayCaptures(): Capture[] {
+    const bounds: number[] = todayBounds();
+    const from: number = bounds[0];
+    const to: number = bounds[1];
+    return this.captures
+      .filter((c: Capture) => c.createdAt >= from && c.createdAt < to)
+      .reverse();
+  }
+
+  private showInfo(message: ResourceStr): void {
+    this.notice = message;
+    this.noticeIsError = false;
+  }
+
+  private showError(message: ResourceStr): void {
+    this.notice = message;
+    this.noticeIsError = true;
+  }
+
+  /** Appends a capture and writes the inbox. On failure the inbox on disk and on screen stays as it was. */
+  private persist(source: CaptureSource, text: string): boolean {
+    if (this.store === undefined) {
+      this.showError($r('app.string.notice_storage_unavailable'));
+      return false;
+    }
+    const capture: Capture = {
+      id: util.generateRandomUUID(),
+      createdAt: Date.now(),
+      source: source,
+      text: text,
+      status: 'new'
+    };
+    const next: Capture[] = this.captures.concat([capture]);
+    try {
+      this.store.save(next);
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'save failed: %{public}s', JSON.stringify(e));
+      this.showError(errorMessage(e as Object));
+      return false;
+    }
+    this.captures = next;
+    return true;
+  }
+
+  private saveNote(): void {
+    const text: string = this.noteText.trim();
+    if (text.length === 0) {
+      this.showError($r('app.string.notice_note_empty'));
+      return;
+    }
+    if (this.persist('note', text)) {
+      this.noteText = '';
+      this.showInfo($r('app.string.notice_note_saved'));
+    }
+  }
+
+  private async savePhoto(): Promise<void> {
+    if (!this.ocr.isSupported()) {
+      this.showError($r('app.string.notice_ocr_unsupported'));
+      return;
+    }
+    this.busy = true;
+    try {
+      const options: photoAccessHelper.PhotoSelectOptions = new photoAccessHelper.PhotoSelectOptions();
+      options.MIMEType = photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE;
+      options.maxSelectNumber = 1;
+      const picker: photoAccessHelper.PhotoViewPicker = new photoAccessHelper.PhotoViewPicker();
+      const result: photoAccessHelper.PhotoSelectResult = await picker.select(options);
+      if (result.photoUris.length === 0) {
+        // The user closed the picker; nothing to report.
+        return;
+      }
+      this.showInfo($r('app.string.notice_recognising'));
+      const text: string = await this.ocr.recognizeFromUri(result.photoUris[0]);
+      if (text.length === 0) {
+        this.showError($r('app.string.notice_no_text'));
+        return;
+      }
+      if (this.persist('photo', text)) {
+        this.showInfo($r('app.string.notice_photo_saved'));
+      }
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'photo capture failed: %{public}s', JSON.stringify(e));
+      this.showError(errorMessage(e as Object));
+    } finally {
+      this.busy = false;
+    }
+  }
 
   build() {
-    RelativeContainer() {
-      Text(this.message)
-        .id('HelloWorld')
-        .fontSize($r('app.float.page_text_font_size'))
+    Column({ space: 12 }) {
+      Text($r('app.string.today_title'))
+        .fontSize(28)
         .fontWeight(FontWeight.Bold)
-        .alignRules({
-          center: { anchor: '__container__', align: VerticalAlign.Center },
-          middle: { anchor: '__container__', align: HorizontalAlign.Center }
-        })
+        .fontColor($r('app.color.primary_text'))
+        .width('100%')
+
+      Button($r('app.string.pick_photo'))
+        .id('pickPhoto')
+        .width('100%')
+        .enabled(!this.busy)
         .onClick(() => {
-          this.message = 'Welcome';
+          this.savePhoto();
         })
+
+      TextArea({ text: this.noteText, placeholder: $r('app.string.note_placeholder') })
+        .id('noteInput')
+        .height(96)
+        .enabled(!this.busy)
+        .onChange((value: string) => {
+          this.noteText = value;
+        })
+
+      Button($r('app.string.save_note'))
+        .id('saveNote')
+        .width('100%')
+        .enabled(!this.busy && this.noteText.trim().length > 0)
+        .onClick(() => {
+          this.saveNote();
+        })
+
+      if (this.busy) {
+        LoadingProgress()
+          .width(32)
+          .height(32)
+      }
+
+      if (this.notice !== '') {
+        Text(this.notice)
+          .id('notice')
+          .fontSize(14)
+          .fontColor(this.noticeIsError ? $r('app.color.error_text') : $r('app.color.secondary_text'))
+          .width('100%')
+      }
+
+      Text($r('app.string.saved_today'))
+        .fontSize(18)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.primary_text'))
+        .width('100%')
+        .margin({ top: 8 })
+
+      if (this.todayCaptures().length === 0) {
+        Text($r('app.string.nothing_today'))
+          .fontSize(14)
+          .fontColor($r('app.color.secondary_text'))
+          .width('100%')
+      } else {
+        List({ space: 8 }) {
+          ForEach(this.todayCaptures(), (capture: Capture) => {
+            ListItem() {
+              CaptureRow(capture)
+            }
+          }, (capture: Capture) => capture.id)
+        }
+        .id('todayList')
+        .layoutWeight(1)
+        .width('100%')
+      }
     }
-    .height('100%')
     .width('100%')
+    .height('100%')
+    .padding(16)
+    .backgroundColor($r('app.color.page_background'))
   }
 }
