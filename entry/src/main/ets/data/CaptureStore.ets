@@ -1,10 +1,12 @@
 import { fileIo } from '@kit.CoreFileKit';
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Capture } from '../model/Capture';
+import { Capture, CaptureSource, CaptureStatus, Suggestion } from '../model/Capture';
 
 const TAG: string = 'CaptureStore';
 const FILE_NAME: string = 'captures.json';
+const SOURCES: CaptureSource[] = ['photo', 'note'];
+const STATUSES: CaptureStatus[] = ['new', 'digested', 'failed', 'added', 'dismissed'];
 
 /** Keeps the inbox as one JSON file in the app sandbox. */
 export class CaptureStore {
@@ -23,12 +25,64 @@ export class CaptureStore {
       if (text.length === 0) {
         return [];
       }
-      return JSON.parse(text) as Capture[];
+      return this.validated(JSON.parse(text) as Object | null);
     } catch (e) {
       // A corrupt file must not block the app; start with an empty inbox.
       hilog.error(0x0001, TAG, 'load failed: %{public}s', JSON.stringify(e));
       return [];
     }
+  }
+
+  /**
+   * JSON that parses is not necessarily an inbox: the file may hold null, an object, or an
+   * array with broken entries. Keep the records that are usable and drop the rest, so one
+   * bad entry neither crashes the digest nor costs the whole inbox.
+   */
+  private validated(parsed: Object | null): Capture[] {
+    if (!Array.isArray(parsed)) {
+      hilog.error(0x0001, TAG, 'inbox file does not hold a list; starting empty');
+      return [];
+    }
+    const entries: (Capture | null)[] = parsed as (Capture | null)[];
+    const captures: Capture[] = [];
+    for (let i = 0; i < entries.length; i++) {
+      const entry: Capture | null = entries[i];
+      if (entry !== null && this.isCapture(entry)) {
+        captures.push(this.withUsableSuggestion(entry));
+      }
+    }
+    if (captures.length !== entries.length) {
+      hilog.warn(0x0001, TAG, 'dropped %{public}d unreadable inbox entries', entries.length - captures.length);
+    }
+    return captures;
+  }
+
+  private isCapture(entry: Capture): boolean {
+    if (typeof entry !== 'object' || Array.isArray(entry)) {
+      return false;
+    }
+    return typeof entry.id === 'string' && entry.id.length > 0 &&
+      typeof entry.createdAt === 'number' && Number.isFinite(entry.createdAt) &&
+      typeof entry.text === 'string' &&
+      SOURCES.includes(entry.source) && STATUSES.includes(entry.status);
+  }
+
+  /** A capture whose stored suggestion is unreadable goes back to the queue for the next digest. */
+  private withUsableSuggestion(capture: Capture): Capture {
+    const suggestion: Suggestion | undefined | null = capture.suggestion;
+    if (suggestion === undefined) {
+      return capture;
+    }
+    const usable: boolean = suggestion !== null && typeof suggestion === 'object' &&
+      typeof suggestion.title === 'string' && typeof suggestion.start === 'string' &&
+      typeof suggestion.end === 'string' && typeof suggestion.location === 'string' &&
+      typeof suggestion.summary === 'string' && typeof suggestion.kind === 'string' &&
+      typeof suggestion.actionable === 'boolean' && typeof suggestion.confidence === 'string';
+    if (!usable) {
+      capture.suggestion = undefined;
+      capture.status = 'new';
+    }
+    return capture;
   }
 
   /**
