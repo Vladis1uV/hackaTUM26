@@ -112,7 +112,11 @@ struct Index {
     }
   }
 
-  private async savePhoto(): Promise<void> {
+  /**
+   * Picks one image through the system picker, reads its text on the device and stores it.
+   * A screenshot goes through the same path; only the stored source differs.
+   */
+  private async saveImage(source: CaptureSource): Promise<void> {
     if (!this.ocr.isSupported()) {
       this.showError($r('app.string.notice_ocr_unsupported'));
       return;
@@ -134,8 +138,9 @@ struct Index {
         this.showError($r('app.string.notice_no_text'));
         return;
       }
-      if (this.persist('photo', text)) {
-        this.showInfo($r('app.string.notice_photo_saved'));
+      if (this.persist(source, text)) {
+        this.showInfo(source === 'screenshot' ? $r('app.string.notice_screenshot_saved') :
+          $r('app.string.notice_photo_saved'));
       }
     } catch (e) {
       hilog.error(0x0001, TAG, 'photo capture failed: %{public}s', JSON.stringify(e));
@@ -186,7 +191,15 @@ struct Index {
         .width('100%')
         .enabled(!this.busy)
         .onClick(() => {
-          this.savePhoto();
+          this.saveImage('photo');
+        })
+
+      Button($r('app.string.pick_screenshot'))
+        .id('pickScreenshot')
+        .width('100%')
+        .enabled(!this.busy)
+        .onClick(() => {
+          this.saveImage('screenshot');
         })
 
       TextArea({ text: this.noteText, placeholder: $r('app.string.note_placeholder') })
