@@ -1,16 +1,21 @@
 import { Capture } from '../model/Capture';
+import { DemoChip } from './DemoChip';
 
 function twoDigits(value: number): string {
   return value < 10 ? `0${value}` : `${value}`;
 }
 
-/** Local time of day, e.g. 09:05. */
-function timeOfDay(millis: number): string {
+/** Local time of day, e.g. 09:05, with the date in front when it is not today. */
+function when(millis: number): string {
   const date: Date = new Date(millis);
-  return `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+  const time: string = `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+  if (date.toDateString() === new Date().toDateString()) {
+    return time;
+  }
+  return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())} ${time}`;
 }
 
-/** One saved item in the Today list: where it came from, when, and its text. */
+/** One saved item (Today list, demo history): where it came from, when, and its text. */
 @Builder
 export function CaptureRow(capture: Capture) {
   Column({ space: 4 }) {
@@ -19,9 +24,10 @@ export function CaptureRow(capture: Capture) {
         .fontSize(13)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.secondary_text'))
-      Text(timeOfDay(capture.createdAt))
+      Text(when(capture.createdAt))
         .fontSize(13)
         .fontColor($r('app.color.secondary_text'))
+      DemoChip(capture)
     }
 
     Text(capture.text)
