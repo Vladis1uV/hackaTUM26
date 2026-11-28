@@ -46,7 +46,7 @@ under "Review" below.
 | Claude Code, Fable 5.2 | Read the challenge repository; check candidate ideas against the HarmonyOS documentation and the device | Feasibility findings, later recorded in `orchestration/PLATFORM_FACTS.md` | Team discussion; findings tested with a probe app on the Pura 70 |
 | Claude Code, Fable 5.2 | Build a probe app for the on-device AI Kits, reminders, calendar and notifications | Separate throwaway project, not in this repository | Run on the Pura 70 by a teammate; results read from the screen |
 | Claude Code, Fable 5.2 | First non-UI slice: model, storage, text recognition, cloud extraction, calendar, digest | [#1] | Build after each step. Review on the pull request from two teammates' accounts in four rounds: 10 findings, 8 fixed before the merge, 2 still open |
-| Claude Code, Fable 5.2 | Set up orchestration for four people with one agent each | `orchestration/`, `AGENTS.md`, templates ([#2], merged into the branch of [#1]) | No review on the pull request; it reached `main` with [#1] |
+| Claude Code, Fable 5.2 | Set up orchestration for four people with one agent each | `orchestration/`, `AGENTS.md`, templates ([#2], merged into the branch of [#1]) | It reached `main` with [#1]. One comment from the author's account after the merge: reviewed, no changes requested |
 
 ### Merged tasks
 
@@ -79,7 +79,7 @@ written and is marked so.
 
 | Tool/model | Request | Generated or changed | Human review and validation |
 | --- | --- | --- | --- |
-| Claude Code, Fable 5.2 (orchestrator) | Checkpoints and re-planning | `orchestration/checkpoints/CP-01.md` ([#3]), assignment by capability ([#4]), `CP-02.md` with the next set of tasks and the task archive ([#13]), the model decision ([#19]), the hidden demo setup for the model key ([#26]) | Decisions taken by the team. None of the five pull requests has a review on it |
+| Claude Code, Fable 5.2 (orchestrator) | Checkpoints and re-planning | `orchestration/checkpoints/CP-01.md` ([#3]), assignment by capability ([#4]), `CP-02.md` with the next set of tasks and the task archive ([#13]), the model decision ([#19]), the hidden demo setup for the model key ([#26]) | Decisions taken by the team. [#3] and [#4] each have one comment from the author's account, posted after the merge; the one on [#4] is a finding and is still open. [#13], [#19] and [#26] have no review |
 
 T-105 (host a small open model) was dropped before any work was done, so it has no line.
 
@@ -99,10 +99,12 @@ of the first thirteen tasks were merged by checkpoint CP-02; the thirteenth, T-2
 the device checks the others left open. It and five tasks of the second set (T-003,
 T-004, T-204, T-304 and T-307) have been merged since.
 
-Three pairs of tasks were built on top of each other before the first was merged ([#10]
-on [#9], [#15] on [#14], [#22] on [#21]). That worked, but each pair had to be merged in
-order, and the third went wrong once: [#22] was merged into the branch it was built on
-after that branch had already landed, so its commits had to go to `main` again as [#28].
+Four pull requests were built on a branch that was not merged yet: [#10] on [#9], [#15]
+on [#14], [#22] on [#21] and [#27] on [#25]. Each asked for the other to be merged first.
+That happened for [#15] and for [#27]. [#10] was merged before [#9], so T-300 reached
+`main` inside the pull request of T-201 and [#9] was empty when it was merged. [#22] was
+merged into the branch it was built on after that branch had already landed, so its
+commits had to go to `main` again as [#28].
 
 ### Testing and debugging
 
@@ -110,9 +112,9 @@ after that branch had already landed, so its commits had to go to `main` again a
   where `devecocli` was not installed yet (T-100, T-101, T-302, T-307). For T-100, T-101
   and T-307 the author built with `hvigorw assembleHap` from DevEco Studio instead, and for
   all four the reviewer ran `devecocli build`.
-- Local unit tests run with `node scripts/unit-test.mjs`, without a device. `main` had 140
-  tests, all passing, when T-307 was merged; T-004, merged after it, added 12. They cover
-  plain logic only, so each service keeps its rules in a file that imports no Kit.
+- Local unit tests run with `node scripts/unit-test.mjs`, without a device. A trial merge
+  of the last task branch with `main` ran 152 tests, all passing ([#28]). They cover plain
+  logic only, so each service keeps its rules in a file that imports no Kit.
 - Each report states what was checked on the phone, on the emulator, or by building only,
   and what was not checked. Task T-200 then ran the open device checks on the Pura 70 and
   wrote each result into the report of the task that had left it open.
@@ -123,13 +125,18 @@ after that branch had already landed, so its commits had to go to `main` again a
 
 ### Review
 
-The numbers below are counted from the pull requests. A finding is a point a reviewer
-raised that asks for a change to the code, the data or a document in that pull request.
-Requests for missing evidence are listed separately and are not counted.
+The numbers below are counted from the pull requests: from the reviews, the review
+comments and the plain comments on each. A finding is a point a reviewer raised that asks
+for a change to the code, the data or a document in that pull request. Requests for
+missing evidence are listed separately and are not counted. The table has every merged
+pull request that has a review or a review comment in any of these forms.
 
 | Pull request | Content | Findings | Fixed before the merge | Open at the merge | Review posted from |
 | --- | --- | --- | --- | --- | --- |
 | [#1] | first non-UI slice | 10 | 8 | 2 | two other teammates' accounts |
+| [#2] | orchestration setup | 0 | 0 | 0 | the author's account, after the merge |
+| [#3] | checkpoint CP-01 | 0 | 0 | 0 | the author's account, after the merge |
+| [#4] | assignment by capability | 1 | 0 | 1 | the author's account, after the merge |
 | [#5] | T-102 | 1 | 1 | 0 | the author's account |
 | [#6] | T-001 | 3 | 2 | 1 | the author's account |
 | [#7] | T-303 | 2 | 2 | 0 | the author's account |
@@ -148,29 +155,31 @@ Requests for missing evidence are listed separately and are not counted.
 | [#23] | T-200 | 1 | 1 | 0 | another teammate's account |
 | [#24] | T-307 | 0 | 0 | 0 | another teammate's account |
 | [#25] | T-304 | 1 | 0 | 1 | another teammate's account |
-| Total | | 30 | 24 | 6 | |
+| Total | | 31 | 24 | 7 | |
 
 What the numbers say:
 
-- Review raised 30 findings in 19 merged pull requests. 24 were fixed before the merge.
+- Review raised 31 findings in 22 merged pull requests. 24 were fixed before the merge.
 - A build shows none of them: they are errors in logic, in data or in what a document
   claims. Every finding on code was raised on a branch that built.
-- 17 of the 30 are on [#1], [#9], [#10], [#14] and [#16]. There the reviewers ran the
-  logic outside the platform, under Node.js with the platform calls replaced by stubs, and
-  reproduced most findings before writing them. The findings on the documents came from
+- 18 of the 31 are on [#1], [#9], [#10], [#14], [#16] and [#21]. There the reviewers ran
+  the logic outside the platform, with the platform calls replaced by stubs (several say
+  under Node.js), and reproduced most findings before writing them. The findings on the documents came from
   comparing the text with the code ([#7], [#8]) and with the tool's reference ([#8]).
 - By kind, as grouped for this document: saved data lost or unreadable (4), dates and
   times (4), a state or status handled wrongly (7), a document or test data that was wrong
-  or incomplete (7), a test that could pass without testing what it is for (3), and five
+  or incomplete (8), a test that could pass without testing what it is for (3), and five
   others: the API key included in a backup, image resources not released, an environment
   setting ignored, unused code, and an answer check that was too loose.
-- Five reviews raised no findings ([#12], [#15], [#17], [#22], [#24]). On [#12], [#17]
-  and [#24] the reviewer ran `devecocli build`, which the author did not have at the time.
+- Seven pull requests had no findings ([#2], [#3], [#12], [#15], [#17], [#22], [#24]). On
+  [#12] and [#17] the reviewer ran `devecocli build`, which the author did not have. On
+  [#24] the author and the reviewer both ran it.
 
-The six findings that were open at the merge:
+The seven findings that were not fixed before the merge:
 
 | From | Finding | State |
 | --- | --- | --- |
+| [#4] | The task file of T-102 limits its paths to JSON files and then asks for a README in the same folder; the README should be listed | Open, no task. Posted after the merge. T-102 is done and its file is archived as it was |
 | [#1] | When a stored suggestion is unreadable, the capture is set back to `new` even if the user had already accepted or dismissed it, so an added event can be offered again | Open, no task. Posted 20 seconds before the merge. The code is now in `data/CaptureValidation.ets` |
 | [#1] | A stored capture that is `digested` but has no suggestion stays that way and is never looked at again | Open, no task. Same comment as above |
 | [#6] | An inbox file that cannot be read is treated as empty, and the next save replaces it | Fixed afterwards by task T-204, merged as [#20] |
@@ -179,19 +188,21 @@ The six findings that were open at the merge:
 | [#25] | The README's commands for a new machine end after the install and the version check and do not lead to the organisers' setup prompt, which applies the patches the build was tested with | Open, no task. The review approved and called it non-blocking |
 
 Requests for evidence, not counted above: on [#6] the reviewer asked for the photo path to
-be checked on the Pura 70 (done by hand, except the restart) and for an unverified item to
-be unticked in the description (it is still ticked); on [#10] for the device check to be
-written down and for the dependency on T-300 to be recorded (both done; the Pura 70 run is
-open). [#11] is not in the table because it was closed, not merged: its review asked for a
-build result, a filled-in description and a note on what has to be merged first, and all
-three came with [#12].
+be checked on the Pura 70 (done by hand; the restart was checked later, in T-200) and for
+an unverified item to be unticked in the description (it is still ticked); on [#10] for
+the device check to be written down and for the dependency on T-300 to be recorded (both
+done; the Pura 70 run was done later, in T-200). [#11] is not in the table because it was
+closed, not merged: its review asked for a build result, a filled-in description and a
+note on what has to be merged first. The description and the note came with [#12]; the
+build result came from the reviewer of [#12].
 
 Where review fell short of the working agreement, which asks for a second teammate before
 a merge: the reviews on [#5], [#6], [#7] and [#8] were posted from the author's own
-account, [#18] was merged while changes were requested, and the orchestrator's own pull
-requests ([#2], [#3], [#4], [#13], [#19], [#26]) have no review, and neither has [#28],
-which carries the commits reviewed on [#22]. Checkpoint CP-02 records the first two points
-as drift.
+account, and [#18] was merged while changes were requested. Of the orchestrator's own
+pull requests, [#2], [#3] and [#4] have only a comment from the author's account, posted
+after the merge, and [#13], [#19] and [#26] have no review. [#28] has none either; it
+carries the commits reviewed on [#22]. Checkpoint CP-02 records the first two points as
+drift.
 
 ## Unsuccessful approaches
 
@@ -214,7 +225,7 @@ as drift.
 - Text recognition does not run on the emulator, so the photo and screenshot path needs the phone.
 - The mock user's history, the call and message source and the overnight trigger are simulated.
 - Two device checks on the Pura 70 are recorded as not run (report T-200): the digest with a working model, and setting aside an inbox file that cannot be read.
-- Five review findings are open on `main` without a task; see "Review".
+- Six review findings are open on `main` without a task; see "Review".
 - Local unit tests cover plain logic only. Code that calls a Kit is checked on a device, and a file that nothing imports is not even compiled by the build.
 - The unit-test script has run on macOS only (report T-300).
 - The README's build, sign and install steps have been followed from a clean clone on macOS with the emulator only, not on Windows or Linux and not with the phone (report T-304).
@@ -223,13 +234,13 @@ as drift.
 ## Lessons learned
 
 - A passing build is weak evidence. The build skips files that nothing imports, and the test command exits with 0 when a test fails (reports T-201 and T-300).
-- Review that reproduces the failure finds what building does not: 30 findings in 19 pull requests, none of them shown by the build.
-- A finding that is open at the merge is lost unless it becomes a task. Of the six, one became a task and was fixed; the other five have none.
-- Keep the rules of a service in a file that imports no Kit. That made 140 local unit tests possible without a device.
+- Review that reproduces the failure finds what building does not: 31 findings in 22 pull requests, none of them shown by the build.
+- A finding that is open at the merge is lost unless it becomes a task. Of the seven, one became a task and was fixed; the other six have none.
+- Keep the rules of a service in a file that imports no Kit. That made 152 local unit tests possible without a device.
 - A contract in types does not hold at a JSON boundary. Validate stored data and model answers against the same exported lists.
 - Reports that say plainly what was not checked made the open device work visible. One task then ran those checks on the phone and wrote the results back into the reports.
-- A task file has to list every path the work needs. Two tasks needed paths their files did not name; checkpoint CP-02 accepted both afterwards.
-- One task, one branch and path ownership let four agents work at once without conflicts. Work built on an unmerged branch has to be merged in order and into `main`, not into the branch it was built on.
+- A task file has to list every path the work needs. Three tasks needed paths their files did not name: T-300 and T-201, which checkpoint CP-02 accepted afterwards, and T-307, where the owner approved two lines in another track's file.
+- One task, one branch and path ownership let four agents work at once without conflicts. Work built on an unmerged branch has to be merged in order and into `main`; of four such pull requests, two were not.
 - Check an idea against the platform before building on it. The probe app on the phone showed that agent reminders are closed to ordinary apps and that on-device entity extraction misses dates, before any feature depended on either.
 - Decide the model before building around it. The extractor was written for one provider, and the product is now on its third plan for the model.
 
