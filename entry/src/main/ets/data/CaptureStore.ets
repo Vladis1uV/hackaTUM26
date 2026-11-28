@@ -30,13 +30,31 @@ export class CaptureStore {
     }
   }
 
+  /**
+   * Writes the whole inbox to a temporary file, flushes it, then renames it over the
+   * real file. A failed or interrupted save therefore leaves the previous inbox intact.
+   */
   save(captures: Capture[]): void {
-    const file: fileIo.File = fileIo.openSync(this.path,
+    const tempPath: string = `${this.path}.tmp`;
+    const file: fileIo.File = fileIo.openSync(tempPath,
       fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
     try {
       fileIo.writeSync(file.fd, JSON.stringify(captures));
-    } finally {
+      fileIo.fsyncSync(file.fd);
+    } catch (e) {
       fileIo.closeSync(file);
+      this.removeQuietly(tempPath);
+      throw e as Error;
+    }
+    fileIo.closeSync(file);
+    fileIo.renameSync(tempPath, this.path);
+  }
+
+  private removeQuietly(path: string): void {
+    try {
+      fileIo.unlinkSync(path);
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'could not remove temp file: %{public}s', JSON.stringify(e));
     }
   }
 }
