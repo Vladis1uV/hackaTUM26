@@ -18,3 +18,17 @@ export function isSystemBuild(): boolean {
     return false;
   }
 }
+
+let imagesSentCache: boolean | undefined = undefined;
+
+/**
+ * True when new gallery images are sent to the OpenAI model to read their text: the system
+ * build (which watches the gallery) on a device without on-device text recognition, that is
+ * the emulator. The disclosures on screen say so only then.
+ */
+export function imagesGoToCloud(): boolean {
+  if (imagesSentCache === undefined) {
+    imagesSentCache = isSystemBuild() && !canIUse('SystemCapability.AI.OCR.TextRecognition');
+  }
+  return imagesSentCache;
+}

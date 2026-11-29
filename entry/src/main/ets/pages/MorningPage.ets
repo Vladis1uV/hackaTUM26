@@ -14,6 +14,7 @@ import { withoutDemoData } from '../data/DemoHistory';
 import { markDone, MorningLists, morningLists, remindLater } from '../services/actions/Ranking';
 import { AppStores } from './AppStores';
 import { SETUP_ROUTE } from './Routes';
+import { imagesGoToCloud } from '../components/BuildKind';
 
 const TAG: string = 'MorningPage';
 /** How long the title must be held to open the demo setup. */
@@ -234,7 +235,7 @@ export struct MorningPage {
           .fontColor($r('app.color.text_secondary'))
           .width('100%')
       }
-      Text($r('app.string.morning_model_note'))
+      Text(imagesGoToCloud() ? $r('app.string.morning_model_note_emulator') : $r('app.string.morning_model_note'))
         .id('modelNote')
         .fontSize(12)
         .lineHeight(16)

@@ -1,6 +1,8 @@
 import { Recognizer } from '../model/Recognizer';
 import { OcrService } from './OcrService';
 import { pickRecognizer } from './understanding/RecognizerChoice';
+import { SimulatedRecognizer } from './understanding/SimulatedRecognizer';
+import { OpenAiVisionRecognizer } from './OpenAiVisionRecognizer';
 
 /** Real text recognition on the device, through Core Vision Kit (`OcrService`). */
 export class VisionKitRecognizer implements Recognizer {
@@ -13,9 +15,12 @@ export class VisionKitRecognizer implements Recognizer {
 }
 
 /**
- * The recognizer for this device: Core Vision Kit where it exists (the phone), the simulation
- * where it does not (the emulator).
+ * The recognizer for this device: Core Vision Kit where it exists (the phone). Where it does
+ * not (the emulator), the OpenAI model reads the image when `apiKey` gives a key, and the
+ * offline simulation is used without one.
  */
-export function chooseRecognizer(): Recognizer {
-  return pickRecognizer((capability: string) => canIUse(capability), () => new VisionKitRecognizer());
+export function chooseRecognizer(apiKey?: () => string): Recognizer {
+  const key: () => string = apiKey !== undefined ? apiKey : () => '';
+  return pickRecognizer((capability: string) => canIUse(capability), () => new VisionKitRecognizer(),
+    () => new OpenAiVisionRecognizer(key, new SimulatedRecognizer()));
 }

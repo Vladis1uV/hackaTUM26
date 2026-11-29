@@ -166,7 +166,10 @@ struct Index {
     const sink: PageSink = new PageSink(
       (uri: string) => this.captures.some((c: Capture) => c.imageUri === uri),
       (capture: Capture) => this.persistCapture(capture));
-    const ingest: GalleryIngest = new GalleryIngest(chooseRecognizer(), sink,
+    // On the emulator the OpenAI model reads the image, with the key from Demo setup; it is read
+    // on every image, so a key entered after the watcher started is used as well.
+    const ingest: GalleryIngest = new GalleryIngest(
+      chooseRecognizer(() => this.settings !== undefined ? this.settings.getOpenAiApiKey() : ''), sink,
       () => util.generateRandomUUID(), () => Date.now());
     const watcher: GalleryWatcher = new GalleryWatcher(ingest, (result: IngestResult) => {
       if (result.added > 0) {

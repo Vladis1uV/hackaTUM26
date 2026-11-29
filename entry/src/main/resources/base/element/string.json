@@ -18,7 +18,7 @@
     },
     {
       "name": "gallery_reason",
-      "value": "Reads the text of new photos and screenshots on the device, so they become notes by themselves. The images never leave the device."
+      "value": "Reads new photos and screenshots so they become notes by themselves. On the emulator, which cannot read text on the device, each new image is sent to OpenAI to read its text."
     },
     {
       "name": "today_title",
@@ -347,6 +347,18 @@
     {
       "name": "label_recognition_simulated",
       "value": "Recognition simulated on the emulator"
+    },
+    {
+      "name": "night_disclosure_emulator",
+      "value": "On the emulator, each new photo or screenshot is sent to an OpenAI model, which reads its text in place of the phone's own text recognition. Then the text of what you saved goes to an OpenAI model that stands in for the system model."
+    },
+    {
+      "name": "morning_model_note_emulator",
+      "value": "Simulation: the system model is stood in for by an OpenAI model in the cloud. Once per night it gets the text of your notes, the text read from photos and screenshots, the mock user's profile and the titles of open tasks and plans. On the emulator, which cannot read text on the device, each new photo and screenshot is also sent to OpenAI, once, to read its text."
+    },
+    {
+      "name": "setup_explanation_emulator",
+      "value": "For the demo, the system model is simulated by an OpenAI model in the cloud. The text of notes and of photos and screenshots is sent to it, with two dates. On the emulator, which cannot read text on the device, each new photo and screenshot is also sent to OpenAI to read its text. The key entered here is stored on this phone and sent only to OpenAI, to authenticate those requests."
     },
     {
       "name": "plans_title",

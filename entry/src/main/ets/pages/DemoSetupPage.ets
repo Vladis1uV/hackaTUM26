@@ -3,6 +3,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings } from '../data/Settings';
 import { cleanApiKey, maskedKey } from '../components/DigestFormat';
 import { ScreenHeader } from '../components/Parts';
+import { imagesGoToCloud } from '../components/BuildKind';
 
 const TAG: string = 'DemoSetupPage';
 
@@ -85,7 +86,7 @@ export struct DemoSetupPage {
         }
       })
       Column({ space: 12 }) {
-        Text($r('app.string.setup_explanation'))
+        Text(imagesGoToCloud() ? $r('app.string.setup_explanation_emulator') : $r('app.string.setup_explanation'))
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
           .width('100%')

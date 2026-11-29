@@ -55,6 +55,7 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 | Task | Title | Track | Owner | Status | Needs |
 | --- | --- | --- | --- | --- | --- |
+| [T-111](T-111-cloud-recognition-on-emulator.md) | Cloud text recognition on the emulator | understanding | @Vladis1uV | in review | emulator, OpenAI key |
 | [T-006](T-006-morning-and-plans-screens.md) | Morning and Plans screens | ui | @Vladis1uV | to do | emulator + phone |
 | [T-501](T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | conductor | @Vladis1uV | to do | emulator |
 | [T-110](T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | understanding | @Vladis1uV | to do | build |
