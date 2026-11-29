@@ -11,7 +11,7 @@ import { MorningPage } from './MorningPage';
 import { PlansPage } from './PlansPage';
 import { MORNING_ROUTE, PLANS_ROUTE, SETUP_ROUTE } from './Routes';
 import { previewSampleItems } from '../components/PreviewItems';
-import { OPEN_MORNING, screenOfRequest } from '../model/Launch';
+import { OPEN_MORNING, OPEN_SCREEN_REQUEST, screenOfRequest } from '../model/Launch';
 import { inDemoMode, realCaptures } from '../components/DemoLabels';
 import { isSystemBuild } from '../components/BuildKind';
 
@@ -56,8 +56,14 @@ struct Index {
    */
   @StorageProp('openScreenRequest') @Watch('onScreenRequest') screenRequest: string = '';
   private readonly ocr: OcrService = new OcrService();
-  /** The system build (emulator) has no picker: gallery photos become captures by themselves. */
+  /** The system build (emulator), where gallery photos can become captures by themselves. */
   private readonly systemBuild: boolean = isSystemBuild();
+  /**
+   * True only once the gallery watcher has started. The picker is hidden only then, so a
+   * system build without a running watcher still has a way to add an image.
+   * TODO(T-210): start the watcher in aboutToAppear when `systemBuild`, and set this on success.
+   */
+  @State watchingGallery: boolean = false;
 
   aboutToAppear(): void {
     const context: Context | undefined = this.getUIContext().getHostContext();
@@ -72,7 +78,11 @@ struct Index {
     this.onScreenRequest();
   }
 
-  /** Opens the screen a launch asked for. The Morning screen is shown, not stacked twice. */
+  /**
+   * Opens the screen a launch asked for. The Morning screen is shown, not stacked twice. The
+   * request is then cleared, so a root page recreated in the same process does not act on it
+   * again without another tap.
+   */
   onScreenRequest(): void {
     if (screenOfRequest(this.screenRequest) !== OPEN_MORNING) {
       return;
@@ -82,6 +92,7 @@ struct Index {
     } else {
       this.pages.pushPathByName(MORNING_ROUTE, null);
     }
+    AppStorage.set<string>(OPEN_SCREEN_REQUEST, '');
   }
 
   private todayCaptures(): Capture[] {
@@ -219,8 +230,7 @@ struct Index {
           .width('100%')
       }
 
-      if (this.systemBuild) {
-        // TODO(T-210): start the gallery watcher here and show its captures as they arrive.
+      if (this.systemBuild && this.watchingGallery) {
         Text($r('app.string.gallery_watched'))
           .id('galleryWatched')
           .fontSize(14)
