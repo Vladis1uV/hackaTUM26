@@ -2,8 +2,8 @@ import { Capture } from '../model/Capture';
 import { CaptureReadResult, readCaptures } from './CaptureValidation';
 
 /**
- * Decides what to do with the inbox file when the app starts, so that a file the app
- * cannot read is never overwritten by the next save.
+ * Decides what to do with a stored list file (the inbox, the items) when the app starts, so
+ * that a file the app cannot read is never overwritten by the next save.
  *
  * Before this, "there is no inbox yet" and "there is an inbox but it cannot be read" both
  * came back as an empty list, and the next save replaced the unreadable file with whatever
@@ -13,7 +13,7 @@ import { CaptureReadResult, readCaptures } from './CaptureValidation';
  * decision, including a rename that fails, is covered by local unit tests.
  */
 
-/** The three file operations the decision needs. `CaptureStore` implements them with File Kit. */
+/** The three file operations the decision needs. The stores implement them with File Kit. */
 export interface InboxFiles {
   exists(path: string): boolean;
   readText(path: string): string;
@@ -22,16 +22,35 @@ export interface InboxFiles {
 
 export type InboxState = 'missing' | 'empty' | 'read' | 'setAside' | 'stuck';
 
-/** What loading the inbox came to. */
-export interface InboxLoad {
+/** What parsed JSON held, as a reader of one kind of record sees it. */
+export interface ListRead<T> {
+  /** The usable records, in file order. */
+  entries: T[];
+  /** How many entries were unusable and left out. */
+  dropped: number;
+  /** False when the JSON was not a list at all. */
+  isList: boolean;
+}
+
+/** What the text of a list file holds. */
+export interface ListText<T> {
+  /** True when the text is not such a list and its file has to be kept out of harm's way. */
+  corrupt: boolean;
+  problem: string;
+  entries: T[];
+  dropped: number;
+}
+
+/** What loading a list file came to. */
+export interface ListLoad<T> {
   /**
-   * `missing` and `empty`: nothing saved yet. `read`: the captures were read. `setAside`: the
+   * `missing` and `empty`: nothing saved yet. `read`: the records were read. `setAside`: the
    * file could not be read and was renamed to `setAsideTo`. `stuck`: it could not be read
    * and could not be renamed either, so saving must be refused.
    */
   state: InboxState;
-  /** The usable captures; empty unless the state is `read`. */
-  captures: Capture[];
+  /** The usable records; empty unless the state is `read`. */
+  entries: T[];
   /** Entries of a readable file that were unusable and left out. */
   dropped: number;
   /** Where the unreadable file went, or an empty string. */
@@ -40,9 +59,17 @@ export interface InboxLoad {
   problem: string;
 }
 
-/** What the text of an inbox file holds. */
+/** What loading the inbox came to; `captures` are the records. */
+export interface InboxLoad {
+  state: InboxState;
+  captures: Capture[];
+  dropped: number;
+  setAsideTo: string;
+  problem: string;
+}
+
+/** What the text of an inbox file holds; `captures` are the records. */
 export interface InboxText {
-  /** True when the text is not an inbox and its file has to be kept out of harm's way. */
   corrupt: boolean;
   problem: string;
   captures: Capture[];
@@ -50,36 +77,48 @@ export interface InboxText {
 }
 
 /**
- * Reads the text of an inbox file. The text is corrupt when it is not JSON, when the JSON
- * is not a list, or when the list has entries and not one of them is usable: in each case
- * nothing was read, and the file may be the only copy of what the user saved.
+ * Reads the text of a list file with `read`, which turns parsed JSON into records. The text
+ * is corrupt when it is not JSON, when the JSON is not a list, or when the list has entries
+ * and not one of them is usable (`noun` names them in the problem): in each case nothing was
+ * read, and the file may be the only copy of what the user saved.
  *
- * Text that is empty or only white space is an inbox with nothing in it, not a corrupt one.
- * A list with some unusable entries is read as before: the usable ones are kept.
+ * Text that is empty or only white space is a list with nothing in it, not a corrupt one.
+ * A list with some unusable entries is read: the usable ones are kept.
  */
-export function readInboxText(text: string): InboxText {
+export function readListText<T>(text: string, read: (parsed: Object | null) => ListRead<T>, noun: string): ListText<T> {
   if (text.trim().length === 0) {
-    return { corrupt: false, problem: '', captures: [], dropped: 0 };
+    return { corrupt: false, problem: '', entries: [], dropped: 0 };
   }
   let parsed: Object | null;
   try {
     parsed = JSON.parse(text) as Object | null;
   } catch (e) {
-    return { corrupt: true, problem: 'the file is not valid JSON', captures: [], dropped: 0 };
+    return { corrupt: true, problem: 'the file is not valid JSON', entries: [], dropped: 0 };
   }
-  const result: CaptureReadResult = readCaptures(parsed);
+  const result: ListRead<T> = read(parsed);
   if (!result.isList) {
-    return { corrupt: true, problem: 'the file does not hold a list', captures: [], dropped: 0 };
+    return { corrupt: true, problem: 'the file does not hold a list', entries: [], dropped: 0 };
   }
-  if (result.captures.length === 0 && result.dropped > 0) {
+  if (result.entries.length === 0 && result.dropped > 0) {
     return {
       corrupt: true,
-      problem: `none of the ${result.dropped} entries in the file is a capture`,
-      captures: [],
+      problem: `none of the ${result.dropped} entries in the file is ${noun}`,
+      entries: [],
       dropped: result.dropped
     };
   }
-  return { corrupt: false, problem: '', captures: result.captures, dropped: result.dropped };
+  return { corrupt: false, problem: '', entries: result.entries, dropped: result.dropped };
+}
+
+function readCaptureList(parsed: Object | null): ListRead<Capture> {
+  const result: CaptureReadResult = readCaptures(parsed);
+  return { entries: result.captures, dropped: result.dropped, isList: result.isList };
+}
+
+/** Reads the text of an inbox file; see `readListText`. */
+export function readInboxText(text: string): InboxText {
+  const read: ListText<Capture> = readListText<Capture>(text, readCaptureList, 'a capture');
+  return { corrupt: read.corrupt, problem: read.problem, captures: read.entries, dropped: read.dropped };
 }
 
 function twoDigits(value: number): string {
@@ -97,7 +136,7 @@ export function fileTimestamp(millis: number): string {
 const MAX_NAME_ATTEMPTS: number = 100;
 
 /**
- * The name an unreadable inbox is renamed to: `<path>.corrupt-<time>`, with `-2`, `-3`… added
+ * The name an unreadable file is renamed to: `<path>.corrupt-<time>`, with `-2`, `-3`… added
  * when that name is taken, so an earlier set-aside file is never replaced either. Returns an
  * empty string when no free name is found.
  */
@@ -112,46 +151,60 @@ export function setAsidePath(files: InboxFiles, path: string, now: number): stri
   return '';
 }
 
-function setAside(files: InboxFiles, path: string, now: number, problem: string): InboxLoad {
+function setAside<T>(files: InboxFiles, path: string, now: number, problem: string): ListLoad<T> {
   try {
     const target: string = setAsidePath(files, path, now);
     if (target.length > 0) {
       files.rename(path, target);
-      return { state: 'setAside', captures: [], dropped: 0, setAsideTo: target, problem: problem };
+      return { state: 'setAside', entries: [], dropped: 0, setAsideTo: target, problem: problem };
     }
   } catch (e) {
     // Falls through: the unreadable file is still in place.
   }
-  return { state: 'stuck', captures: [], dropped: 0, setAsideTo: '', problem: problem };
+  return { state: 'stuck', entries: [], dropped: 0, setAsideTo: '', problem: problem };
 }
 
 /**
- * Loads the inbox at `path`. Never throws. `now` (epoch milliseconds) only names a file
- * that is set aside.
+ * Loads the list file at `path`, reading its text with `readText`. Never throws. `now`
+ * (epoch milliseconds) only names a file that is set aside.
  */
-export function loadInbox(files: InboxFiles, path: string, now: number): InboxLoad {
+export function loadListFile<T>(files: InboxFiles, path: string, now: number,
+  readText: (text: string) => ListText<T>): ListLoad<T> {
   let present: boolean;
   try {
     present = files.exists(path);
   } catch (e) {
     // Not knowing whether a file is there is treated like a file that cannot be read.
-    return setAside(files, path, now, 'the file could not be checked');
+    return setAside<T>(files, path, now, 'the file could not be checked');
   }
   if (!present) {
-    return { state: 'missing', captures: [], dropped: 0, setAsideTo: '', problem: '' };
+    return { state: 'missing', entries: [], dropped: 0, setAsideTo: '', problem: '' };
   }
   let text: string;
   try {
     text = files.readText(path);
   } catch (e) {
-    return setAside(files, path, now, 'the file could not be read');
+    return setAside<T>(files, path, now, 'the file could not be read');
   }
-  const inbox: InboxText = readInboxText(text);
-  if (inbox.corrupt) {
-    return setAside(files, path, now, inbox.problem);
+  const list: ListText<T> = readText(text);
+  if (list.corrupt) {
+    return setAside<T>(files, path, now, list.problem);
   }
-  if (inbox.captures.length === 0 && inbox.dropped === 0) {
-    return { state: 'empty', captures: [], dropped: 0, setAsideTo: '', problem: '' };
+  if (list.entries.length === 0 && list.dropped === 0) {
+    return { state: 'empty', entries: [], dropped: 0, setAsideTo: '', problem: '' };
   }
-  return { state: 'read', captures: inbox.captures, dropped: inbox.dropped, setAsideTo: '', problem: '' };
+  return { state: 'read', entries: list.entries, dropped: list.dropped, setAsideTo: '', problem: '' };
+}
+
+/** Loads the inbox at `path`; see `loadListFile`. */
+export function loadInbox(files: InboxFiles, path: string, now: number): InboxLoad {
+  const loaded: ListLoad<Capture> = loadListFile<Capture>(files, path, now,
+    (text: string) => readListText<Capture>(text, readCaptureList, 'a capture'));
+  return {
+    state: loaded.state,
+    captures: loaded.entries,
+    dropped: loaded.dropped,
+    setAsideTo: loaded.setAsideTo,
+    problem: loaded.problem
+  };
 }
