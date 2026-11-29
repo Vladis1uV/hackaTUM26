@@ -4,6 +4,7 @@ import digestNoticeTest from './DigestNotice.test';
 import galleryIngestTest from './GalleryIngest.test';
 import inboxRecoveryTest from './InboxRecovery.test';
 import itemValidationTest from './ItemValidation.test';
+import nightServiceTest from './NightService.test';
 import rankingTest from './Ranking.test';
 import rarityTest from './Rarity.test';
 import simulatedContactsTest from './SimulatedContacts.test';
@@ -18,6 +19,7 @@ export default function actionsSuites() {
   galleryIngestTest();
   inboxRecoveryTest();
   itemValidationTest();
+  nightServiceTest();
   rankingTest();
   rarityTest();
   simulatedContactsTest();
