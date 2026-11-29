@@ -125,6 +125,32 @@ export class WidgetFeed {
     return found;
   }
 
+  /** Demo: every suggestion back to open. Returns how many changed. */
+  static async reopenAll(context: common.Context): Promise<number> {
+    const store: SuggestionStore = new SuggestionStore(context.filesDir);
+    const all: Suggestion[] = store.load();
+    let changed: number = 0;
+    for (const s of all) {
+      if (s.status !== 'open') {
+        s.status = 'open';
+        changed++;
+      }
+    }
+    store.save(all);
+    await WidgetFeed.refresh(context);
+    return changed;
+  }
+
+  /** Demo: forget all suggestions and what was sent, so the next night run judges everything again. */
+  static async forgetNights(context: common.Context): Promise<number> {
+    const store: SuggestionStore = new SuggestionStore(context.filesDir);
+    const count: number = store.load().length;
+    store.save([]);
+    store.saveSentIds([]);
+    await WidgetFeed.refresh(context);
+    return count;
+  }
+
   static find(context: common.Context, id: string): Suggestion | undefined {
     try {
       return new SuggestionStore(context.filesDir).load().find((s: Suggestion) => s.id === id);

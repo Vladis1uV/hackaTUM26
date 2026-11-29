@@ -8,6 +8,7 @@ import { HistoryText } from '../model/History';
 import { common } from '@kit.AbilityKit';
 import { CallLog } from '../services/actions/CallLog';
 import { NightRun, NightRunResult } from '../services/actions/NightRun';
+import { WidgetFeed } from '../services/actions/WidgetFeed';
 import { cleanApiKey, maskedKey } from '../components/KeyFormat';
 import { ScreenHeader } from '../components/Parts';
 
@@ -157,6 +158,19 @@ export struct DemoSetupPage {
     }
   }
 
+  private async resetSuggestions(forget: boolean): Promise<void> {
+    const context: Context = this.getUIContext().getHostContext() as Context;
+    try {
+      const n: number = forget ? await WidgetFeed.forgetNights(context) : await WidgetFeed.reopenAll(context);
+      this.notice = forget ? `Forgot ${n} suggestions; the next night run judges everything again.` :
+        `Reopened ${n} suggestions.`;
+      this.noticeIsError = false;
+    } catch (e) {
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    }
+  }
+
   @Builder
   demoButtons() {
     Column({ space: 8 }) {
@@ -207,6 +221,21 @@ export struct DemoSetupPage {
           .enabled(!this.callsBusy)
           .onClick(() => {
             this.changeDemoCalls(false);
+          })
+      }
+      .width('100%')
+      Row({ space: 8 }) {
+        Button('Reopen suggestions')
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.accent_soft'))
+          .onClick(() => {
+            this.resetSuggestions(false);
+          })
+        Button('Forget nights')
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.accent_soft'))
+          .onClick(() => {
+            this.resetSuggestions(true);
           })
       }
       .width('100%')
