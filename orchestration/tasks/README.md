@@ -56,15 +56,15 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 | Task | Title | Track | Owner | Status | Needs |
 | --- | --- | --- | --- | --- | --- |
 | [T-006](T-006-morning-and-plans-screens.md) | Morning and Plans screens | ui | @Vladis1uV | to do | emulator + phone |
-| [T-501](T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | conductor | @Arsen1y24 | to do | emulator |
-| [T-110](T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | understanding | @Arsen1y24 | to do | build |
-| [T-210](T-210-gallery-watcher.md) | Gallery watcher: a new photo becomes a capture | actions | @TalaMoana | blocked by T-110, T-501 | emulator |
-| [T-109](T-109-night-fixtures.md) | Fixtures for the night ranker | understanding | @Ush1su | to do | none |
-| [T-206](T-206-items-and-ranking.md) | Item store and ranking rules | actions | @TalaMoana | to do | build |
-| [T-207](T-207-night-service-and-demo-user.md) | Night service and the mock user | actions | @TalaMoana | blocked by T-206 | build, emulator; phone check by @Vladis1uV |
-| [T-104](T-104-real-model-run.md) | Run the night fixtures against the OpenAI model | understanding | @Arsen1y24 | blocked by T-109 | build, OpenAI key |
-| [T-308](T-308-documents-final-pass.md) | Final pass over the README and the demo script | conductor | @Ush1su | blocked by T-006 | none |
-| [T-107](T-107-extractor-loose-ends.md) | Remove the code the night ranker replaced | understanding | @Arsen1y24 | blocked by T-006 | build |
+| [T-501](T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | conductor | @Vladis1uV | to do | emulator |
+| [T-110](T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | understanding | @Vladis1uV | to do | build |
+| [T-210](T-210-gallery-watcher.md) | Gallery watcher: a new photo becomes a capture | actions | @Vladis1uV | blocked by T-110, T-501 | emulator |
+| [T-109](T-109-night-fixtures.md) | Fixtures for the night ranker | understanding | @Vladis1uV | to do | none |
+| [T-206](T-206-items-and-ranking.md) | Item store and ranking rules | actions | @Vladis1uV | to do | build |
+| [T-207](T-207-night-service-and-demo-user.md) | Night service and the mock user | actions | @Vladis1uV | blocked by T-206 | build, emulator; phone check by @Vladis1uV |
+| [T-104](T-104-real-model-run.md) | Run the night fixtures against the OpenAI model | understanding | @Vladis1uV | blocked by T-109 | build, OpenAI key |
+| [T-308](T-308-documents-final-pass.md) | Final pass over the README and the demo script | conductor | @Vladis1uV | blocked by T-006 | none |
+| [T-107](T-107-extractor-loose-ends.md) | Remove the code the night ranker replaced | understanding | @Vladis1uV | blocked by T-006 | build |
 | [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-104, T-006, T-308 | phone |
 
 ### Done
@@ -98,23 +98,18 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 ## Start order
 
-Two layers run in parallel: the **night-run redesign** (CP-03) and the **emulator pivot**
-(CP-04). They meet in T-006.
+From 2026-11-29 every open task belongs to @Vladis1uV, whose agent does all of the
+implementation. The other three teammates work on the visual design and the presentation.
+The emulator (system build) comes first; the phone (ordinary build) second.
 
-**Pivot — start first, it unblocks the input path:**
+Open pull requests, to be reviewed and merged in this order:
 
-- @Arsen1y24: **T-501** (the system build/sign/run flow — everyone needs it to test on the emulator), then **T-110** (recognition: real vs simulated).
-- @TalaMoana: **T-210** (gallery watcher) after T-110 and T-501.
+1. T-501, the system build: two pull requests, #38 and #41. Keep one and close the other.
+2. T-110, recognition: two pull requests, #39 and #42. Keep one and close the other.
+3. T-206 (#40), then T-207 (#43).
+4. T-210, the gallery watcher (#44).
+5. T-109 (#45), then T-104 (#46).
+6. T-006, the screens (#33, draft). On the system build, the photo and screenshot buttons
+   go away and new gallery images are added by themselves.
 
-**Night run — continues:**
-
-- @TalaMoana: **T-206**, then **T-207**.
-- @Ush1su: **T-109** fixtures.
-- @Vladis1uV: **T-006** screens (on sample items first; the input items need T-210, the night items need T-206/T-207).
-
-**Then:** T-104 after T-109; T-308 after T-006; T-306 last; T-107 only if there is time
-before the freeze.
-
-The digest flow on `main` keeps working until T-006 replaces it. If the pivot is not working
-on the emulator at the cut-off the team sets, the submission falls back to the digest flow on
-the phone.
+Then T-308 and T-306. T-107 only if there is time before the freeze.
