@@ -64,7 +64,7 @@ export default function galleryIngestTest() {
       expect(capture.id).assertEqual('cap-1');
       expect(capture.createdAt).assertEqual(NOW);
       expect(capture.source).assertEqual('photo');
-      expect(capture.status).assertEqual('new');
+      expect(capture.status).assertEqual('read');
       expect(capture.text).assertEqual(DEMO_IMAGES[0].text);
       expect(capture.imageUri).assertEqual(POSTER);
       expect(capture.recognitionSource).assertEqual('simulated');

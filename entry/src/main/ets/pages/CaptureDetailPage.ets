@@ -1,23 +1,14 @@
 import { AmbientBackground } from '../components/Ambient';
 import { Capture } from '../model/Capture';
-import { Item } from '../model/Item';
 import { captureState, shortDayTime } from '../components/FeedFormat';
-import { OutcomeRow, SectionHeading } from '../components/ItemCard';
-import { captureOutcome, itemsOfCapture } from '../components/ItemFormat';
-import { DemoMark, RecognitionChip } from '../components/Chips';
+import { RecognitionChip } from '../components/Chips';
 import { Icon, ICON_ALERT } from '../components/Icon';
 import { ScreenHeader, sourceIcon, sourceLabel, StateIndicator } from '../components/Parts';
-import { groupName } from './PlansPage';
-import { MORNING_ROUTE, PLAN_GROUP_ROUTE } from './Routes';
 
-/**
- * One saved thing: the original (for a photo or screenshot), the text the phone has of it,
- * and what the night run made of it: a task, a plan, or nothing.
- */
+/** One saved image: the original, its state, and the text the phone read from it. */
 @Component
 export struct CaptureDetailPage {
   @Consume('inbox') captures: Capture[];
-  @Consume('items') items: Item[];
   /** The app's navigation stack. */
   pages: NavPathStack | undefined = undefined;
   captureId: string = '';
@@ -28,44 +19,9 @@ export struct CaptureDetailPage {
     return this.captures.find((c: Capture) => c.id === this.captureId);
   }
 
-  /** The tasks and plans that came from this capture, open or done. */
-  private outcomes(): Item[] {
-    return itemsOfCapture(this.captureId, this.items);
-  }
-
-  private outcomeLabel(item: Item): Resource {
-    if (item.type === 'plan') {
-      return item.status === 'open' ? $r('app.string.outcome_plan', groupName(item.group)) :
-        $r('app.string.outcome_plan_done', groupName(item.group));
-    }
-    return item.status === 'open' ? $r('app.string.outcome_task') : $r('app.string.outcome_task_done');
-  }
-
-  private isImage(capture: Capture): boolean {
-    return capture.source === 'photo' || capture.source === 'screenshot';
-  }
-
-  private textHeading(capture: Capture): Resource {
-    if (this.isImage(capture)) {
-      return $r('app.string.detail_read');
-    }
-    return capture.source === 'note' ? $r('app.string.detail_wrote') : $r('app.string.detail_came_in');
-  }
-
-  private open(item: Item): void {
-    if (this.pages === undefined) {
-      return;
-    }
-    if (item.type === 'plan') {
-      this.pages.pushPathByName(PLAN_GROUP_ROUTE, item.group);
-    } else {
-      this.pages.pushPathByName(MORNING_ROUTE, null);
-    }
-  }
-
   /**
    * The picture itself when the capture has one that can still be loaded: the gallery asset on
-   * the system build, the kept copy on the ordinary build. Otherwise a placeholder that says
+   * the system build. Otherwise a placeholder that says
    * what it was (an older capture without a picture, or a picture that is gone).
    */
   @Builder
@@ -130,15 +86,10 @@ export struct CaptureDetailPage {
   @Builder
   content(capture: Capture) {
     Column({ space: 16 }) {
-      if (this.isImage(capture)) {
-        this.original(capture)
-      }
+      this.original(capture)
 
       Row({ space: 8 }) {
         StateIndicator(captureState(capture))
-        if (capture.demo === true) {
-          DemoMark()
-        }
         Blank()
         Text($r('app.string.saved_at', shortDayTime(capture.createdAt)))
           .id('detailSaved')
@@ -151,7 +102,7 @@ export struct CaptureDetailPage {
 
       Column({ space: 8 }) {
         Row({ space: 8 }) {
-          Text(this.textHeading(capture))
+          Text($r('app.string.detail_read'))
             .fontSize(12)
             .lineHeight(16)
             .fontWeight(FontWeight.Medium)
@@ -177,26 +128,6 @@ export struct CaptureDetailPage {
       }
       .width('100%')
 
-      Column({ space: 8 }) {
-        SectionHeading($r('app.string.detail_became'))
-        if (captureOutcome(capture, this.items) === 'items') {
-          ForEach(this.outcomes(), (item: Item) => {
-            OutcomeRow(item.status === 'open' ? 'item' : 'done', this.outcomeLabel(item), item.title, () => {
-              this.open(item);
-            })
-          }, (item: Item) => `${item.id}|${item.status}`)
-        } else if (captureOutcome(capture, this.items) === 'waiting') {
-          OutcomeRow('waiting', $r('app.string.outcome_waiting'), $r('app.string.outcome_waiting_title'), () => {
-          })
-        } else if (captureOutcome(capture, this.items) === 'retry') {
-          OutcomeRow('waiting', $r('app.string.outcome_waiting'), $r('app.string.outcome_retry_title'), () => {
-          })
-        } else {
-          OutcomeRow('nothing', $r('app.string.outcome_nothing'), $r('app.string.outcome_nothing_title'), () => {
-          })
-        }
-      }
-      .width('100%')
     }
     .width('100%')
     .padding({ left: 16, right: 16, top: 8, bottom: 24 })

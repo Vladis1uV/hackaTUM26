@@ -1,24 +1,20 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { Capture, Suggestion } from '../../main/ets/model/Capture';
+import { Capture } from '../../main/ets/model/Capture';
 import { CaptureReadResult, readCaptures } from '../../main/ets/data/CaptureValidation';
 
-function read(json: string): CaptureReadResult {
-  return readCaptures(JSON.parse(json) as Object | null);
+function read(text: string): CaptureReadResult {
+  return readCaptures(JSON.parse(text) as Object | null);
 }
 
-const SUGGESTION: string = '"title":"t","start":"","end":"","location":"","summary":"s","actionable":true,' +
-  '"confidence":"high"';
-
-function entry(extra: string): string {
-  return `{"id":"a","createdAt":1,"source":"photo","text":"x","status":"digested"${extra}}`;
+function one(extra: string): string {
+  return `{"id":"a","createdAt":1,"source":"photo","text":"x","status":"read"${extra}}`;
 }
 
 export default function captureValidationTest() {
   describe('readCaptures', () => {
     it('reports a file that does not hold a list', 0, () => {
+      expect(read('{"captures":[]}').isList).assertFalse();
       expect(read('null').isList).assertFalse();
-      expect(read('{"id":"a"}').isList).assertFalse();
-      expect(read('"text"').captures.length).assertEqual(0);
     });
 
     it('reads an empty list', 0, () => {
@@ -28,80 +24,49 @@ export default function captureValidationTest() {
       expect(result.dropped).assertEqual(0);
     });
 
-    it('accepts every source of the contract', 0, () => {
-      const result: CaptureReadResult = read('[' +
-        '{"id":"1","createdAt":1,"source":"photo","text":"","status":"new"},' +
-        '{"id":"2","createdAt":2,"source":"screenshot","text":"","status":"new"},' +
-        '{"id":"3","createdAt":3,"source":"note","text":"","status":"new"},' +
-        '{"id":"4","createdAt":4,"source":"call","text":"","status":"new"},' +
-        '{"id":"5","createdAt":5,"source":"message","text":"","status":"new"}]');
-      expect(result.captures.length).assertEqual(5);
-      expect(result.dropped).assertEqual(0);
+    it('accepts both sources and every status of the contract', 0, () => {
+      const result: CaptureReadResult = read(
+        '[{"id":"1","createdAt":1,"source":"photo","text":"","status":"new"},' +
+        '{"id":"2","createdAt":1,"source":"screenshot","text":"t","status":"read"},' +
+        '{"id":"3","createdAt":1,"source":"photo","text":"","status":"failed","error":"e"}]');
+      expect(result.captures.length).assertEqual(3);
+      expect(result.captures[2].error).assertEqual('e');
+    });
+
+    it('drops captures of older builds whose source or status no longer exists, and counts them', 0, () => {
+      const result: CaptureReadResult = read(
+        '[{"id":"n","createdAt":1,"source":"note","text":"t","status":"new"},' +
+        '{"id":"c","createdAt":1,"source":"call","text":"t","status":"digested","demo":true},' +
+        '{"id":"d","createdAt":1,"source":"photo","text":"t","status":"digested"},' +
+        '{"id":"k","createdAt":1,"source":"photo","text":"t","status":"read"}]');
+      expect(result.captures.length).assertEqual(1);
+      expect(result.captures[0].id).assertEqual('k');
+      expect(result.dropped).assertEqual(3);
     });
 
     it('drops broken entries and keeps the rest', 0, () => {
-      const result: CaptureReadResult = read('[null, 7, "x", [], {},' +
-        '{"id":"","createdAt":1,"source":"note","text":"","status":"new"},' +
-        '{"id":"b","createdAt":"1","source":"note","text":"","status":"new"},' +
-        '{"id":"c","createdAt":1,"source":"fax","text":"","status":"new"},' +
-        '{"id":"d","createdAt":1,"source":"note","text":"","status":"lost"},' +
-        '{"id":"e","createdAt":1,"source":"note","status":"new"},' +
-        '{"id":"ok","createdAt":1,"source":"note","text":"","status":"new"}]');
+      const result: CaptureReadResult = read(`[null, 7, {"id":""}, ${one('')}]`);
       expect(result.captures.length).assertEqual(1);
-      expect(result.captures[0].id).assertEqual('ok');
-      expect(result.dropped).assertEqual(10);
+      expect(result.dropped).assertEqual(3);
     });
 
-    it('keeps the demo flag only when it is the boolean true', 0, () => {
-      const result: CaptureReadResult = read('[' +
-        '{"id":"1","createdAt":1,"source":"note","text":"","status":"new","demo":true},' +
-        '{"id":"2","createdAt":1,"source":"note","text":"","status":"new","demo":false},' +
-        '{"id":"3","createdAt":1,"source":"note","text":"","status":"new","demo":"true"},' +
-        '{"id":"4","createdAt":1,"source":"note","text":"","status":"new","demo":1},' +
-        '{"id":"5","createdAt":1,"source":"note","text":"","status":"new"}]');
-      expect(result.captures.length).assertEqual(5);
-      expect(result.captures[0].demo).assertEqual(true);
-      for (let i = 1; i < 5; i++) {
-        expect(result.captures[i].demo).assertUndefined();
-      }
+    it('keeps only the fields of the model', 0, () => {
+      const capture: Capture = read(`[${one(',"suggestion":{"kind":"event"},"demo":true,"eventId":5')}]`).captures[0];
+      expect(JSON.stringify(capture)).assertEqual('{"id":"a","createdAt":1,"source":"photo","text":"x","status":"read"}');
     });
 
-    it('sends a capture with an unreadable suggestion back to the queue', 0, () => {
-      const capture: Capture = read(`[${entry(',"suggestion":{"kind":"event","title":7}')}]`).captures[0];
-      expect(capture.suggestion).assertUndefined();
-      expect(capture.status).assertEqual('new');
-      const withNull: Capture = read(`[${entry(',"suggestion":null')}]`).captures[0];
-      expect(withNull.suggestion).assertUndefined();
-      expect(withNull.status).assertEqual('new');
+    it('reads a stored new capture as read, since captures are saved only after reading', 0, () => {
+      expect(read('[{"id":"a","createdAt":1,"source":"photo","text":"x","status":"new"}]').captures[0].status)
+        .assertEqual('read');
     });
 
-    it('keeps a kind of the contract and reads a legacy kind as other', 0, () => {
-      const kept: Capture = read(`[${entry(`,"suggestion":{"kind":"social_post",${SUGGESTION}}`)}]`).captures[0];
-      expect((kept.suggestion as Suggestion).kind).assertEqual('social_post');
-      expect(kept.status).assertEqual('digested');
-      const legacy: Capture = read(`[${entry(`,"suggestion":{"kind":"deadline",${SUGGESTION}}`)}]`).captures[0];
-      expect((legacy.suggestion as Suggestion).kind).assertEqual('other');
-      expect((legacy.suggestion as Suggestion).title).assertEqual('t');
-      expect(legacy.status).assertEqual('digested');
-    });
-
-    it('keeps a valid rarity with its reason', 0, () => {
-      const capture: Capture =
-        read(`[${entry(`,"suggestion":{"kind":"event",${SUGGESTION},"rarity":0.75,"rarityReason":"r"}`)}]`).captures[0];
-      expect((capture.suggestion as Suggestion).rarity).assertEqual(0.75);
-      expect((capture.suggestion as Suggestion).rarityReason).assertEqual('r');
-    });
-
-    it('reads a rarity outside 0 to 1, or without a reason, as not scored', 0, () => {
-      const cases: string[] = ['"rarity":1.5,"rarityReason":"r"', '"rarity":-0.1,"rarityReason":"r"',
-        '"rarity":"0.5","rarityReason":"r"', '"rarity":0.5', '"rarityReason":"r"', '"rarity":0.5,"rarityReason":7'];
-      for (let i = 0; i < cases.length; i++) {
-        const capture: Capture =
-          read(`[${entry(`,"suggestion":{"kind":"event",${SUGGESTION},${cases[i]}}`)}]`).captures[0];
-        expect((capture.suggestion as Suggestion).rarity).assertUndefined();
-        expect((capture.suggestion as Suggestion).rarityReason).assertUndefined();
-        expect((capture.suggestion as Suggestion).kind).assertEqual('event');
-      }
+    it('keeps a known recognition source and the gallery uri', 0, () => {
+      const capture: Capture = read(`[${one(',"recognitionSource":"cloud","imageUri":"file://media/Photo/1/x.jpg"')}]`)
+        .captures[0];
+      expect(capture.recognitionSource).assertEqual('cloud');
+      expect(capture.imageUri).assertEqual('file://media/Photo/1/x.jpg');
+      expect(read(`[${one(',"recognitionSource":"satellite","imageUri":7')}]`).captures[0].recognitionSource)
+        .assertUndefined();
     });
   });
 }
