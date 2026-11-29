@@ -13,6 +13,7 @@ import { NightAnswer } from '../understanding/NightAnswer';
 import { OpenAiNightJudge } from '../understanding/OpenAiNightJudge';
 import { CallLog } from './CallLog';
 import { isEmptyNight, NightPlan, planNight } from './NightPlan';
+import { WidgetFeed } from './WidgetFeed';
 
 const TAG: string = 'NightRun';
 
@@ -60,6 +61,7 @@ export class NightRun {
       const next: Suggestion[] = withNewSuggestions(stored, answer.suggestions);
       store.save(next);
       store.saveSentIds(sent.concat(plan.sentIds));
+      await WidgetFeed.refresh(context);
       result.ok = true;
       result.added = next.length - stored.length;
       result.dropped = answer.dropped;

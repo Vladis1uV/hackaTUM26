@@ -199,6 +199,14 @@
     {
       "name": "notice_gallery_failed",
       "value": "The gallery could not be watched, so new photos and screenshots are not added by themselves right now. Close the app and open it again to retry."
+    },
+    {
+      "name": "widget_name",
+      "value": "Unusual for you"
+    },
+    {
+      "name": "widget_desc",
+      "value": "What stands out today compared with your last month"
     }
   ]
 }
