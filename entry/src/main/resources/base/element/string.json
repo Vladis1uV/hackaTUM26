@@ -105,6 +105,14 @@
       "value": "%d demo calls removed from the call log. Real calls were kept."
     },
     {
+      "name": "setup_missed_call",
+      "value": "Missed call from Brother now"
+    },
+    {
+      "name": "setup_missed_call_added",
+      "value": "A missed call from Brother is in the call log (demo data). Run the night to see it."
+    },
+    {
       "name": "setup_key_label",
       "value": "OpenAI API key"
     },

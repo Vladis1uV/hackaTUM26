@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { CallerStats, CallRecord } from '../../model/Calls';
-import { CallInsert, CallRow, DEMO_CALL_MARKER, demoCalls, recentRecords, recordOf, stats } from './CallRules';
+import { CallInsert, CallRow, DEMO_CALL_MARKER, demoCalls, missedCallNow, recentRecords, recordOf, stats } from './CallRules';
 import { countMarkedRows, deleteMarkedRows, grantCallLog, insertCallRows, queryCallRows } from './CallLogSystem';
 
 const TAG: string = 'CallLog';
@@ -51,6 +51,12 @@ export class CallLog {
     await insertCallRows(this.context, rows);
     // What is in the log now, so a doubling would show in the number.
     return await countMarkedRows(this.context, DEMO_CALL_MARKER) as number;
+  }
+
+  /** Writes one missed call from the brother, now; it is demo data like the month. Returns 1 when written. */
+  async addMissedCall(now: number = Date.now()): Promise<number> {
+    await grantCallLog(this.context);
+    return await insertCallRows(this.context, [missedCallNow(now)]) as number;
   }
 
   /** Deletes exactly the rows Demo setup wrote (marked in `extra1`). Returns how many. */

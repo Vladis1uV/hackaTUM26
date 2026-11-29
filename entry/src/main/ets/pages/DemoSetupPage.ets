@@ -157,6 +157,26 @@ export struct DemoSetupPage {
     }
   }
 
+  /** One missed call from the brother, now, for the night run to find. */
+  private async addMissedCall(): Promise<void> {
+    if (this.callsBusy) {
+      return;
+    }
+    this.callsBusy = true;
+    try {
+      const log: CallLog = new CallLog(this.getUIContext().getHostContext() as common.UIAbilityContext);
+      await log.addMissedCall();
+      this.notice = $r('app.string.setup_missed_call_added');
+      this.noticeIsError = false;
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'missed call failed: %{public}s', JSON.stringify(e));
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    } finally {
+      this.callsBusy = false;
+    }
+  }
+
   @Builder
   demoButtons() {
     Column({ space: 8 }) {
@@ -210,6 +230,15 @@ export struct DemoSetupPage {
           })
       }
       .width('100%')
+      Button($r('app.string.setup_missed_call'))
+        .id('addMissedCall')
+        .width('100%')
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.callsBusy)
+        .onClick(() => {
+          this.addMissedCall();
+        })
     }
     .width('100%')
     .margin({ top: 12 })
