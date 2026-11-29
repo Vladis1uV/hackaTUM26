@@ -13,7 +13,9 @@ import { CaptureSink, GalleryIngest, IngestResult } from '../services/actions/Ga
 import { GalleryWatcher, WatchStatus } from '../services/actions/GalleryWatcher';
 import { chooseRecognizer } from '../services/understanding/OpenAiVisionRecognizer';
 import { FeedEntry, feedEntries } from '../components/FeedFormat';
-import { DayHeading, FeedRow } from '../components/HomeParts';
+import { CallRow, DayHeading, FeedRow } from '../components/HomeParts';
+import { CallRecord } from '../model/Calls';
+import { CallLog } from '../services/actions/CallLog';
 import { EmptyState, Toast } from '../components/Parts';
 import { ICON_MOON } from '../components/Icon';
 import { isSystemBuild } from '../components/BuildKind';
@@ -67,6 +69,11 @@ struct Index {
   @Provide('inbox') captures: Capture[] = [];
   /** Last outcome, shown briefly at the bottom: a resource, or a service message as it is. */
   @State notice: ResourceStr = '';
+  private readonly callsHeading: string = 'Calls today';
+  /** Set by Demo setup when it changed the call log, so the list reloads the calls. */
+  @StorageProp('callsChanged') @Watch('onCallsChanged') callsChanged: number = 0;
+  /** Today's calls from the system call log (system build), newest first. */
+  @State calls: CallRecord[] = [];
   /** Why new photos do not arrive by themselves, or 'watching' when they do. */
   @State galleryStatus: WatchStatus = 'watching';
 
@@ -151,8 +158,29 @@ struct Index {
     await updateWidgets(context);
   }
 
+  onCallsChanged(): void {
+    this.loadCalls();
+  }
+
+  /** Today's calls, for the list; quietly empty when the call log cannot be read. */
+  private async loadCalls(): Promise<void> {
+    if (!this.systemBuild) {
+      return;
+    }
+    try {
+      const all: CallRecord[] = await new CallLog(this.getUIContext().getHostContext() as common.UIAbilityContext)
+        .recent(1);
+      const midnight: Date = new Date();
+      midnight.setHours(0, 0, 0, 0);
+      this.calls = all.filter((c: CallRecord) => c.direction === 'in' && c.time >= midnight.getTime());
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'calls unavailable: %{public}s', JSON.stringify(e));
+    }
+  }
+
   /** Back in the foreground: pick up what was added to the gallery meanwhile. */
   onPageShow(): void {
+    this.loadCalls();
     const context: Context | undefined = this.getUIContext().getHostContext();
     if (this.watcher !== undefined && this.galleryStatus === 'watching' && context !== undefined) {
       this.watcher.catchUp(context);
@@ -291,6 +319,17 @@ struct Index {
               .padding({ left: 8, right: 8 })
           }
           .margin({ bottom: 12 })
+        }
+
+        if (this.calls.length > 0) {
+          ListItem() {
+            DayHeading(this.callsHeading)
+          }
+          ForEach(this.calls, (call: CallRecord) => {
+            ListItem() {
+              CallRow(call)
+            }
+          }, (call: CallRecord) => `call-${call.id}`)
         }
 
         if (this.captures.length === 0) {

@@ -82,6 +82,10 @@ export class NightRun {
       const store: SuggestionStore = new SuggestionStore(context.filesDir);
       const sent: string[] = store.sentIds();
       const plan: NightPlan = planNight(captures, calls, new HistoryStore(context.filesDir).load(), sent, now);
+      for (const c of plan.request.day.calls) {
+        hilog.info(0x0001, TAG, 'day call %{public}s %{public}s %{public}s demo=%{public}s', c.id,
+          c.name.length > 0 ? c.name : c.number, c.state, String(c.demo));
+      }
       result.sentCaptures = plan.request.day.captures.length;
       result.sentCalls = plan.request.day.calls.length;
       if (isEmptyNight(plan)) {
