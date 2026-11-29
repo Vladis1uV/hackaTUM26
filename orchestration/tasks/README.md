@@ -55,12 +55,14 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 | Task | Title | Track | Owner | Status | Needs |
 | --- | --- | --- | --- | --- | --- |
-| [T-006](T-006-morning-and-plans-screens.md) | Morning and Plans screens | ui | @Vladis1uV | to do | phone |
-| [T-108](T-108-night-ranker.md) | Night ranker: one model call for the whole day | understanding | @Arsen1y24 | to do | build |
+| [T-006](T-006-morning-and-plans-screens.md) | Morning and Plans screens | ui | @Vladis1uV | to do | emulator + phone |
+| [T-501](T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | conductor | @Arsen1y24 | to do | emulator |
+| [T-110](T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | understanding | @Arsen1y24 | to do | build |
+| [T-210](T-210-gallery-watcher.md) | Gallery watcher: a new photo becomes a capture | actions | @TalaMoana | blocked by T-110, T-501 | emulator |
 | [T-109](T-109-night-fixtures.md) | Fixtures for the night ranker | understanding | @Ush1su | to do | none |
 | [T-206](T-206-items-and-ranking.md) | Item store and ranking rules | actions | @TalaMoana | to do | build |
 | [T-207](T-207-night-service-and-demo-user.md) | Night service and the mock user | actions | @TalaMoana | blocked by T-206 | build, emulator; phone check by @Vladis1uV |
-| [T-104](T-104-real-model-run.md) | Run the night fixtures against the OpenAI model | understanding | @Arsen1y24 | blocked by T-108, T-109 | build, OpenAI key |
+| [T-104](T-104-real-model-run.md) | Run the night fixtures against the OpenAI model | understanding | @Arsen1y24 | blocked by T-109 | build, OpenAI key |
 | [T-308](T-308-documents-final-pass.md) | Final pass over the README and the demo script | conductor | @Ush1su | blocked by T-006 | none |
 | [T-107](T-107-extractor-loose-ends.md) | Remove the code the night ranker replaced | understanding | @Arsen1y24 | blocked by T-006 | build |
 | [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-104, T-006, T-308 | phone |
@@ -69,6 +71,7 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 | Task | Title | Owner | Left open |
 | --- | --- | --- | --- |
+| [T-108](done/T-108-night-ranker.md) | Night ranker: one model call for the whole day | @Arsen1y24 | the fixtures were not run against the service, see T-104 |
 | [T-001](done/T-001-today-screen.md) | Today screen: save a photo or a note | @Vladis1uV | — |
 | [T-002](done/T-002-digest-screen.md) | Morning digest: run the night step, accept or dismiss | @Vladis1uV | success path with the real model passed on the Pura 70 on 2026-11-29 (report T-005) |
 | [T-100](done/T-100-extraction-fixtures.md) | Extraction fixtures and answer validation | @Arsen1y24 | — |
@@ -95,22 +98,23 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 ## Start order
 
-The redesign of CP-03. The contract all four tasks build on is `entry/src/main/ets/model/Item.ets`.
+Two layers run in parallel: the **night-run redesign** (CP-03) and the **emulator pivot**
+(CP-04). They meet in T-006.
 
-Start now, in parallel, no task waits for another:
+**Pivot — start first, it unblocks the input path:**
 
-- @Arsen1y24: T-108
-- @TalaMoana: T-206, then T-207
-- @Vladis1uV: T-006 (screens on sample items first; wiring when T-207 and T-108 are merged)
-- @Ush1su: T-109
+- @Arsen1y24: **T-501** (the system build/sign/run flow — everyone needs it to test on the emulator), then **T-110** (recognition: real vs simulated).
+- @TalaMoana: **T-210** (gallery watcher) after T-110 and T-501.
 
-Then:
+**Night run — continues:**
 
-- T-104 after T-108 and T-109
-- T-308 after T-006
-- T-306 last
-- T-107 only if there is time before the freeze
+- @TalaMoana: **T-206**, then **T-207**.
+- @Ush1su: **T-109** fixtures.
+- @Vladis1uV: **T-006** screens (on sample items first; the input items need T-210, the night items need T-206/T-207).
 
-The digest flow on `main` keeps working until T-006 replaces it. If the redesign is not
-working on the phone at the cut-off the team sets, the submission is built from the digest
-flow.
+**Then:** T-104 after T-109; T-308 after T-006; T-306 last; T-107 only if there is time
+before the freeze.
+
+The digest flow on `main` keeps working until T-006 replaces it. If the pivot is not working
+on the emulator at the cut-off the team sets, the submission falls back to the digest flow on
+the phone.
