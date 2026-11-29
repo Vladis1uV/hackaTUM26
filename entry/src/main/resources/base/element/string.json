@@ -21,6 +21,10 @@
       "value": "Reads new photos and screenshots so their text is saved by itself. The emulator cannot read text on the device, so each new image is sent to OpenAI to read its text."
     },
     {
+      "name": "call_log_reason",
+      "value": "Reads the last 30 days of calls, so a missed call from someone you always answer can stand out. Writes the demo calls of Demo setup."
+    },
+    {
       "name": "source_photo",
       "value": "Photo"
     },
@@ -67,6 +71,22 @@
     {
       "name": "setup_demo_month_removed",
       "value": "%d demo texts removed. Your own photos and screenshots were kept."
+    },
+    {
+      "name": "setup_demo_calls_add",
+      "value": "Add demo calls"
+    },
+    {
+      "name": "setup_demo_calls_remove",
+      "value": "Remove demo calls"
+    },
+    {
+      "name": "setup_demo_calls_added",
+      "value": "%d demo calls written to the call log. They are demo data."
+    },
+    {
+      "name": "setup_demo_calls_removed",
+      "value": "%d demo calls removed from the call log. Real calls were kept."
     },
     {
       "name": "setup_key_label",

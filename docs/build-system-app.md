@@ -41,7 +41,7 @@ The script prints each step:
    permission and the script stops with exit 4.
 3. **Sign:** it makes a scratch project in the system temp folder (the app's
    `AppScope/app.json5`, a minimal `build-profile.json5`, and the SDK linked under the API
-   number, which is how the helper finds it). Then it calls the helper at `--apl system_basic`
+   number, which is how the helper finds it). Then it calls the helper at `--apl system_core`
    (`--apl system_core` only for a permission the user dialog refuses, such as the call log).
 4. **Install:** `hdc install -r`, then `bm dump` must show `isSystemApp: true` and
    `READ_IMAGEVIDEO` requested; otherwise the script stops with exit 4.
@@ -81,7 +81,7 @@ If the script cannot be used, these are the steps it runs:
    ```
    node <challenge-repo>/skills/ohos-system-app-dev/scripts/system-app-sign.mjs \
      --project-dir <scratch> --sdk-dir <scratch>/20 \
-     --hap <unsigned.hap> --apl system_basic \
+     --hap <unsigned.hap> --apl system_core \
      --java <jbr>/bin/java --keytool <jbr>/bin/keytool --force
    ```
 4. Install and launch on the emulator:

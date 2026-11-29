@@ -5,6 +5,8 @@ import { HistoryStore } from '../data/HistoryStore';
 import { demoMonth, withDemoMonth } from '../data/DemoMonth';
 import { withoutDemoMonth } from '../data/HistoryRules';
 import { HistoryText } from '../model/History';
+import { common } from '@kit.AbilityKit';
+import { CallLog } from '../services/actions/CallLog';
 import { cleanApiKey, maskedKey } from '../components/KeyFormat';
 import { ScreenHeader } from '../components/Parts';
 
@@ -36,6 +38,8 @@ export struct DemoSetupPage {
 
   private settings: Settings | undefined = undefined;
   private history: HistoryStore | undefined = undefined;
+  /** True while demo calls are written or removed. */
+  @State callsBusy: boolean = false;
 
   aboutToAppear(): void {
     const context: Context | undefined = this.getUIContext().getHostContext();
@@ -109,6 +113,26 @@ export struct DemoSetupPage {
     this.noticeIsError = false;
   }
 
+  /** Writes the demo month of calls into the system call log, or removes exactly those rows. */
+  private async changeDemoCalls(add: boolean): Promise<void> {
+    if (this.callsBusy) {
+      return;
+    }
+    this.callsBusy = true;
+    try {
+      const log: CallLog = new CallLog(this.getUIContext().getHostContext() as common.UIAbilityContext);
+      const rows: number = add ? await log.seedDemo() : await log.removeDemo();
+      this.notice = add ? $r('app.string.setup_demo_calls_added', rows) : $r('app.string.setup_demo_calls_removed', rows);
+      this.noticeIsError = false;
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'demo calls failed: %{public}s', JSON.stringify(e));
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    } finally {
+      this.callsBusy = false;
+    }
+  }
+
   @Builder
   demoButtons() {
     Column({ space: 8 }) {
@@ -131,6 +155,25 @@ export struct DemoSetupPage {
           .enabled(this.demoTexts > 0)
           .onClick(() => {
             this.changeDemoMonth(false);
+          })
+      }
+      .width('100%')
+      Row({ space: 8 }) {
+        Button($r('app.string.setup_demo_calls_add'))
+          .id('addDemoCalls')
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.accent_soft'))
+          .enabled(!this.callsBusy)
+          .onClick(() => {
+            this.changeDemoCalls(true);
+          })
+        Button($r('app.string.setup_demo_calls_remove'))
+          .id('removeDemoCalls')
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.accent_soft'))
+          .enabled(!this.callsBusy)
+          .onClick(() => {
+            this.changeDemoCalls(false);
           })
       }
       .width('100%')

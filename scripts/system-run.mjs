@@ -21,7 +21,8 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UNSIGNED_HAP = join(projectRoot, 'entry', 'build', 'default', 'outputs', 'default', 'entry-default-unsigned.hap');
 const SIGNER = join('skills', 'ohos-system-app-dev', 'scripts', 'system-app-sign.mjs');
 const ABILITY = 'EntryAbility';
-const REQUIRED_PERMISSIONS = ['ohos.permission.READ_IMAGEVIDEO'];
+const REQUIRED_PERMISSIONS = ['ohos.permission.READ_IMAGEVIDEO', 'ohos.permission.READ_CALL_LOG',
+  'ohos.permission.WRITE_CALL_LOG', 'ohos.permission.GRANT_SENSITIVE_PERMISSIONS'];
 
 function step(text) {
   console.log(`\n== ${text}`);
@@ -36,7 +37,8 @@ function parseArgs(argv) {
   const options = {
     serial: process.env.OHOS_EMULATOR_SERIAL,
     challengeRepo: process.env.HACKATUM_CHALLENGE_REPO,
-    apl: 'system_basic',
+    // system_core: the app grants itself the call-log permissions (T-601).
+    apl: 'system_core',
     build: true,
     launch: true,
     forceDevice: false,
