@@ -113,11 +113,10 @@ export const DEMO_MOM: string = '+49 151 00000101';
 export const DEMO_COLLEAGUE: string = '+49 151 00000102';
 export const DEMO_UNKNOWN: string = '+49 30 00000199';
 
-function call(now: number, daysAgo: number, hour: number, phone: string, name: string, answerState: number,
+/** `midnight` is the start of today; the hour is a plain offset, a daylight-saving shift does not matter here. */
+function call(midnight: number, daysAgo: number, hour: number, phone: string, name: string, answerState: number,
   direction: number, talkSeconds: number): CallInsert {
-  const midnight: Date = new Date(now - daysAgo * DAY_MS);
-  midnight.setHours(hour, 0, 0, 0);
-  const begin: number = midnight.getTime();
+  const begin: number = midnight - daysAgo * DAY_MS + hour * HOUR_MS;
   return {
     phoneNumber: phone,
     displayName: name,
@@ -138,24 +137,27 @@ function call(now: number, daysAgo: number, hour: number, phone: string, name: s
  * the demo month of texts (T-602). All rows carry DEMO_CALL_MARKER.
  */
 export function demoCalls(now: number): CallInsert[] {
+  const today: Date = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const midnight: number = today.getTime();
   const rows: CallInsert[] = [];
   const momDays: number[] = [2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 26, 28];
   for (const day of momDays) {
     // One missed call from Mom in the month, returned the same evening.
-    rows.push(call(now, day, 19, DEMO_MOM, 'Mom', day === 16 ? 0 : 1, 0, day === 16 ? 0 : 600));
+    rows.push(call(midnight, day, 19, DEMO_MOM, 'Mom', day === 16 ? 0 : 1, 0, day === 16 ? 0 : 600));
     if (day === 16) {
-      rows.push(call(now, day, 21, DEMO_MOM, 'Mom', 1, 1, 420));
+      rows.push(call(midnight, day, 21, DEMO_MOM, 'Mom', 1, 1, 420));
     }
   }
   for (const day of [3, 8, 13, 17, 22, 27]) {
-    rows.push(call(now, day, 10, DEMO_COLLEAGUE, 'Lena Brandt', day === 13 ? 0 : 1, 0, day === 13 ? 0 : 300));
+    rows.push(call(midnight, day, 10, DEMO_COLLEAGUE, 'Lena Brandt', day === 13 ? 0 : 1, 0, day === 13 ? 0 : 300));
   }
-  rows.push(call(now, 12, 15, DEMO_UNKNOWN, '', 0, 0, 0));
+  rows.push(call(midnight, 12, 15, DEMO_UNKNOWN, '', 0, 0, 0));
   // Today: a missed call from Mom, and a rejected call from an unknown number.
-  const todayMom: CallInsert = call(now, 0, 0, DEMO_MOM, 'Mom', 0, 0, 0);
+  const todayMom: CallInsert = call(midnight, 0, 0, DEMO_MOM, 'Mom', 0, 0, 0);
   todayMom.beginTime = now - 2 * HOUR_MS;
   todayMom.endTime = todayMom.beginTime + 20000;
-  const todayUnknown: CallInsert = call(now, 0, 0, '+49 89 00000177', '', 2, 0, 0);
+  const todayUnknown: CallInsert = call(midnight, 0, 0, '+49 89 00000177', '', 2, 0, 0);
   todayUnknown.beginTime = now - 3 * HOUR_MS;
   todayUnknown.endTime = todayUnknown.beginTime + 5000;
   rows.push(todayMom, todayUnknown);
