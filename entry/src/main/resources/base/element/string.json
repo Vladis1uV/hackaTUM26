@@ -105,6 +105,22 @@
       "value": "%d demo calls removed from the call log. Real calls were kept."
     },
     {
+      "name": "setup_list_clear",
+      "value": "Clear the list"
+    },
+    {
+      "name": "setup_list_cleared",
+      "value": "The list is empty. The gallery itself was not touched."
+    },
+    {
+      "name": "setup_gallery_copy",
+      "value": "Copy Downloads into the gallery"
+    },
+    {
+      "name": "setup_gallery_copied",
+      "value": "%d images copied into the gallery. They arrive in the list like new photos."
+    },
+    {
       "name": "setup_import",
       "value": "Import images as today's captures"
     },
@@ -279,6 +295,10 @@
     {
       "name": "call_answered",
       "value": "Answered"
+    },
+    {
+      "name": "gallery_write_reason",
+      "value": "Demo setup copies sample images from Downloads into the gallery."
     }
   ]
 }

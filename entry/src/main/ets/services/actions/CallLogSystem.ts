@@ -32,6 +32,18 @@ export async function grantCallLog(context) {
   }
 }
 
+/** Grants the given user-granted permissions to the app itself (system_core). Throws when it cannot. */
+export async function grantSelf(context, permissions) {
+  const manager = abilityAccessCtrl.createAtManager();
+  const token = context.applicationInfo.accessTokenId;
+  for (const permission of permissions) {
+    if (manager.checkAccessTokenSync(token, permission) === 0) {
+      continue;
+    }
+    await manager.grantUserGrantedPermission(token, permission, GRANT_FLAG);
+  }
+}
+
 async function helperOf(context) {
   return dataShare.createDataShareHelper(context, PROVIDER);
 }

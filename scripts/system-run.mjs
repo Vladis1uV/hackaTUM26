@@ -22,7 +22,8 @@ const UNSIGNED_HAP = join(projectRoot, 'entry', 'build', 'default', 'outputs', '
 const SIGNER = join('skills', 'ohos-system-app-dev', 'scripts', 'system-app-sign.mjs');
 const ABILITY = 'EntryAbility';
 const REQUIRED_PERMISSIONS = ['ohos.permission.READ_IMAGEVIDEO', 'ohos.permission.READ_CALL_LOG',
-  'ohos.permission.WRITE_CALL_LOG', 'ohos.permission.GRANT_SENSITIVE_PERMISSIONS'];
+  'ohos.permission.WRITE_CALL_LOG', 'ohos.permission.GRANT_SENSITIVE_PERMISSIONS', 'ohos.permission.WRITE_IMAGEVIDEO',
+  'ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY'];
 
 function step(text) {
   console.log(`\n== ${text}`);
