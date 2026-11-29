@@ -26,7 +26,18 @@ const SYSTEM_BUILD_PERMISSIONS = [
     reason: '$string:call_log_reason',
     usedScene: { abilities: ['EntryAbility'], when: 'inuse' }
   },
-  { name: 'ohos.permission.GRANT_SENSITIVE_PERMISSIONS' }
+  { name: 'ohos.permission.GRANT_SENSITIVE_PERMISSIONS' },
+  // Demo setup copies the sample images in Downloads into the gallery.
+  {
+    name: 'ohos.permission.WRITE_IMAGEVIDEO',
+    reason: '$string:gallery_write_reason',
+    usedScene: { abilities: ['EntryAbility'], when: 'inuse' }
+  },
+  {
+    name: 'ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY',
+    reason: '$string:gallery_write_reason',
+    usedScene: { abilities: ['EntryAbility'], when: 'inuse' }
+  }
 ];
 
 function systemBuildPermissions(): HvigorPlugin {

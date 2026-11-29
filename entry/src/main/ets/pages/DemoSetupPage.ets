@@ -9,6 +9,7 @@ import { Capture } from '../model/Capture';
 import { CaptureStore } from '../data/CaptureStore';
 import { common } from '@kit.AbilityKit';
 import { CallLog } from '../services/actions/CallLog';
+import { copyDownloadsToGallery } from '../services/actions/GalleryImport';
 import { NightRun, NightRunResult } from '../services/actions/NightRun';
 import { SuggestionStore } from '../data/SuggestionStore';
 import { updateWidgets } from '../widget/WidgetUpdater';
@@ -180,6 +181,39 @@ export struct DemoSetupPage {
     }
   }
 
+  /** Demo: empties the list of saved images (the gallery itself is not touched). */
+  private clearList(): void {
+    const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    try {
+      new CaptureStore(context.filesDir).save([]);
+      this.captures = [];
+      this.notice = $r('app.string.setup_list_cleared');
+      this.noticeIsError = false;
+    } catch (e) {
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    }
+  }
+
+  /** Copies the images in Downloads into the gallery; the watcher then adds them to the list. */
+  private async copyToGallery(): Promise<void> {
+    if (this.nightBusy) {
+      return;
+    }
+    this.nightBusy = true;
+    try {
+      const copied: number =
+        await copyDownloadsToGallery(this.getUIContext().getHostContext() as common.UIAbilityContext);
+      this.notice = $r('app.string.setup_gallery_copied', copied);
+      this.noticeIsError = false;
+    } catch (e) {
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    } finally {
+      this.nightBusy = false;
+    }
+  }
+
   /** One missed call from the brother, now, for the night run to find. */
   private async addMissedCall(): Promise<void> {
     if (this.callsBusy) {
@@ -254,6 +288,24 @@ export struct DemoSetupPage {
           })
       }
       .width('100%')
+      Button($r('app.string.setup_list_clear'))
+        .id('clearList')
+        .width('100%')
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.nightBusy)
+        .onClick(() => {
+          this.clearList();
+        })
+      Button($r('app.string.setup_gallery_copy'))
+        .id('copyToGallery')
+        .width('100%')
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.nightBusy)
+        .onClick(() => {
+          this.copyToGallery();
+        })
       Button($r('app.string.setup_night_reset'))
         .id('resetNight')
         .width('100%')
