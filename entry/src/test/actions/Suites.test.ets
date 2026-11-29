@@ -1,6 +1,7 @@
 import captureValidationTest from './CaptureValidation.test';
 import demoHistoryTest from './DemoHistory.test';
 import digestNoticeTest from './DigestNotice.test';
+import galleryIngestTest from './GalleryIngest.test';
 import inboxRecoveryTest from './InboxRecovery.test';
 import rarityTest from './Rarity.test';
 import simulatedContactsTest from './SimulatedContacts.test';
@@ -12,6 +13,7 @@ export default function actionsSuites() {
   captureValidationTest();
   demoHistoryTest();
   digestNoticeTest();
+  galleryIngestTest();
   inboxRecoveryTest();
   rarityTest();
   simulatedContactsTest();
