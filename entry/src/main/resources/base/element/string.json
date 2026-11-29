@@ -121,6 +121,18 @@
       "value": "%d images copied into the gallery. They arrive in the list like new photos."
     },
     {
+      "name": "setup_import",
+      "value": "Import images as today's captures"
+    },
+    {
+      "name": "setup_import_reading",
+      "value": "Reading %d images…"
+    },
+    {
+      "name": "setup_import_done",
+      "value": "%d images added to today's list."
+    },
+    {
       "name": "setup_night_reset",
       "value": "Start the night over"
     },

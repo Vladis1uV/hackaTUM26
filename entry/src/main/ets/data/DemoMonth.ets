@@ -5,7 +5,8 @@ import { localDay } from './HistoryRules';
  * The mock month of the demo: 30 days of what an invented person's photos and screenshots
  * said. The person plans shipments at a freight office, takes the 154 bus, shops at the same
  * supermarket, chats with Mom and with their team lead Lena (the demo calls of T-601 are from
- * Mom and Lena). They never save concerts, sport or adverts, so the demo poster and the advert
+ * Mom and Lena). Twice a week they take the RE8 between Hannover and Bremen for the Bremen
+ * office, so Bremen, its trains, trams and weather are routine for them. They never save concerts, sport or adverts, so the demo poster and the advert
  * stand out against this month. Everything is invented and marked `demo: true`.
  */
 
@@ -18,6 +19,25 @@ interface DemoDay {
 const LENA: string = 'Lena Brandt (Team Lead)';
 
 const MONTH: DemoDay[] = [
+  // Twice a week to the Bremen office and back on the RE8, with the tram and the weather there.
+  { daysAgo: 1, source: 'screenshot', text: 'RE8 Hannover Hbf → Bremen Hbf\nDep. 07:50  Platform 12\nArr. 09:09  Bremen Hbf\nOn time' },
+  { daysAgo: 2, source: 'screenshot', text: 'Bremen Hbf → Hannover Hbf\nRE8  Dep. 17:48  Platform 4\nArr. 19:07\n+5 min' },
+  { daysAgo: 3, source: 'screenshot', text: 'DB Navigator\nDeutschlandticket\nValid: November 2026\nRegional trains, trams and buses' },
+  { daysAgo: 5, source: 'screenshot', text: 'RE8 Hannover Hbf → Bremen Hbf\nDep. 07:50  Platform 12\nArr. 09:09\nToday: platform change to 11' },
+  { daysAgo: 5, source: 'photo', text: 'BSAG Tram 6 → Universität\nHauptbahnhof  Dep. 09:18  09:28\nStop: Domsheide' },
+  { daysAgo: 6, source: 'screenshot', text: 'Lena Brandt (Team Lead)\nAre you in the Bremen office tomorrow? Then we do the carrier review there.' },
+  { daysAgo: 8, source: 'screenshot', text: 'Bremen Hbf → Hannover Hbf\nRE8  Dep. 17:48  Platform 4\nArr. 19:07' },
+  { daysAgo: 9, source: 'screenshot', text: 'Weather Bremen\n7°  rain\nH 8°  L 4°\nWind 25 km/h from W' },
+  { daysAgo: 12, source: 'screenshot', text: 'RE8 Hannover Hbf → Bremen Hbf\nDep. 07:50  Platform 12\nArr. 09:09\nDelay +8 min' },
+  { daysAgo: 12, source: 'photo', text: 'Bremen office\nFreight Coordination\nFloor 3 · Meeting room Weser\nWi-Fi: guest-bremen' },
+  { daysAgo: 15, source: 'screenshot', text: 'Bremen Hbf → Hannover Hbf\nRE8  Dep. 18:48  Platform 4\nArr. 20:07' },
+  { daysAgo: 16, source: 'photo', text: 'Bäckerei am Bahnhof Bremen\nCoffee 2,40\nPretzel 1,30\nTOTAL EUR 3,70' },
+  { daysAgo: 19, source: 'screenshot', text: 'RE8 Hannover Hbf → Bremen Hbf\nDep. 07:50  Platform 12\nArr. 09:09\nOn time' },
+  { daysAgo: 19, source: 'photo', text: 'BSAG Tram 6 → Flughafen\nDomsheide  Dep. 17:21  17:31\nTo Hauptbahnhof' },
+  { daysAgo: 22, source: 'screenshot', text: 'Bremen Hbf → Hannover Hbf\nRE8  Dep. 17:48  Platform 4\nArr. 19:07\nReplacement bus from Nienburg' },
+  { daysAgo: 23, source: 'screenshot', text: 'Weather Bremen\n5°  cloudy\nH 6°  L 2°' },
+  { daysAgo: 26, source: 'screenshot', text: 'RE8 Hannover Hbf → Bremen Hbf\nDep. 07:50  Platform 12\nArr. 09:09' },
+  { daysAgo: 29, source: 'screenshot', text: 'Bremen Hbf → Hannover Hbf\nRE8  Dep. 17:48  Platform 4\nArr. 19:07\nOn time' },
   { daysAgo: 1, source: 'screenshot', text: `${LENA}\nCan you move the Rotterdam pickup to Thursday?\nThe carrier confirmed 07:30.\n09:12` },
   { daysAgo: 1, source: 'screenshot', text: 'Bus 154 → Hauptbahnhof\nDep. 07:41  07:56  08:11\nPlatform 3\nDelay +4 min' },
   { daysAgo: 1, source: 'photo', text: 'FRESHMARKT\nOat milk 1,29\nBananas 1,49\nRye bread 2,19\nTOTAL EUR 4,97\nThank you for shopping' },

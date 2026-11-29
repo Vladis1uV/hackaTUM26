@@ -7,6 +7,11 @@ import { withoutDemoMonth } from '../data/HistoryRules';
 import { HistoryText } from '../model/History';
 import { Capture } from '../model/Capture';
 import { CaptureStore } from '../data/CaptureStore';
+import { picker } from '@kit.CoreFileKit';
+import { util } from '@kit.ArkTS';
+import { GalleryIngest, IngestResult } from '../services/actions/GalleryIngest';
+import { StoreSink } from '../services/actions/StoreSink';
+import { chooseRecognizer } from '../services/understanding/OpenAiVisionRecognizer';
 import { common } from '@kit.AbilityKit';
 import { CallLog } from '../services/actions/CallLog';
 import { copyDownloadsToGallery } from '../services/actions/GalleryImport';
@@ -214,6 +219,41 @@ export struct DemoSetupPage {
     }
   }
 
+  /**
+   * Demo: picks image files (for example the team's samples in Downloads) and adds each as one of
+   * today's captures, its text read by the cloud model like a new gallery image.
+   */
+  private async importImages(): Promise<void> {
+    if (this.nightBusy) {
+      return;
+    }
+    const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    try {
+      const options: picker.DocumentSelectOptions = new picker.DocumentSelectOptions();
+      options.maxSelectNumber = 20;
+      options.fileSuffixFilters = ['.jpg', '.jpeg', '.png'];
+      const uris: string[] = await new picker.DocumentViewPicker(context).select(options);
+      if (uris.length === 0) {
+        return;
+      }
+      this.nightBusy = true;
+      this.notice = $r('app.string.setup_import_reading', uris.length);
+      this.noticeIsError = false;
+      const key: string = this.settings !== undefined ? this.settings.getOpenAiApiKey() : '';
+      const ingest: GalleryIngest = new GalleryIngest(() => chooseRecognizer(key),
+        new StoreSink(new CaptureStore(context.filesDir)), () => util.generateRandomUUID(), () => Date.now());
+      const result: IngestResult = await ingest.ingest(uris);
+      this.captures = new CaptureStore(context.filesDir).load();
+      this.notice = $r('app.string.setup_import_done', result.added);
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'import failed: %{public}s', JSON.stringify(e));
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    } finally {
+      this.nightBusy = false;
+    }
+  }
+
   /** One missed call from the brother, now, for the night run to find. */
   private async addMissedCall(): Promise<void> {
     if (this.callsBusy) {
@@ -305,6 +345,15 @@ export struct DemoSetupPage {
         .enabled(!this.nightBusy)
         .onClick(() => {
           this.copyToGallery();
+        })
+      Button($r('app.string.setup_import'))
+        .id('importImages')
+        .width('100%')
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.nightBusy)
+        .onClick(() => {
+          this.importImages();
         })
       Button($r('app.string.setup_night_reset'))
         .id('resetNight')
