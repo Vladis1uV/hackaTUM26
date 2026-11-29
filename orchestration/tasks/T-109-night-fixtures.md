@@ -1,7 +1,7 @@
 # T-109 Fixtures for the night ranker
 
 - Track: understanding
-- Owner: @Ush1su
+- Owner: @Vladis1uV
 - Status: to do
 - Depends on: none
 
