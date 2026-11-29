@@ -114,6 +114,9 @@ export const DEMO_COLLEAGUE: string = '+49 151 00000102';
 export const DEMO_UNKNOWN: string = '+49 30 00000199';
 export const DEMO_BROTHER: string = '+49 151 00000103';
 export const DEMO_BROTHER_NAME: string = 'Brother';
+export const DEMO_DAD: string = '+49 151 00000104';
+export const DEMO_FRIEND: string = '+49 151 00000105';
+export const DEMO_DENTIST: string = '+49 89 00000120';
 
 /** `midnight` is the start of today; the hour is a plain offset, a daylight-saving shift does not matter here. */
 function call(midnight: number, daysAgo: number, hour: number, phone: string, name: string, answerState: number,
@@ -133,9 +136,9 @@ function call(midnight: number, daysAgo: number, hour: number, phone: string, na
 }
 
 /**
- * The demo month of calls: Mom calls every two or three days and is answered every time but
- * once; the team lead Lena calls now and then; an unknown number once. Today (before `now`):
- * a missed call from Mom and a rejected call from an unknown number. Mom and Lena agree with
+ * The demo month of calls: Mom every two or three days, answered every time but once; the team
+ * lead Lena most work days; the brother, Dad and a friend, always answered; the dentist's practice
+ * and an unknown number once. Today (before `now`): Lena and Mom answered, a rejected unknown call. Mom and Lena agree with
  * the demo month of texts (T-602). The brother calls every few days and is always answered, so
  * a missed call from him (`missedCallNow`) stands out. All rows carry DEMO_CALL_MARKER.
  */
@@ -152,22 +155,44 @@ export function demoCalls(now: number): CallInsert[] {
       rows.push(call(midnight, day, 21, DEMO_MOM, 'Mom', 1, 1, 420));
     }
   }
-  for (const day of [3, 8, 13, 17, 22, 27]) {
+  // The team lead Lena: most work days, nearly always answered.
+  for (const day of [1, 2, 3, 5, 8, 9, 10, 13, 15, 16, 17, 20, 22, 23, 24, 27]) {
     rows.push(call(midnight, day, 10, DEMO_COLLEAGUE, 'Lena Brandt', day === 13 ? 0 : 1, 0, day === 13 ? 0 : 300));
+  }
+  for (const day of [4, 11, 18, 25]) {
+    rows.push(call(midnight, day, 15, DEMO_COLLEAGUE, 'Lena Brandt', 1, 1, 240));
   }
   // The brother calls every few days in the evening and is always answered.
   for (const day of [1, 4, 6, 10, 13, 15, 19, 24, 27]) {
     rows.push(call(midnight, day, 20, DEMO_BROTHER, DEMO_BROTHER_NAME, 1, 0, 900));
   }
+  // Dad on Sunday evenings, and the person calls back during the week.
+  for (const day of [3, 10, 17, 24]) {
+    rows.push(call(midnight, day, 18, DEMO_DAD, 'Dad', 1, 0, 1200));
+  }
+  for (const day of [7, 21]) {
+    rows.push(call(midnight, day, 19, DEMO_DAD, 'Dad', 1, 1, 600));
+  }
+  // A friend now and then.
+  for (const day of [2, 6, 9, 14, 20, 25]) {
+    rows.push(call(midnight, day, 21, DEMO_FRIEND, 'Jonas', 1, 0, 480));
+  }
+  // The dentist's practice once, and an unknown number once.
+  rows.push(call(midnight, 11, 9, DEMO_DENTIST, 'Dental practice', 1, 0, 120));
   rows.push(call(midnight, 12, 15, DEMO_UNKNOWN, '', 0, 0, 0));
-  // Today: a missed call from Mom, and a rejected call from an unknown number.
-  const todayMom: CallInsert = call(midnight, 0, 0, DEMO_MOM, 'Mom', 0, 0, 0);
-  todayMom.beginTime = now - 2 * HOUR_MS;
-  todayMom.endTime = todayMom.beginTime + 20000;
-  const todayUnknown: CallInsert = call(midnight, 0, 0, '+49 89 00000177', '', 2, 0, 0);
-  todayUnknown.beginTime = now - 3 * HOUR_MS;
-  todayUnknown.endTime = todayUnknown.beginTime + 5000;
-  rows.push(todayMom, todayUnknown);
+  // Today, all ordinary: Lena and Mom answered, and a rejected call from an unknown number. The
+  // unusual call of the demo is added on demand: "Missed call from Brother now".
+  const todayCalls: CallInsert[] = [
+    call(midnight, 0, 0, DEMO_COLLEAGUE, 'Lena Brandt', 1, 0, 360),
+    call(midnight, 0, 0, DEMO_MOM, 'Mom', 1, 0, 540),
+    call(midnight, 0, 0, '+49 89 00000177', '', 2, 0, 0)
+  ];
+  const hoursAgo: number[] = [5, 3, 2];
+  for (let i = 0; i < todayCalls.length; i++) {
+    todayCalls[i].beginTime = now - hoursAgo[i] * HOUR_MS;
+    todayCalls[i].endTime = todayCalls[i].beginTime + Math.max(todayCalls[i].talkDuration, 5) * 1000;
+    rows.push(todayCalls[i]);
+  }
   return rows;
 }
 
