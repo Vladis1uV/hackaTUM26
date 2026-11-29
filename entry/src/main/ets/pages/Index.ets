@@ -149,6 +149,14 @@ struct Index {
     await updateWidgets(context);
   }
 
+  /** Back in the foreground: pick up what was added to the gallery meanwhile. */
+  onPageShow(): void {
+    const context: Context | undefined = this.getUIContext().getHostContext();
+    if (this.watcher !== undefined && this.galleryStatus === 'watching' && context !== undefined) {
+      this.watcher.catchUp(context);
+    }
+  }
+
   aboutToDisappear(): void {
     clearTimeout(this.noticeTimer);
     if (this.watcher !== undefined) {
@@ -176,6 +184,9 @@ struct Index {
     watcher.start(context).then((status: WatchStatus) => {
       hilog.info(0x0001, TAG, 'gallery watcher: %{public}s', status);
       this.galleryStatus = status;
+      if (status === 'watching') {
+        watcher.catchUp(context);
+      }
     });
   }
 

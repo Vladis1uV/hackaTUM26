@@ -1,5 +1,6 @@
 import { abilityAccessCtrl, common, PermissionRequestResult, Permissions } from '@kit.AbilityKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import { dataSharePredicates, preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { GalleryIngest, IngestResult } from './GalleryIngest';
 
@@ -26,6 +27,14 @@ export class GalleryWatcher {
     this.listener = (data: photoAccessHelper.ChangeData) => {
       this.onChange(data);
     };
+  }
+
+  /** Catches up on images added while the app was not running (see catchUpGallery). */
+  async catchUp(context: common.Context): Promise<void> {
+    const result: IngestResult | undefined = await catchUpGallery(context, this.ingest);
+    if (result !== undefined) {
+      this.onIngested(result);
+    }
   }
 
   /** Asks for the gallery permission when needed and starts listening. Never throws. */
@@ -75,5 +84,58 @@ export class GalleryWatcher {
         result.added, result.skipped, result.empty, result.unsaved);
       this.onIngested(result);
     });
+  }
+}
+
+const SCAN_STORE: string = 'gallery';
+const KEY_LAST_ADDED: string = 'lastAdded';
+
+/**
+ * Catches up on images added while the app was not running: asks the gallery for the assets added
+ * after the newest one seen before, and hands them to `ingest`. The first call only remembers
+ * the newest asset, so an old gallery is not imported. Images the watcher already took are skipped
+ * by `GalleryIngest` (same uri). Needs READ_IMAGEVIDEO; never throws, returns undefined when there
+ * was nothing to do or the gallery could not be read.
+ */
+export async function catchUpGallery(context: common.Context, ingest: GalleryIngest): Promise<IngestResult | undefined> {
+  let helper: photoAccessHelper.PhotoAccessHelper | undefined = undefined;
+  try {
+    const store: preferences.Preferences = preferences.getPreferencesSync(context, { name: SCAN_STORE });
+    const last: number = store.getSync(KEY_LAST_ADDED, -1) as number;
+    helper = photoAccessHelper.getPhotoAccessHelper(context);
+    const predicates: dataSharePredicates.DataSharePredicates = new dataSharePredicates.DataSharePredicates();
+    if (last >= 0) {
+      predicates.greaterThan(photoAccessHelper.PhotoKeys.DATE_ADDED, last);
+    }
+    predicates.orderByDesc(photoAccessHelper.PhotoKeys.DATE_ADDED);
+    const fetched: photoAccessHelper.FetchResult<photoAccessHelper.PhotoAsset> = await helper.getAssets({
+      fetchColumns: [photoAccessHelper.PhotoKeys.DATE_ADDED],
+      predicates: predicates
+    });
+    const assets: photoAccessHelper.PhotoAsset[] = await fetched.getAllObjects();
+    fetched.close();
+    if (assets.length === 0) {
+      if (last < 0) {
+        store.putSync(KEY_LAST_ADDED, 0);
+        store.flush();
+      }
+      return undefined;
+    }
+    store.putSync(KEY_LAST_ADDED, assets[0].get(photoAccessHelper.PhotoKeys.DATE_ADDED) as number);
+    store.flush();
+    if (last < 0) {
+      hilog.info(0x0001, TAG, 'gallery baseline set; %{public}d older images left alone', assets.length);
+      return undefined;
+    }
+    const uris: string[] = assets.map((asset: photoAccessHelper.PhotoAsset) => asset.uri).reverse();
+    hilog.info(0x0001, TAG, 'catching up on %{public}d images added while the app was closed', uris.length);
+    return await ingest.ingest(uris);
+  } catch (e) {
+    hilog.error(0x0001, TAG, 'could not catch up on the gallery: %{public}s', JSON.stringify(e));
+    return undefined;
+  } finally {
+    if (helper !== undefined) {
+      helper.release();
+    }
   }
 }
