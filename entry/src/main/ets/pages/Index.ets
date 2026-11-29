@@ -5,12 +5,15 @@ import { Capture, CaptureSource } from '../model/Capture';
 import { CaptureStore } from '../data/CaptureStore';
 import { OcrService } from '../services/OcrService';
 import { CaptureRow } from '../components/CaptureRow';
-import { DigestPage, SETUP_ROUTE } from './DigestPage';
+import { Item } from '../model/Item';
 import { DemoSetupPage } from './DemoSetupPage';
+import { MorningPage } from './MorningPage';
+import { PlansPage } from './PlansPage';
+import { MORNING_ROUTE, PLANS_ROUTE, SETUP_ROUTE } from './Routes';
+import { previewSampleItems } from '../components/PreviewItems';
 import { inDemoMode, realCaptures } from '../components/DemoLabels';
 
 const TAG: string = 'TodayPage';
-const DIGEST_ROUTE: string = 'digest';
 
 /**
  * Local midnight that starts today, and the one that starts tomorrow. Built from calendar
@@ -35,6 +38,8 @@ function errorMessage(e: Object): string {
 struct Index {
   /** The whole inbox, oldest first, exactly as stored. Shared with the digest page. */
   @Provide('inbox') captures: Capture[] = [];
+  /** All tasks and plans, shared with the Morning and Plans screens. TODO(T-206, T-207): load from ItemStore. */
+  @Provide('items') items: Item[] = previewSampleItems(Date.now());
   @State noteText: string = '';
   @State busy: boolean = false;
   /** Last outcome shown under the inputs: a resource, or a service message shown as it is. */
@@ -153,8 +158,10 @@ struct Index {
 
   @Builder
   routes(name: string) {
-    if (name === DIGEST_ROUTE) {
-      DigestPage({ store: this.store, pages: this.pages })
+    if (name === MORNING_ROUTE) {
+      MorningPage({ pages: this.pages })
+    } else if (name === PLANS_ROUTE) {
+      PlansPage()
     } else if (name === SETUP_ROUTE) {
       DemoSetupPage()
     }
@@ -262,12 +269,12 @@ struct Index {
 
       Blank()
 
-      Button($r('app.string.open_digest'))
-        .id('openDigest')
+      Button($r('app.string.open_morning'))
+        .id('openMorning')
         .width('100%')
         .enabled(!this.busy)
         .onClick(() => {
-          this.pages.pushPathByName(DIGEST_ROUTE, null);
+          this.pages.pushPathByName(MORNING_ROUTE, null);
         })
     }
     .width('100%')
