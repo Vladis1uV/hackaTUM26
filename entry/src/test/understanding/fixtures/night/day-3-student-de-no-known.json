@@ -1,0 +1,146 @@
+{
+  "id": "day-3-student-de-no-known",
+  "covers": [
+    "German texts",
+    "homework note",
+    "event posters",
+    "missed call from a close person",
+    "advertisement",
+    "text with nothing to do",
+    "no known items"
+  ],
+  "note": "A German student on the first night: nothing is known yet. Homework with a deadline and the call from grandma are tasks; the posters are plans.",
+  "input": {
+    "now": "2026-11-29T22:45",
+    "profile": {
+      "likes": [
+        "Flohmärkte und Second-Hand-Kleidung.",
+        "Chormusik in der Adventszeit.",
+        "Brettspiele mit der WG."
+      ],
+      "routine": [
+        "Studiert Mathematik, Vorlesungen montags bis donnerstags.",
+        "Jobbt freitags im Café."
+      ],
+      "habits": [
+        "Geht samstags auf den Flohmarkt.",
+        "Ruft sonntags die Oma an."
+      ]
+    },
+    "captures": [
+      {
+        "id": "homework",
+        "source": "note",
+        "savedAt": "2026-11-29T11:20",
+        "text": "Mathe HA: Analysis Blatt 7, Aufg. 3-7\nabgabe MONTAG 10 uhr im Briefkasten!"
+      },
+      {
+        "id": "flohmarkt",
+        "source": "photo",
+        "savedAt": "2026-11-29T13:02",
+        "text": "GROSSER\nWINTER-FLOHMARKT\nSa 5.12. 9-15 Uhr\nAlte Turnhalle\nGlühwein . Waffeln . Platten\nStandanmeldung: am Eingang"
+      },
+      {
+        "id": "adventskonzert",
+        "source": "photo",
+        "savedAt": "2026-11-29T13:30",
+        "text": "ADVENTSKONZERT\nder Chor St. Lorenz singt\nSo 13. Dez | 17 Uhr\nEintritt frei - Spende erbeten"
+      },
+      {
+        "id": "oma-call",
+        "source": "call",
+        "savedAt": "2026-11-29T17:45",
+        "text": "Verpasster Anruf: Oma"
+      },
+      {
+        "id": "werbung",
+        "source": "screenshot",
+        "savedAt": "2026-11-29T19:12",
+        "text": "ANZEIGE\nBLACK WEEK  -40%\nauf ALLES*\njetzt im Shop\n*ausgen. reduzierte Ware"
+      },
+      {
+        "id": "meme",
+        "source": "screenshot",
+        "savedAt": "2026-11-29T21:03",
+        "text": "me: i'll start studying at 8\n8:01: well now i have to wait till 9\n\n😂 4.122   💬 88"
+      },
+      {
+        "id": "wg-note",
+        "source": "note",
+        "savedAt": "2026-11-29T08:05",
+        "text": "klopapier, spüli, haferflocken"
+      }
+    ],
+    "known": []
+  },
+  "expect": {
+    "captures": {
+      "homework": {
+        "type": "task",
+        "importance": [
+          "high"
+        ]
+      },
+      "flohmarkt": {
+        "type": "plan",
+        "groups": [
+          "shopping",
+          "other"
+        ],
+        "importance": [
+          "mid",
+          "high"
+        ]
+      },
+      "adventskonzert": {
+        "type": "plan",
+        "groups": [
+          "concerts"
+        ],
+        "importance": [
+          "mid",
+          "high"
+        ]
+      },
+      "oma-call": {
+        "type": "task",
+        "importance": [
+          "high"
+        ]
+      },
+      "werbung": {
+        "type": "none"
+      },
+      "meme": {
+        "type": "none"
+      },
+      "wg-note": {
+        "type": "task",
+        "alsoAccepted": [
+          "plan"
+        ],
+        "groups": [
+          "shopping"
+        ],
+        "importance": [
+          "low",
+          "mid"
+        ]
+      }
+    },
+    "above": [
+      [
+        "homework",
+        "wg-note"
+      ],
+      [
+        "oma-call",
+        "werbung"
+      ],
+      [
+        "flohmarkt",
+        "werbung"
+      ]
+    ]
+  }
+}
