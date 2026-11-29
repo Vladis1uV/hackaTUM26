@@ -12,7 +12,38 @@ import { withNewSuggestions } from '../../data/SuggestionRules';
 import { NightAnswer } from '../understanding/NightAnswer';
 import { OpenAiNightJudge } from '../understanding/OpenAiNightJudge';
 import { CallLog } from './CallLog';
+import { util } from '@kit.ArkTS';
+import { CaptureSink, GalleryIngest } from './GalleryIngest';
+import { catchUpGallery } from './GalleryWatcher';
+import { chooseRecognizer } from '../understanding/OpenAiVisionRecognizer';
 import { isEmptyNight, NightPlan, planNight } from './NightPlan';
+import { updateWidgets } from '../../widget/WidgetUpdater';
+
+/** Adds the captures of a catch-up straight to the inbox file, for a run without the Home page. */
+class StoreSink implements CaptureSink {
+  private readonly store: CaptureStore;
+  private captures: Capture[];
+
+  constructor(store: CaptureStore) {
+    this.store = store;
+    this.captures = store.load();
+  }
+
+  hasImage(uri: string): boolean {
+    return this.captures.some((c: Capture) => c.imageUri === uri);
+  }
+
+  add(capture: Capture): boolean {
+    const next: Capture[] = this.captures.concat([capture]);
+    try {
+      this.store.save(next);
+    } catch (e) {
+      return false;
+    }
+    this.captures = next;
+    return true;
+  }
+}
 
 const TAG: string = 'NightRun';
 
@@ -42,6 +73,10 @@ export class NightRun {
   async run(context: common.UIAbilityContext, now: number = Date.now()): Promise<NightRunResult> {
     const result: NightRunResult = { ok: false, message: '', sentCaptures: 0, sentCalls: 0, added: 0, dropped: 0 };
     try {
+      // Images added while the app was closed join tonight's run.
+      const key: string = new Settings(context).getOpenAiApiKey();
+      await catchUpGallery(context, new GalleryIngest(() => chooseRecognizer(key),
+        new StoreSink(new CaptureStore(context.filesDir)), () => util.generateRandomUUID(), () => Date.now()));
       const captures: Capture[] = new CaptureStore(context.filesDir).load();
       const calls: CallRecord[] = await new CallLog(context).recent(HISTORY_DAYS, now);
       const store: SuggestionStore = new SuggestionStore(context.filesDir);
@@ -62,6 +97,7 @@ export class NightRun {
       store.saveSentIds(sent.concat(plan.sentIds));
       result.ok = true;
       result.added = next.length - stored.length;
+      await updateWidgets(context);
       result.dropped = answer.dropped;
       hilog.info(0x0001, TAG, 'night run: sent %{public}d captures and %{public}d calls, %{public}d history texts; ' +
         'stored %{public}d suggestions, dropped %{public}d', result.sentCaptures, result.sentCalls,

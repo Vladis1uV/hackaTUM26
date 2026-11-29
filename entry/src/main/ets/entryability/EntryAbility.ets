@@ -16,6 +16,7 @@
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
+import { WIDGET_REQUEST, widgetRequestOf } from '../widget/WidgetRequest';
 
 const DOMAIN = 0x0000;
 
@@ -27,6 +28,20 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
     }
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    // A widget button that needs the app (T-604); set before the page loads on a cold start.
+    this.passWidgetRequest(want);
+  }
+
+  /** A widget button tapped while the app is running. */
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    this.passWidgetRequest(want);
+  }
+
+  private passWidgetRequest(want: Want): void {
+    const request: string = widgetRequestOf(want.parameters, Date.now());
+    if (request.length > 0) {
+      AppStorage.setOrCreate(WIDGET_REQUEST, request);
+    }
   }
 
   onDestroy(): void {

@@ -16,6 +16,13 @@ import { DayHeading, FeedRow } from '../components/HomeParts';
 import { EmptyState, Toast } from '../components/Parts';
 import { ICON_MOON } from '../components/Icon';
 import { isSystemBuild } from '../components/BuildKind';
+import { Suggestion } from '../model/Night';
+import { SuggestionStore } from '../data/SuggestionStore';
+import { closeSuggestion } from '../data/SuggestionRules';
+import { CalendarService } from '../services/CalendarService';
+import { searchLink } from '../widget/WidgetData';
+import { updateWidgets } from '../widget/WidgetUpdater';
+import { WIDGET_REQUEST, WidgetCommand, widgetCommandOf } from '../widget/WidgetRequest';
 
 const TAG: string = 'HomePage';
 /** How long the title must be held to open the demo setup. */
@@ -62,6 +69,9 @@ struct Index {
   /** Why new photos do not arrive by themselves, or 'watching' when they do. */
   @State galleryStatus: WatchStatus = 'watching';
 
+  /** A widget button that opened the app (see widget/WidgetRequest.ets). */
+  @StorageProp('widgetRequest') @Watch('onWidgetRequest') widgetRequest: string = '';
+
   private store: CaptureStore | undefined = undefined;
   private watcher: GalleryWatcher | undefined = undefined;
   private settings: Settings | undefined = undefined;
@@ -89,6 +99,61 @@ struct Index {
       this.startWatching(context as common.UIAbilityContext);
     } else {
       this.galleryStatus = 'failed';
+    }
+    // A cold start from the widget: the request was set before this page loaded.
+    this.onWidgetRequest();
+  }
+
+  /**
+   * Carries out a widget button: Add to calendar creates the event and marks the suggestion
+   * done; Look it up opens a web search; Call back opens the Phone app with the number and marks
+   * it done. Then every widget is redrawn. The request is cleared, so it runs once.
+   */
+  onWidgetRequest(): void {
+    const command: WidgetCommand | undefined = widgetCommandOf(this.widgetRequest);
+    if (command === undefined) {
+      return;
+    }
+    AppStorage.set<string>(WIDGET_REQUEST, '');
+    this.carryOut(command);
+  }
+
+  private async carryOut(command: WidgetCommand): Promise<void> {
+    const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const store: SuggestionStore = new SuggestionStore(context.filesDir);
+    const all: Suggestion[] = store.load();
+    const suggestion: Suggestion | undefined = all.find((s: Suggestion) => s.id === command.suggestionId);
+    if (suggestion === undefined || suggestion.status !== 'open') {
+      return;
+    }
+    try {
+      if (command.action === 'calendar') {
+        await new CalendarService().addEvent(context, {
+          title: suggestion.title, start: suggestion.start, end: suggestion.end, location: suggestion.place,
+          summary: suggestion.why
+        });
+        closeSuggestion(all, suggestion.id, 'done');
+        store.save(all);
+        this.show($r('app.string.widget_added_to_calendar', suggestion.title));
+      } else if (command.action === 'lookUp') {
+        await context.startAbility({ action: 'ohos.want.action.viewData', uri: searchLink(suggestion.searchQuery) });
+      } else {
+        await context.startAbility({ action: 'ohos.want.action.dial', uri: `tel:${suggestion.callNumber}` });
+        closeSuggestion(all, suggestion.id, 'done');
+        store.save(all);
+      }
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'widget action %{public}s failed: %{public}s', command.action, JSON.stringify(e));
+      this.show(errorMessage(e as Object));
+    }
+    await updateWidgets(context);
+  }
+
+  /** Back in the foreground: pick up what was added to the gallery meanwhile. */
+  onPageShow(): void {
+    const context: Context | undefined = this.getUIContext().getHostContext();
+    if (this.watcher !== undefined && this.galleryStatus === 'watching' && context !== undefined) {
+      this.watcher.catchUp(context);
     }
   }
 
@@ -119,6 +184,9 @@ struct Index {
     watcher.start(context).then((status: WatchStatus) => {
       hilog.info(0x0001, TAG, 'gallery watcher: %{public}s', status);
       this.galleryStatus = status;
+      if (status === 'watching') {
+        watcher.catchUp(context);
+      }
     });
   }
 
