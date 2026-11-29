@@ -67,8 +67,8 @@ The numbers are constants in `entry/src/main/ets/model/Item.ets`.
 
 | Part | Status |
 | --- | --- |
-| Image input | real, from the gallery: **auto-watched** on the system build (emulator), **picked by hand** on the ordinary build (phone). The image never leaves the device |
-| Text recognition from images | real on the phone (Core Vision Kit); **simulated** on the emulator, which has no NPU, with a local stub over known demo images, labelled on screen |
+| Image input | real, from the gallery: **auto-watched** on the system build (emulator), **picked by hand** on the ordinary build (phone). On the phone the image never leaves the device; on the emulator it is sent to OpenAI for text recognition only |
+| Text recognition from images | real on the phone (Core Vision Kit, on the device); real on the emulator through the **OpenAI model** (the emulator has no NPU), labelled on screen as read by the cloud model. Without a key the emulator falls back to the local stub, labelled as simulated |
 | Understanding and ranking | real, an OpenAI model called with an API key, once per night run; it stands in for a model that would live in the OS. Sent: the saved text, the profile, the titles of open items. Never the image |
 | Calendar event with reminder | real (Calendar Kit) |
 | Rank changes from Done, Remind later and ignored | real, simple rules on the phone |
@@ -92,5 +92,5 @@ Everything simulated is labelled as such in the UI, the README and the recording
 - Whether to add a home-screen card for the morning digest.
 - Whether a dated item keeps "Add to calendar" next to Done and Remind later (planned: yes, it is the Calendar Kit part).
 - Whether to accept images through the system share sheet.
-- (Resolved 2026-11-29) Recognition on the emulator is a local simulation, not a fallback to the cloud model; the image never leaves the device. Real recognition is shown on the phone.
+- (Resolved 2026-11-29, changed the same day) Recognition on the emulator is done by the OpenAI model from the image (T-111); the local stub stays only for a missing key. On the phone it stays on the device.
 - (Resolved 2026-11-29) Primary target is the Pura 90 emulator, system-signed; the Pura 70 runs the ordinary build for the jury's real-device requirement. One codebase, two builds.

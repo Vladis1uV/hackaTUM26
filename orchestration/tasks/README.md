@@ -58,6 +58,7 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 | [T-006](T-006-morning-and-plans-screens.md) | Morning and Plans screens | ui | @Vladis1uV | to do | emulator + phone |
 | [T-501](T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | conductor | @Vladis1uV | to do | emulator |
 | [T-110](T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | understanding | @Vladis1uV | to do | build |
+| [T-111](T-111-cloud-text-recognition.md) | Text recognition by the OpenAI model on the emulator | understanding | @Vladis1uV | to do | emulator, OpenAI key |
 | [T-210](T-210-gallery-watcher.md) | Gallery watcher: a new photo becomes a capture | actions | @Vladis1uV | blocked by T-110, T-501 | emulator |
 | [T-109](T-109-night-fixtures.md) | Fixtures for the night ranker | understanding | @Vladis1uV | to do | none |
 | [T-206](T-206-items-and-ranking.md) | Item store and ranking rules | actions | @Vladis1uV | to do | build |
@@ -111,5 +112,8 @@ Open pull requests, to be reviewed and merged in this order:
 5. T-109 (#45), then T-104 (#46).
 6. T-006, the screens (#33, draft). On the system build, the photo and screenshot buttons
    go away and new gallery images are added by themselves.
+
+7. T-111, text recognition by the OpenAI model on the emulator: next, because the emulator
+   demo needs real text from any new photo.
 
 Then T-308 and T-306. T-107 only if there is time before the freeze.
