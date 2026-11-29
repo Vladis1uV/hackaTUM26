@@ -1,37 +1,44 @@
+import { AmbientBackground, FONT_DISPLAY, registerDisplayFont } from '../components/Ambient';
 import { common } from '@kit.AbilityKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Capture, CaptureSource } from '../model/Capture';
 import { OcrService } from '../services/OcrService';
-import { CaptureRow } from '../components/CaptureRow';
 import { Item } from '../model/Item';
 import { DemoSetupPage } from './DemoSetupPage';
 import { MorningPage } from './MorningPage';
 import { PlansPage } from './PlansPage';
-import { MORNING_ROUTE, PLANS_ROUTE, SETUP_ROUTE } from './Routes';
+import { PlanGroupPage } from './PlanGroupPage';
+import { CaptureDetailPage } from './CaptureDetailPage';
+import { CAPTURE_ROUTE, MORNING_ROUTE, PLAN_GROUP_ROUTE, PLANS_ROUTE, SETUP_ROUTE } from './Routes';
 import { withDemoItems } from '../data/DemoItems';
 import { CaptureSink, GalleryIngest, IngestResult } from '../services/actions/GalleryIngest';
 import { GalleryWatcher, WatchStatus } from '../services/actions/GalleryWatcher';
 import { chooseRecognizer } from '../services/VisionKitRecognizer';
 import { AppStores } from './AppStores';
 import { OPEN_MORNING, OPEN_SCREEN_REQUEST, screenOfRequest } from '../model/Launch';
-import { inDemoMode, realCaptures } from '../components/DemoLabels';
+import { Settings } from '../data/Settings';
+import { DigestReport } from '../services/DigestService';
+import { DigestNotifier } from '../services/actions/DigestNotifier';
+import { DigestNotifyResult } from '../services/actions/DigestNotice';
+import { NightOutcome, NightService } from '../services/actions/NightService';
+import { MorningLists, morningLists } from '../services/actions/Ranking';
+import { OpenAiNightRanker } from '../services/understanding/OpenAiNightRanker';
+import { FeedEntry, feedEntries } from '../components/FeedFormat';
+import { DayHeading, FeedRow, MorningButton, SimulateNightControl } from '../components/HomeParts';
+import { EmptyState, Toast } from '../components/Parts';
+import { Icon, ICON_LIST, ICON_MOON } from '../components/Icon';
+import { NightRunView } from '../components/NightRunView';
 import { isSystemBuild } from '../components/BuildKind';
 
-const TAG: string = 'TodayPage';
-
-/**
- * Local midnight that starts today, and the one that starts tomorrow. Built from calendar
- * fields rather than by adding 24 hours, so a daylight-saving change (a 23- or 25-hour day)
- * does not move the boundary.
- */
-function todayBounds(): number[] {
-  const now: Date = new Date();
-  const from: number = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const to: number = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-  return [from, to];
-}
+const TAG: string = 'HomePage';
+/** How long the title must be held to open the demo setup. */
+const SETUP_PRESS_MS: number = 1500;
+/** How long a message stays at the bottom of the screen. */
+const TOAST_MS: number = 4000;
+/** The notification permission is asked for once per app start, before the first night run. */
+let askedForNotifications: boolean = false;
 
 /** Hands the gallery watcher's captures to the page, which saves them like any other. */
 class PageSink implements CaptureSink {
@@ -57,7 +64,11 @@ function errorMessage(e: Object): string {
   return message !== undefined && message.length > 0 ? message : JSON.stringify(e);
 }
 
-/** Today: save a photo (text recognised on the device) or a typed note, and see today's list. */
+/**
+ * Home: the Morning button, a new note, the simulated night run, and everything saved so far,
+ * newest first. The ordinary build (phone) has two buttons that add a photo or a screenshot.
+ * The system build (emulator) has none: the gallery is watched and new images arrive by themselves.
+ */
 @Entry
 @Component
 struct Index {
@@ -67,13 +78,17 @@ struct Index {
   @Provide('items') items: Item[] = [];
   @State noteText: string = '';
   @State busy: boolean = false;
-  /** Last outcome shown under the inputs: a resource, or a service message shown as it is. */
+  /** The message at the bottom of the screen: a resource, or a service message shown as it is. */
   @State notice: ResourceStr = '';
-  @State noticeIsError: boolean = false;
+  /** True while the simulated night run works; the night screen covers everything. */
+  @State running: boolean = false;
 
   /** Both stores, made once here and handed to the other screens. */
   private stores: AppStores | undefined = undefined;
   private watcher: GalleryWatcher | undefined = undefined;
+  private settings: Settings | undefined = undefined;
+  private readonly notifier: DigestNotifier = new DigestNotifier();
+  private noticeTimer: number = -1;
   private readonly pages: NavPathStack = new NavPathStack();
   /**
    * A launch's request to open a screen, set by EntryAbility (model/Launch.ets,
@@ -84,17 +99,23 @@ struct Index {
   /** The system build (emulator), where gallery photos can become captures by themselves. */
   private readonly systemBuild: boolean = isSystemBuild();
   /**
-   * True only once the gallery watcher has started. The picker is hidden only then, so a
-   * system build without a running watcher still has a way to add an image.
+   * System build only: true when the gallery may not be read, so new photos do not arrive.
+   * The system build has no picker; the page says what is wrong instead.
    */
-  @State watchingGallery: boolean = false;
+  @State galleryDenied: boolean = false;
 
   aboutToAppear(): void {
+    registerDisplayFont(this.getUIContext());
     const context: Context | undefined = this.getUIContext().getHostContext();
     if (context === undefined) {
       hilog.error(0x0001, TAG, 'no host context; inbox unavailable');
       this.showError($r('app.string.notice_storage_unavailable'));
       return;
+    }
+    try {
+      this.settings = new Settings(context);
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'settings unavailable: %{public}s', JSON.stringify(e));
     }
     const stores: AppStores = new AppStores(context.filesDir);
     this.stores = stores;
@@ -108,6 +129,7 @@ struct Index {
   }
 
   aboutToDisappear(): void {
+    clearTimeout(this.noticeTimer);
     if (this.watcher !== undefined) {
       this.watcher.stop();
       this.watcher = undefined;
@@ -148,10 +170,7 @@ struct Index {
     this.watcher = watcher;
     watcher.start(context).then((status: WatchStatus) => {
       hilog.info(0x0001, TAG, 'gallery watcher: %{public}s', status);
-      this.watchingGallery = status === 'watching';
-      if (status === 'denied') {
-        this.showError($r('app.string.notice_gallery_denied'));
-      }
+      this.galleryDenied = status === 'denied';
     });
   }
 
@@ -164,32 +183,108 @@ struct Index {
     if (screenOfRequest(this.screenRequest) !== OPEN_MORNING) {
       return;
     }
+    this.openMorning();
+    AppStorage.set<string>(OPEN_SCREEN_REQUEST, '');
+  }
+
+  /** Shows a message at the bottom of the screen for a few seconds. */
+  private showInfo(message: ResourceStr): void {
+    clearTimeout(this.noticeTimer);
+    this.notice = message;
+    this.noticeTimer = setTimeout(() => {
+      this.notice = '';
+    }, TOAST_MS);
+  }
+
+  private showError(message: ResourceStr): void {
+    this.showInfo(message);
+  }
+
+  private feed(): FeedEntry[] {
+    return feedEntries(this.captures, Date.now());
+  }
+
+  private openMorning(): void {
     if (this.pages.getIndexByName(MORNING_ROUTE).length > 0) {
       this.pages.popToName(MORNING_ROUTE);
     } else {
       this.pages.pushPathByName(MORNING_ROUTE, null);
     }
-    AppStorage.set<string>(OPEN_SCREEN_REQUEST, '');
   }
 
-  private todayCaptures(): Capture[] {
-    const bounds: number[] = todayBounds();
-    const from: number = bounds[0];
-    const to: number = bounds[1];
-    // Demo history and simulated calls are not something the user saved, so Today leaves them out.
-    return realCaptures(this.captures)
-      .filter((c: Capture) => c.createdAt >= from && c.createdAt < to)
-      .reverse();
+  /** What the Morning button says under its name. */
+  private morningSubtitle(lists: MorningLists): ResourceStr {
+    const fresh: number = lists.fromLastNight.length;
+    if (fresh > 0) {
+      return fresh === 1 ? $r('app.string.morning_button_fresh_one') : $r('app.string.morning_button_fresh', fresh);
+    }
+    const earlier: number = lists.earlier.length;
+    if (earlier > 0) {
+      return earlier === 1 ? $r('app.string.morning_button_earlier_one') :
+        $r('app.string.morning_button_earlier', earlier);
+    }
+    return $r('app.string.morning_button_none');
   }
 
-  private showInfo(message: ResourceStr): void {
-    this.notice = message;
-    this.noticeIsError = false;
+  private async askForNotificationsOnce(context: common.UIAbilityContext): Promise<void> {
+    if (askedForNotifications) {
+      return;
+    }
+    askedForNotifications = true;
+    await this.notifier.requestPermission(context);
   }
 
-  private showError(message: ResourceStr): void {
-    this.notice = message;
-    this.noticeIsError = true;
+  /** The simulated overnight run: one call to the night service, which ranks and saves. */
+  private async runNight(): Promise<void> {
+    // The lock is taken before the first await, so a second tap cannot start a second run.
+    if (this.running || this.busy) {
+      return;
+    }
+    // Without the model key the demo is not set up: the run does not start, and the page
+    // names the setup screen instead of asking for a key here.
+    const key: string = this.settings !== undefined ? this.settings.getOpenAiApiKey() : '';
+    if (key.length === 0) {
+      this.showError($r('app.string.digest_not_set_up'));
+      return;
+    }
+    if (this.stores === undefined) {
+      this.showError($r('app.string.notice_storage_unavailable'));
+      return;
+    }
+    this.running = true;
+    this.notice = '';
+    try {
+      const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      await this.askForNotificationsOnce(context);
+      const service: NightService = new NightService(new OpenAiNightRanker(), this.stores,
+        (report: DigestReport): Promise<DigestNotifyResult> => this.notifier.notify(context, report));
+      const outcome: NightOutcome = await service.run(this.captures, this.items, key, Date.now());
+      this.captures = outcome.captures;
+      this.items = outcome.items;
+      hilog.info(0x0001, TAG, 'night run ok=%{public}s sent=%{public}d tasks=%{public}d plans=%{public}d saved=%{public}s',
+        String(outcome.ok), outcome.sent, outcome.addedTasks, outcome.addedPlans, String(outcome.saved));
+      if (!outcome.ok || !outcome.saved) {
+        this.showError(outcome.message);
+        return;
+      }
+      this.openMorning();
+      const notice: DigestNotifyResult | undefined = outcome.notice;
+      if (outcome.sent === 0) {
+        this.showInfo($r('app.string.morning_run_nothing'));
+      } else if (notice !== undefined && (notice.status === 'notAllowed' || notice.status === 'failed')) {
+        this.showInfo(notice.message);
+      } else {
+        this.showInfo($r('app.string.morning_run_done', outcome.addedTasks, outcome.addedPlans));
+      }
+    } finally {
+      this.running = false;
+    }
+  }
+
+  private openSetup(): void {
+    if (!this.running) {
+      this.pages.pushPathByName(SETUP_ROUTE, null);
+    }
   }
 
   /** Appends a capture and writes the inbox. On failure the inbox on disk and on screen stays as it was. */
@@ -228,6 +323,7 @@ struct Index {
     }
     if (this.persist('note', text)) {
       this.noteText = '';
+      this.getUIContext().getFocusController().clearFocus();
       this.showInfo($r('app.string.notice_note_saved'));
     }
   }
@@ -271,137 +367,243 @@ struct Index {
   }
 
   @Builder
-  routes(name: string) {
+  routes(name: string, param: Object) {
     if (name === MORNING_ROUTE) {
       MorningPage({ pages: this.pages, stores: this.stores })
     } else if (name === PLANS_ROUTE) {
-      PlansPage({ stores: this.stores })
+      PlansPage({ pages: this.pages })
+    } else if (name === PLAN_GROUP_ROUTE) {
+      PlanGroupPage({ pages: this.pages, stores: this.stores, group: param as string })
+    } else if (name === CAPTURE_ROUTE) {
+      CaptureDetailPage({ pages: this.pages, captureId: param as string })
     } else if (name === SETUP_ROUTE) {
-      DemoSetupPage()
+      DemoSetupPage({ pages: this.pages })
     }
   }
 
   build() {
-    Navigation(this.pages) {
-      this.today()
+    Stack({ alignContent: Alignment.Bottom }) {
+      Navigation(this.pages) {
+        this.home()
+      }
+      .hideTitleBar(true)
+      .mode(NavigationMode.Stack)
+      .navDestination(this.routes)
+      .backgroundColor($r('app.color.bg_base'))
+
+      if (this.notice !== '') {
+        Toast(this.notice, false, () => {
+        })
+      }
+      if (this.running) {
+        NightRunView()
+          .transition(TransitionEffect.OPACITY.animation({ duration: 300 }))
+      }
     }
-    .hideTitleBar(true)
-    .mode(NavigationMode.Stack)
-    .navDestination(this.routes)
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.bg_base'))
   }
 
+  /** The top row: the app's name (holding it opens the hidden demo setup) and the way to Plans. */
   @Builder
-  today() {
+  header() {
+    Row() {
+      Text($r('app.string.app_title'))
+        .id('homeTitle')
+        .fontFamily(FONT_DISPLAY)
+        .fontSize(20)
+        .lineHeight(26)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_primary'))
+        .gesture(LongPressGesture({ duration: SETUP_PRESS_MS }).onAction(() => {
+          this.openSetup();
+        }))
+      Blank()
+      Button({ type: ButtonType.Capsule }) {
+        Row({ space: 8 }) {
+          Icon(ICON_LIST, 20, $r('app.color.accent'), 1.75)
+          Text($r('app.string.home_plans'))
+            .fontSize(14)
+            .lineHeight(20)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.accent'))
+        }
+        .padding({ left: 12, right: 12 })
+      }
+      .id('openPlans')
+      .height(44)
+      .backgroundColor(Color.Transparent)
+      .onClick(() => {
+        this.pages.pushPathByName(PLANS_ROUTE, null);
+      })
+    }
+    .width('100%')
+    .height(48)
+    .padding({ left: 24, right: 8 })
+  }
+
+  /** The "New note" card: the field and Save. */
+  @Builder
+  noteCard() {
     Column({ space: 12 }) {
-      Text($r('app.string.today_title'))
-        .fontSize(28)
-        .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.primary_text'))
+      Text($r('app.string.note_label'))
+        .fontSize(16)
+        .lineHeight(22)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_primary'))
         .width('100%')
-
-      if (inDemoMode(this.captures)) {
-        Text($r('app.string.demo_banner'))
-          .id('demoBanner')
-          .fontSize(13)
-          .fontColor($r('app.color.demo_label_text'))
-          .backgroundColor($r('app.color.demo_label_background'))
-          .borderRadius(8)
-          .padding(8)
-          .width('100%')
-      }
-
-      if (this.systemBuild && this.watchingGallery) {
-        Text($r('app.string.gallery_watched'))
-          .id('galleryWatched')
-          .fontSize(14)
-          .fontColor($r('app.color.secondary_text'))
-          .width('100%')
-      } else {
-        Button($r('app.string.pick_photo'))
-          .id('pickPhoto')
-          .width('100%')
-          .enabled(!this.busy)
-          .onClick(() => {
-            this.saveImage('photo');
-          })
-
-        Button($r('app.string.pick_screenshot'))
-          .id('pickScreenshot')
-          .width('100%')
-          .enabled(!this.busy)
-          .onClick(() => {
-            this.saveImage('screenshot');
-          })
-      }
-
-      TextArea({ text: this.noteText, placeholder: $r('app.string.note_placeholder') })
+      TextArea({ text: this.noteText, placeholder: $r('app.string.note_hint') })
         .id('noteInput')
-        .height(96)
+        .height(72)
+        .fontSize(14)
+        .fontColor($r('app.color.text_primary'))
+        .placeholderColor($r('app.color.text_secondary'))
+        .placeholderFont({ size: 14 })
+        .backgroundColor($r('app.color.bg_field'))
+        .borderRadius(16)
+        .padding(12)
         .enabled(!this.busy)
         .onChange((value: string) => {
           this.noteText = value;
         })
+      Row() {
+        Blank()
+        Button($r('app.string.note_save'))
+          .id('saveNote')
+          .height(44)
+          .fontSize(16)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.accent_soft'))
+          .padding({ left: 24, right: 24 })
+          .enabled(!this.busy && this.noteText.trim().length > 0)
+          .onClick(() => {
+            this.saveNote();
+          })
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .padding(16)
+    .borderRadius(24)
+    .backgroundColor($r('app.color.bg_surface'))
+    .shadow({ radius: 20, color: $r('app.color.shadow_1'), offsetY: 6 })
+  }
 
-      Button($r('app.string.save_note'))
-        .id('saveNote')
-        .width('100%')
-        .enabled(!this.busy && this.noteText.trim().length > 0)
+  /** Ordinary build only: an image is added by hand, because the gallery is not watched. */
+  @Builder
+  imageButtons() {
+    Row({ space: 8 }) {
+      Button($r('app.string.add_photo'))
+        .id('pickPhoto')
+        .height(44)
+        .fontSize(14)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.busy)
+        .layoutWeight(1)
         .onClick(() => {
-          this.saveNote();
+          this.saveImage('photo');
         })
-
+      Button($r('app.string.add_screenshot'))
+        .id('pickScreenshot')
+        .height(44)
+        .fontSize(14)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.busy)
+        .layoutWeight(1)
+        .onClick(() => {
+          this.saveImage('screenshot');
+        })
       if (this.busy) {
         LoadingProgress()
-          .width(32)
-          .height(32)
+          .width(24)
+          .height(24)
+          .color($r('app.color.accent'))
       }
+    }
+    .width('100%')
+  }
 
-      if (this.notice !== '') {
-        Text(this.notice)
-          .id('notice')
-          .fontSize(14)
-          .fontColor(this.noticeIsError ? $r('app.color.error_text') : $r('app.color.secondary_text'))
-          .width('100%')
+  @Builder
+  home() {
+    Column() {
+      AmbientBackground()
+      this.header()
+      Column() {
+        MorningButton(this.morningSubtitle(morningLists(this.items)), morningLists(this.items).fromLastNight.length,
+          () => {
+            this.openMorning();
+          })
       }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 8 })
 
-      Text($r('app.string.saved_today'))
-        .fontSize(18)
-        .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.primary_text'))
-        .width('100%')
-        .margin({ top: 8 })
-
-      if (this.todayCaptures().length === 0) {
-        Text($r('app.string.nothing_today'))
-          .fontSize(14)
-          .fontColor($r('app.color.secondary_text'))
-          .width('100%')
-      } else {
-        List({ space: 8 }) {
-          ForEach(this.todayCaptures(), (capture: Capture) => {
-            ListItem() {
-              CaptureRow(capture)
-            }
-          }, (capture: Capture) => capture.id)
+      List() {
+        ListItem() {
+          this.noteCard()
         }
-        .id('todayList')
-        .layoutWeight(1)
-        .width('100%')
+        .margin({ bottom: 12 })
+
+        if (!this.systemBuild) {
+          ListItem() {
+            this.imageButtons()
+          }
+          .margin({ bottom: 12 })
+        } else if (this.galleryDenied) {
+          ListItem() {
+            Text($r('app.string.notice_gallery_denied'))
+              .id('galleryDenied')
+              .fontSize(12)
+              .lineHeight(16)
+              .fontColor($r('app.color.state_failed'))
+              .width('100%')
+              .padding({ left: 8, right: 8 })
+          }
+          .margin({ bottom: 12 })
+        }
+
+        ListItem() {
+          SimulateNightControl(!this.busy && !this.running, () => {
+            this.runNight();
+          })
+        }
+
+        if (this.captures.length === 0) {
+          ListItem() {
+            EmptyState(ICON_MOON, $r('app.string.home_empty_title'),
+              this.systemBuild ? $r('app.string.home_empty_auto') :
+              $r('app.string.home_empty_manual'))
+          }
+          .margin({ top: 48 })
+        } else {
+          ForEach(this.feed(), (entry: FeedEntry) => {
+            ListItem() {
+              if (entry.capture === undefined) {
+                DayHeading(entry.day)
+              } else {
+                FeedRow(entry.capture, () => {
+                  this.pages.pushPathByName(CAPTURE_ROUTE, (entry.capture as Capture).id);
+                })
+              }
+            }
+          }, (entry: FeedEntry) => entry.key)
+        }
       }
-
-      Blank()
-
-      Button($r('app.string.open_morning'))
-        .id('openMorning')
-        .width('100%')
-        .enabled(!this.busy)
-        .onClick(() => {
-          this.pages.pushPathByName(MORNING_ROUTE, null);
-        })
+      .id('homeList')
+      .width('100%')
+      .layoutWeight(1)
+      .padding({ left: 16, right: 16 })
+      .contentStartOffset(16)
+      .contentEndOffset(16)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
     }
     .width('100%')
     .height('100%')
-    .padding(16)
-    .backgroundColor($r('app.color.page_background'))
   }
 }

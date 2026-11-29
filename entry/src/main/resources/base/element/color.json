@@ -2,11 +2,11 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#FFFFFF"
+      "value": "#F1F3F8"
     },
     {
       "name": "page_background",
-      "value": "#F5F5F5"
+      "value": "#F1F3F8"
     },
     {
       "name": "card_background",
@@ -14,31 +14,163 @@
     },
     {
       "name": "primary_text",
-      "value": "#1A1A1A"
+      "value": "#151A2D"
     },
     {
       "name": "secondary_text",
-      "value": "#666666"
+      "value": "#50576E"
     },
     {
       "name": "error_text",
-      "value": "#C62828"
+      "value": "#B3261E"
     },
     {
       "name": "secondary_button",
-      "value": "#E4E4E4"
+      "value": "#E9ECF3"
     },
     {
       "name": "demo_label_text",
-      "value": "#6A3D00"
+      "value": "#50576E"
     },
     {
       "name": "demo_label_background",
-      "value": "#FFE7C2"
+      "value": "#E9ECF3"
     },
     {
       "name": "stands_out_text",
-      "value": "#0B57D0"
+      "value": "#A3460E"
+    },
+    {
+      "name": "bg_base",
+      "value": "#F1F3F8"
+    },
+    {
+      "name": "bg_surface",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "bg_field",
+      "value": "#E9ECF3"
+    },
+    {
+      "name": "text_primary",
+      "value": "#151A2D"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#50576E"
+    },
+    {
+      "name": "text_on_accent",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "border_subtle",
+      "value": "#D5D9E5"
+    },
+    {
+      "name": "accent",
+      "value": "#A3460E"
+    },
+    {
+      "name": "accent_soft",
+      "value": "#F6E3D3"
+    },
+    {
+      "name": "state_understood",
+      "value": "#1D6A5A"
+    },
+    {
+      "name": "state_failed",
+      "value": "#B3261E"
+    },
+    {
+      "name": "dawn_start",
+      "value": "#A3460E"
+    },
+    {
+      "name": "dawn_end",
+      "value": "#B95A1C"
+    },
+    {
+      "name": "night_top",
+      "value": "#232A55"
+    },
+    {
+      "name": "night_mid",
+      "value": "#4A4478"
+    },
+    {
+      "name": "night_bottom",
+      "value": "#B8735A"
+    },
+    {
+      "name": "shadow_1",
+      "value": "#14151A2D"
+    },
+    {
+      "name": "shadow_2",
+      "value": "#29151A2D"
+    },
+    {
+      "name": "photo_tile_start",
+      "value": "#3F4C6E"
+    },
+    {
+      "name": "photo_tile_end",
+      "value": "#7A5A4A"
+    },
+    {
+      "name": "on_night",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "on_night_soft",
+      "value": "#DBFFFFFF"
+    },
+    {
+      "name": "on_night_track",
+      "value": "#3DFFFFFF"
+    },
+    {
+      "name": "glow_warm",
+      "value": "#99FFC49A"
+    },
+    {
+      "name": "glow_warm_end",
+      "value": "#00FFC49A"
+    },
+    {
+      "name": "glow_lilac",
+      "value": "#8CB7B0FF"
+    },
+    {
+      "name": "glow_lilac_end",
+      "value": "#00B7B0FF"
+    },
+    {
+      "name": "glow_mint",
+      "value": "#80A4E3D6"
+    },
+    {
+      "name": "glow_mint_end",
+      "value": "#00A4E3D6"
+    },
+    {
+      "name": "sheen",
+      "value": "#4DFFFFFF"
+    },
+    {
+      "name": "sheen_end",
+      "value": "#00FFFFFF"
+    },
+    {
+      "name": "moon_glow",
+      "value": "#40FFE7C2"
+    },
+    {
+      "name": "moon_glow_end",
+      "value": "#00FFE7C2"
     }
   ]
 }

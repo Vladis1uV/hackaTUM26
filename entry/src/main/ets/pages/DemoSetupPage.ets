@@ -1,6 +1,8 @@
+import { AmbientBackground } from '../components/Ambient';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings } from '../data/Settings';
 import { cleanApiKey, maskedKey } from '../components/DigestFormat';
+import { ScreenHeader } from '../components/Parts';
 
 const TAG: string = 'DemoSetupPage';
 
@@ -11,11 +13,13 @@ function errorMessage(e: Object): string {
 
 /**
  * Demo setup: the one place where the key for the simulated system model is entered. It is
- * reached only by a long press on the digest title, so it is not part of the normal flow.
+ * reached only by a long press on the Home title or the morning greeting, so it is not part of the normal flow.
  * The key is stored with `Settings.setOpenAiApiKey` and never shown in full after saving.
  */
 @Component
 export struct DemoSetupPage {
+  /** The app's navigation stack. */
+  pages: NavPathStack | undefined = undefined;
   @State hasKey: boolean = false;
   @State keyHint: string = '';
   @State editing: boolean = false;
@@ -74,35 +78,45 @@ export struct DemoSetupPage {
 
   build() {
     NavDestination() {
+      AmbientBackground()
+      ScreenHeader($r('app.string.setup_title'), () => {
+        if (this.pages !== undefined) {
+          this.pages.pop();
+        }
+      })
       Column({ space: 12 }) {
         Text($r('app.string.setup_explanation'))
           .fontSize(14)
-          .fontColor($r('app.color.secondary_text'))
+          .fontColor($r('app.color.text_secondary'))
           .width('100%')
 
         Text($r('app.string.setup_key_label'))
           .fontSize(14)
-          .fontColor($r('app.color.secondary_text'))
+          .fontColor($r('app.color.text_secondary'))
           .width('100%')
 
         if (this.editing) {
           TextInput({ text: this.keyInput, placeholder: $r('app.string.setup_key_placeholder') })
             .id('setupKeyInput')
             .type(InputType.Password)
+            .backgroundColor($r('app.color.bg_field'))
+            .fontColor($r('app.color.text_primary'))
             .onChange((value: string) => {
               this.keyInput = value;
             })
           Row({ space: 8 }) {
             Button($r('app.string.setup_key_save'))
               .id('setupKeySave')
+              .fontColor($r('app.color.text_on_accent'))
+              .backgroundColor($r('app.color.accent'))
               .enabled(this.keyInput.trim().length > 0)
               .onClick(() => {
                 this.save();
               })
             if (this.hasKey) {
               Button($r('app.string.setup_key_cancel'))
-                .backgroundColor($r('app.color.secondary_button'))
-                .fontColor($r('app.color.primary_text'))
+                .backgroundColor($r('app.color.accent_soft'))
+                .fontColor($r('app.color.accent'))
                 .onClick(() => {
                   this.keyInput = '';
                   this.editing = false;
@@ -114,11 +128,11 @@ export struct DemoSetupPage {
             Text(this.keyHint)
               .id('setupKeyHint')
               .fontSize(16)
-              .fontColor($r('app.color.primary_text'))
+              .fontColor($r('app.color.text_primary'))
               .layoutWeight(1)
             Button($r('app.string.setup_key_change'))
-              .backgroundColor($r('app.color.secondary_button'))
-              .fontColor($r('app.color.primary_text'))
+              .backgroundColor($r('app.color.accent_soft'))
+              .fontColor($r('app.color.accent'))
               .onClick(() => {
                 this.editing = true;
               })
@@ -130,14 +144,14 @@ export struct DemoSetupPage {
           Text(this.notice)
             .id('setupNotice')
             .fontSize(14)
-            .fontColor(this.noticeIsError ? $r('app.color.error_text') : $r('app.color.secondary_text'))
+            .fontColor(this.noticeIsError ? $r('app.color.state_failed') : $r('app.color.text_secondary'))
             .width('100%')
         }
       }
       .width('100%')
-      .padding(16)
+      .padding({ left: 24, right: 24, top: 8, bottom: 16 })
     }
-    .title($r('app.string.setup_title'))
-    .backgroundColor($r('app.color.page_background'))
+    .hideTitleBar(true)
+    .backgroundColor($r('app.color.bg_base'))
   }
 }

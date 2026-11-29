@@ -52,3 +52,28 @@ export function planCount(groups: GroupedPlans[]): number {
   });
   return count;
 }
+
+/** A copy of the items that shares nothing with the original, so one can change without the other. */
+export function copyItems(items: Item[]): Item[] {
+  return items.map((item: Item): Item => {
+    const copy: Item = {
+      id: item.id,
+      captureId: item.captureId,
+      type: item.type,
+      group: item.group,
+      title: item.title,
+      detail: item.detail,
+      start: item.start,
+      importance: item.importance,
+      adjust: item.adjust,
+      runDay: item.runDay,
+      shown: item.shown,
+      snoozed: item.snoozed,
+      status: item.status
+    };
+    if (item.demo !== undefined) {
+      copy.demo = item.demo;
+    }
+    return copy;
+  });
+}

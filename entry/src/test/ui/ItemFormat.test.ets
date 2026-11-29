@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { Capture } from '../../main/ets/model/Capture';
 import { Item } from '../../main/ets/model/Item';
-import { itemAsSuggestion, itemSource, itemWhen, planCount } from '../../main/ets/components/ItemFormat';
+import { copyItems, itemAsSuggestion, itemSource, itemWhen, planCount } from '../../main/ets/components/ItemFormat';
 
 function item(captureId: string, start: string): Item {
   return {
@@ -39,6 +39,23 @@ export default function itemFormatTest() {
       expect(s.start).assertEqual('2026-12-11T20:00');
       expect(s.end).assertEqual('');
       expect(s.actionable).assertTrue();
+    });
+  });
+
+  describe('copyItems', () => {
+    it('copies every field and keeps the demo flag only where it was', 0, () => {
+      const demo: Item = item('c1', '2026-12-11T20:00');
+      demo.demo = true;
+      const copies: Item[] = copyItems([demo, item('', '')]);
+      expect(JSON.stringify(copies)).assertEqual(JSON.stringify([demo, item('', '')]));
+      expect(copies[1].demo).assertUndefined();
+    });
+
+    it('shares nothing with the original', 0, () => {
+      const original: Item[] = [item('c1', '')];
+      const copies: Item[] = copyItems(original);
+      copies[0].status = 'done';
+      expect(original[0].status).assertEqual('open');
     });
   });
 

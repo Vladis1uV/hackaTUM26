@@ -1,19 +1,9 @@
-import { common } from '@kit.AbilityKit';
-import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Capture } from '../model/Capture';
-import { Item, PlanGroup } from '../model/Item';
-import { CalendarService } from '../services/CalendarService';
-import { ItemRow, ItemRowActions } from '../components/ItemRow';
-import { itemAsSuggestion, itemRecognitionSimulated, itemSource } from '../components/ItemFormat';
-import { GroupedPlans, markDone, plansByGroup, remindLater } from '../services/actions/Ranking';
-import { AppStores } from './AppStores';
-
-const TAG: string = 'PlansPage';
-
-function errorMessage(e: Object): string {
-  const message: string | undefined = (e as Error).message;
-  return message !== undefined && message.length > 0 ? message : JSON.stringify(e);
-}
+import { AmbientBackground } from '../components/Ambient';
+import { Item, PLAN_GROUPS, PlanGroup } from '../model/Item';
+import { PlanGroupTile } from '../components/ItemCard';
+import { ScreenHeader } from '../components/Parts';
+import { GroupedPlans, plansByGroup } from '../services/actions/Ranking';
+import { PLAN_GROUP_ROUTE } from './Routes';
 
 /** The readable name of a plan group. */
 export function groupName(group: PlanGroup): Resource {
@@ -41,161 +31,67 @@ export function groupName(group: PlanGroup): Resource {
   }
 }
 
-/** Plans by group. A group opens in place to its plans, ranked; each plan has Done and Remind later. */
+/** "Nothing yet", "1 plan" or "3 plans". */
+export function planCountText(count: number): Resource {
+  if (count === 0) {
+    return $r('app.string.plans_count_none');
+  }
+  return count === 1 ? $r('app.string.plans_count_one') : $r('app.string.plans_count_many', count);
+}
+
+/** Plans: every group as a tile with its count. A tile opens the group's plans. */
 @Component
 export struct PlansPage {
   @Consume('items') items: Item[];
-  @Consume('inbox') captures: Capture[];
-  /** The stores of the Today page; Done and Remind later are saved at once. */
-  stores: AppStores | undefined = undefined;
+  /** The app's navigation stack. */
+  pages: NavPathStack | undefined = undefined;
 
-  /** The group that is open; empty when all are closed. */
-  @State openGroup: string = '';
-  @State busyId: string = '';
-  @State rowNoteId: string = '';
-  @State rowNote: ResourceStr = '';
-  @State notice: ResourceStr = '';
-  @State noticeIsError: boolean = false;
-
-  private readonly calendar: CalendarService = new CalendarService();
-
-  private groups(): GroupedPlans[] {
-    return plansByGroup(this.items);
-  }
-
-  /** Saves and redraws after an item changed; true when it was saved. */
-  private changed(): boolean {
-    this.items = this.items.slice();
-    try {
-      if (this.stores === undefined) {
-        throw new Error('The tasks and plans cannot be saved on this device.');
-      }
-      this.stores.items.save(this.items);
-      return true;
-    } catch (e) {
-      hilog.error(0x0001, TAG, 'saving the items failed: %{public}s', JSON.stringify(e));
-      this.notice = errorMessage(e as Object);
-      this.noticeIsError = true;
-      return false;
-    }
-  }
-
-  private done(item: Item): void {
-    if (markDone(this.items, item.id) && this.changed()) {
-      this.notice = $r('app.string.item_done_notice', item.title);
-      this.noticeIsError = false;
-    }
-  }
-
-  private remindLater(item: Item): void {
-    if (remindLater(this.items, item.id) && this.changed()) {
-      this.notice = $r('app.string.item_later_plan_notice', item.title);
-      this.noticeIsError = false;
-    }
-  }
-
-  private async addToCalendar(item: Item): Promise<void> {
-    if (this.busyId !== '' || item.start.length === 0) {
-      return;
-    }
-    this.busyId = item.id;
-    this.rowNoteId = item.id;
-    this.rowNote = '';
-    try {
-      const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
-      await this.calendar.addEvent(context, itemAsSuggestion(item));
-      this.rowNote = $r('app.string.item_added_to_calendar');
-    } catch (e) {
-      hilog.error(0x0001, TAG, 'adding the event failed: %{public}s', JSON.stringify(e));
-      this.rowNote = errorMessage(e as Object);
-    } finally {
-      this.busyId = '';
-    }
-  }
-
-  private rowKey(item: Item): string {
-    const note: string = this.rowNoteId === item.id ? JSON.stringify(this.rowNote) : '';
-    return `${item.id}|${item.status}|${item.adjust}|${this.busyId !== ''}|${note}`;
-  }
-
-  @Builder
-  groupHeader(g: GroupedPlans) {
-    Row() {
-      Text(groupName(g.group))
-        .fontSize(17)
-        .fontWeight(FontWeight.Medium)
-        .fontColor($r('app.color.primary_text'))
-        .layoutWeight(1)
-      Text(`${g.plans.length}`)
-        .fontSize(15)
-        .fontColor($r('app.color.secondary_text'))
-        .margin({ right: 8 })
-      Text(this.openGroup === g.group ? '−' : '+')
-        .fontSize(20)
-        .fontColor($r('app.color.secondary_text'))
-    }
-    .id(`group-${g.group}`)
-    .width('100%')
-    .padding(14)
-    .borderRadius(12)
-    .backgroundColor($r('app.color.card_background'))
-    .onClick(() => {
-      this.openGroup = this.openGroup === g.group ? '' : g.group;
-    })
+  /** How many open plans a group holds. */
+  private countOf(group: PlanGroup): number {
+    const found: GroupedPlans | undefined = plansByGroup(this.items).find((g: GroupedPlans) => g.group === group);
+    return found === undefined ? 0 : found.plans.length;
   }
 
   build() {
     NavDestination() {
-      List({ space: 8 }) {
-        if (this.notice !== '') {
-          ListItem() {
-            Text(this.notice)
-              .id('plansNotice')
-              .fontSize(14)
-              .fontColor(this.noticeIsError ? $r('app.color.error_text') : $r('app.color.secondary_text'))
-              .width('100%')
+      Column() {
+        AmbientBackground()
+        ScreenHeader($r('app.string.plans_title'), () => {
+          if (this.pages !== undefined) {
+            this.pages.pop();
           }
+        })
+        Text($r('app.string.plans_subtitle'))
+          .fontSize(14)
+          .lineHeight(20)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+          .padding({ left: 24, right: 24, bottom: 8 })
+
+        Grid() {
+          ForEach(PLAN_GROUPS, (group: PlanGroup) => {
+            GridItem() {
+              PlanGroupTile(`group-${group}`, groupName(group), planCountText(this.countOf(group)), () => {
+                if (this.pages !== undefined) {
+                  this.pages.pushPathByName(PLAN_GROUP_ROUTE, group);
+                }
+              })
+            }
+          }, (group: PlanGroup) => `${group}|${this.countOf(group)}`)
         }
-        if (this.groups().length === 0) {
-          ListItem() {
-            Text($r('app.string.plans_empty'))
-              .fontSize(14)
-              .fontColor($r('app.color.secondary_text'))
-              .width('100%')
-          }
-        }
-        ForEach(this.groups(), (g: GroupedPlans) => {
-          ListItem() {
-            this.groupHeader(g)
-          }
-          if (this.openGroup === g.group) {
-            ForEach(g.plans, (item: Item) => {
-              ListItem() {
-                ItemRow(item, itemSource(item, this.captures), itemRecognitionSimulated(item, this.captures),
-                  this.busyId !== '',
-                  this.rowNoteId === item.id ? this.rowNote : '', {
-                    onDone: () => {
-                      this.done(item);
-                    },
-                    onRemindLater: () => {
-                      this.remindLater(item);
-                    },
-                    onAddToCalendar: () => {
-                      this.addToCalendar(item);
-                    }
-                  } as ItemRowActions)
-              }
-            }, (item: Item) => this.rowKey(item))
-          }
-        }, (g: GroupedPlans) => `${g.group}|${g.plans.length}|${this.openGroup === g.group}|` +
-          g.plans.map((p: Item) => p.id).join(','))
+        .id('plansGrid')
+        .columnsTemplate('1fr 1fr')
+        .columnsGap(12)
+        .rowsGap(12)
+        .width('100%')
+        .layoutWeight(1)
+        .padding({ left: 16, right: 16, top: 8, bottom: 16 })
+        .scrollBar(BarState.Off)
       }
-      .id('plansList')
       .width('100%')
       .height('100%')
-      .padding(16)
     }
-    .title($r('app.string.plans_title'))
-    .backgroundColor($r('app.color.page_background'))
+    .hideTitleBar(true)
+    .backgroundColor($r('app.color.bg_base'))
   }
 }
