@@ -221,6 +221,10 @@
       "value": "Save a screenshot"
     },
     {
+      "name": "gallery_watched",
+      "value": "New photos and screenshots in the gallery are added here by themselves."
+    },
+    {
       "name": "notice_screenshot_saved",
       "value": "Screenshot saved."
     },

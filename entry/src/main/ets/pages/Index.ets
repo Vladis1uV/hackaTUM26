@@ -13,6 +13,7 @@ import { MORNING_ROUTE, PLANS_ROUTE, SETUP_ROUTE } from './Routes';
 import { previewSampleItems } from '../components/PreviewItems';
 import { OPEN_MORNING, screenOfRequest } from '../model/Launch';
 import { inDemoMode, realCaptures } from '../components/DemoLabels';
+import { isSystemBuild } from '../components/BuildKind';
 
 const TAG: string = 'TodayPage';
 
@@ -55,6 +56,8 @@ struct Index {
    */
   @StorageProp('openScreenRequest') @Watch('onScreenRequest') screenRequest: string = '';
   private readonly ocr: OcrService = new OcrService();
+  /** The system build (emulator) has no picker: gallery photos become captures by themselves. */
+  private readonly systemBuild: boolean = isSystemBuild();
 
   aboutToAppear(): void {
     const context: Context | undefined = this.getUIContext().getHostContext();
@@ -216,21 +219,30 @@ struct Index {
           .width('100%')
       }
 
-      Button($r('app.string.pick_photo'))
-        .id('pickPhoto')
-        .width('100%')
-        .enabled(!this.busy)
-        .onClick(() => {
-          this.saveImage('photo');
-        })
+      if (this.systemBuild) {
+        // TODO(T-210): start the gallery watcher here and show its captures as they arrive.
+        Text($r('app.string.gallery_watched'))
+          .id('galleryWatched')
+          .fontSize(14)
+          .fontColor($r('app.color.secondary_text'))
+          .width('100%')
+      } else {
+        Button($r('app.string.pick_photo'))
+          .id('pickPhoto')
+          .width('100%')
+          .enabled(!this.busy)
+          .onClick(() => {
+            this.saveImage('photo');
+          })
 
-      Button($r('app.string.pick_screenshot'))
-        .id('pickScreenshot')
-        .width('100%')
-        .enabled(!this.busy)
-        .onClick(() => {
-          this.saveImage('screenshot');
-        })
+        Button($r('app.string.pick_screenshot'))
+          .id('pickScreenshot')
+          .width('100%')
+          .enabled(!this.busy)
+          .onClick(() => {
+            this.saveImage('screenshot');
+          })
+      }
 
       TextArea({ text: this.noteText, placeholder: $r('app.string.note_placeholder') })
         .id('noteInput')
