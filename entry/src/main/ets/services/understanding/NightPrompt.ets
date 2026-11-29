@@ -41,7 +41,9 @@ export const NIGHT_SYSTEM_PROMPT: string =
 
 /** Strict schema: every field is required, strings may be empty. */
 export const NIGHT_SCHEMA: string =
-  '{"type":"object","properties":{"suggestions":{"type":"array","items":{"type":"object","properties":{"source_id":{"type":"string"},"title":{"type":"string"},"why":{"type":"string"},"unusual":{"type":"number"},"start":{"type":"string"},"end":{"type":"string"},"place":{"type":"string"},"search_query":{"type":"string"}},"required":["source_id","title","why","unusual","start","end","place","search_query"],"additionalProperties":false}}},"required":["suggestions"],"additionalProperties":false}';
+  '{"type":"object","properties":{"suggestions":{"type":"array","items":{"type":"object","properties":{"source_id":{"type":"string"},"title":{"type":"string"},"why":{"type":"string"},"unusual":{"type":"number"},"start":{"type":"string"},"end":{"type":"string"},"place":{"type":"string"},"search_query":{"type":"string"}},"required":["source_id","title","why","unusual","start","end","place","search_query"],"additionalProperties":false}},' +
+  '"labels":{"type":"array","items":{"type":"object","properties":{"source_id":{"type":"string"},"label":{"type":"string"}},' +
+  '"required":["source_id","label"],"additionalProperties":false}}},"required":["suggestions","labels"],"additionalProperties":false}';
 
 /** The lowest effort that keeps the fixtures passing; see report T-603. */
 export const NIGHT_REASONING_EFFORT: string = 'low';

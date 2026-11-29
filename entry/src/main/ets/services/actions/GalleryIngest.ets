@@ -16,6 +16,36 @@ export interface CaptureSink {
   add(capture: Capture): boolean;
 }
 
+/**
+ * True when the inbox already has this image with its text (or reading it); a capture whose
+ * reading failed does not count, so the image is tried again.
+ */
+export function hasReadImage(captures: Capture[], uri: string): boolean {
+  return captures.some((c: Capture) => c.imageUri === uri && c.status !== 'failed');
+}
+
+/**
+ * The inbox with `capture` merged in by image uri, against the latest contents: a failed record of
+ * the same image is replaced (keeping its id and time), a read one is kept and nothing changes
+ * (undefined). Both the Home page and the night run save through this, so neither overwrites the
+ * other's newest captures.
+ */
+export function mergedCapture(latest: Capture[], capture: Capture): Capture[] | undefined {
+  const uri: string | undefined = capture.imageUri;
+  const index: number = uri === undefined ? -1 : latest.findIndex((c: Capture) => c.imageUri === uri);
+  if (index < 0) {
+    return latest.concat([capture]);
+  }
+  if (latest[index].status !== 'failed') {
+    return undefined;
+  }
+  const next: Capture[] = latest.slice();
+  capture.id = latest[index].id;
+  capture.createdAt = latest[index].createdAt;
+  next[index] = capture;
+  return next;
+}
+
 /** What one batch of new images came to. */
 export interface IngestResult {
   added: number;

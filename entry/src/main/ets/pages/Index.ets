@@ -8,7 +8,7 @@ import { Settings } from '../data/Settings';
 import { DemoSetupPage } from './DemoSetupPage';
 import { CaptureDetailPage } from './CaptureDetailPage';
 import { CAPTURE_ROUTE, SETUP_ROUTE } from './Routes';
-import { CaptureSink, GalleryIngest, IngestResult } from '../services/actions/GalleryIngest';
+import { CaptureSink, GalleryIngest, hasReadImage, IngestResult, mergedCapture } from '../services/actions/GalleryIngest';
 import { GalleryWatcher, WatchStatus } from '../services/actions/GalleryWatcher';
 import { chooseRecognizer } from '../services/understanding/OpenAiVisionRecognizer';
 import { FeedEntry, feedEntries } from '../components/FeedFormat';
@@ -27,6 +27,16 @@ import { updateWidgets } from '../widget/WidgetUpdater';
 import { WIDGET_REQUEST, WidgetCommand, widgetCommandOf } from '../widget/WidgetRequest';
 
 const TAG: string = 'HomePage';
+/** Suggestions whose widget action is under way; a second tap on one is ignored. */
+const actionsUnderWay: Set<string> = new Set<string>();
+
+/** Closes one suggestion against what is stored now, so a Dismiss made meanwhile is not undone. */
+function closeStored(store: SuggestionStore, id: string): void {
+  const latest: Suggestion[] = store.load();
+  if (closeSuggestion(latest, id, 'done')) {
+    store.save(latest);
+  }
+}
 /** How long the title must be held to open the demo setup. */
 const SETUP_PRESS_MS: number = 1500;
 /** How long a message stays at the bottom of the screen. */
@@ -153,18 +163,18 @@ struct Index {
     const store: SuggestionStore = new SuggestionStore(context.filesDir);
     const all: Suggestion[] = store.load();
     const suggestion: Suggestion | undefined = all.find((s: Suggestion) => s.id === command.suggestionId);
-    if (suggestion === undefined || suggestion.status !== 'open') {
+    if (suggestion === undefined || suggestion.status !== 'open' || actionsUnderWay.has(suggestion.id)) {
       hilog.warn(0x0001, TAG, 'widget request for a suggestion that is not open: %{public}s', command.suggestionId);
       return;
     }
+    actionsUnderWay.add(suggestion.id);
     try {
       if (command.action === 'calendar') {
         await new CalendarService().addEvent(context, {
           title: suggestion.title, start: suggestion.start, end: suggestion.end, location: suggestion.place,
           summary: suggestion.why
         });
-        closeSuggestion(all, suggestion.id, 'done');
-        store.save(all);
+        closeStored(store, suggestion.id);
         this.show($r('app.string.widget_added_to_calendar', suggestion.title));
       } else if (command.action === 'lookUp') {
         await this.afterForeground();
@@ -175,12 +185,13 @@ struct Index {
         await this.afterForeground();
         await this.openDialer(context, suggestion.callNumber);
         hilog.info(0x0001, TAG, 'Phone app opened');
-        closeSuggestion(all, suggestion.id, 'done');
-        store.save(all);
+        closeStored(store, suggestion.id);
       }
     } catch (e) {
       hilog.error(0x0001, TAG, 'widget action %{public}s failed: %{public}s', command.action, JSON.stringify(e));
       this.show(errorMessage(e as Object));
+    } finally {
+      actionsUnderWay.delete(suggestion.id);
     }
     await updateWidgets(context);
   }
@@ -225,7 +236,7 @@ struct Index {
   /** New gallery photos become captures by themselves (GalleryWatcher). */
   private startWatching(context: common.UIAbilityContext): void {
     const sink: PageSink = new PageSink(
-      (uri: string) => this.captures.some((c: Capture) => c.imageUri === uri),
+      (uri: string) => this.store !== undefined && hasReadImage(this.store.load(), uri),
       (capture: Capture) => this.persistCapture(capture));
     // The OpenAI model reads the image, with the key from Demo setup; it is chosen for every
     // image, so a key entered after the watcher started is used as well.
@@ -255,13 +266,21 @@ struct Index {
     }, TOAST_MS);
   }
 
-  /** Appends a capture and writes the inbox. On failure the inbox on disk and on screen stays as it was. */
+  /**
+   * Merges a capture into the latest inbox on disk (another writer, the night run, may have saved
+   * since this page last loaded) and saves. On failure the inbox on disk and on screen stays as it was.
+   */
   private persistCapture(capture: Capture): boolean {
     if (this.store === undefined) {
       this.show($r('app.string.notice_storage_unavailable'));
       return false;
     }
-    const next: Capture[] = this.captures.concat([capture]);
+    const latest: Capture[] = this.store.load();
+    const next: Capture[] | undefined = mergedCapture(latest, capture);
+    if (next === undefined) {
+      this.captures = latest;
+      return true;
+    }
     try {
       this.store.save(next);
     } catch (e) {

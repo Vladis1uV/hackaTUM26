@@ -104,8 +104,10 @@ export async function catchUpGallery(context: common.Context, ingest: GalleryIng
     const last: number = store.getSync(KEY_LAST_ADDED, -1) as number;
     helper = photoAccessHelper.getPhotoAccessHelper(context);
     const predicates: dataSharePredicates.DataSharePredicates = new dataSharePredicates.DataSharePredicates();
+    // From the last seen time on, that time included: another image may share it. Images already
+    // saved are skipped by uri.
     if (last >= 0) {
-      predicates.greaterThan(photoAccessHelper.PhotoKeys.DATE_ADDED, last);
+      predicates.greaterThanOrEqualTo(photoAccessHelper.PhotoKeys.DATE_ADDED, last);
     }
     predicates.orderByDesc(photoAccessHelper.PhotoKeys.DATE_ADDED);
     const fetched: photoAccessHelper.FetchResult<photoAccessHelper.PhotoAsset> = await helper.getAssets({
@@ -121,15 +123,22 @@ export async function catchUpGallery(context: common.Context, ingest: GalleryIng
       }
       return undefined;
     }
-    store.putSync(KEY_LAST_ADDED, assets[0].get(photoAccessHelper.PhotoKeys.DATE_ADDED) as number);
-    store.flush();
+    const newest: number = assets[0].get(photoAccessHelper.PhotoKeys.DATE_ADDED) as number;
     if (last < 0) {
+      store.putSync(KEY_LAST_ADDED, newest);
+      store.flush();
       hilog.info(0x0001, TAG, 'gallery baseline set; %{public}d older images left alone', assets.length);
       return undefined;
     }
     const uris: string[] = assets.map((asset: photoAccessHelper.PhotoAsset) => asset.uri).reverse();
-    hilog.info(0x0001, TAG, 'catching up on %{public}d images added while the app was closed', uris.length);
-    return await ingest.ingest(uris);
+    hilog.info(0x0001, TAG, 'catching up on %{public}d images', uris.length);
+    const result: IngestResult = await ingest.ingest(uris);
+    // The cursor moves on only when every image was saved; otherwise the next scan tries again.
+    if (result.unsaved === 0) {
+      store.putSync(KEY_LAST_ADDED, newest);
+      store.flush();
+    }
+    return result;
   } catch (e) {
     hilog.error(0x0001, TAG, 'could not catch up on the gallery: %{public}s', JSON.stringify(e));
     return undefined;
