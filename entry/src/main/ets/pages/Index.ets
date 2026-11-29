@@ -11,6 +11,7 @@ import { MorningPage } from './MorningPage';
 import { PlansPage } from './PlansPage';
 import { MORNING_ROUTE, PLANS_ROUTE, SETUP_ROUTE } from './Routes';
 import { previewSampleItems } from '../components/PreviewItems';
+import { OPEN_MORNING, screenOfRequest } from '../model/Launch';
 import { inDemoMode, realCaptures } from '../components/DemoLabels';
 
 const TAG: string = 'TodayPage';
@@ -48,6 +49,11 @@ struct Index {
 
   private store: CaptureStore | undefined = undefined;
   private readonly pages: NavPathStack = new NavPathStack();
+  /**
+   * A launch's request to open a screen, set by EntryAbility (model/Launch.ets,
+   * OPEN_SCREEN_REQUEST), for example a tap on the digest notification.
+   */
+  @StorageProp('openScreenRequest') @Watch('onScreenRequest') screenRequest: string = '';
   private readonly ocr: OcrService = new OcrService();
 
   aboutToAppear(): void {
@@ -59,6 +65,20 @@ struct Index {
     }
     this.store = new CaptureStore(context.filesDir);
     this.captures = this.store.load();
+    // A cold start from the notification: the request was set before this page loaded.
+    this.onScreenRequest();
+  }
+
+  /** Opens the screen a launch asked for. The Morning screen is shown, not stacked twice. */
+  onScreenRequest(): void {
+    if (screenOfRequest(this.screenRequest) !== OPEN_MORNING) {
+      return;
+    }
+    if (this.pages.getIndexByName(MORNING_ROUTE).length > 0) {
+      this.pages.popToName(MORNING_ROUTE);
+    } else {
+      this.pages.pushPathByName(MORNING_ROUTE, null);
+    }
   }
 
   private todayCaptures(): Capture[] {
