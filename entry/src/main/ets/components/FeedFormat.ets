@@ -1,7 +1,7 @@
 import { Capture, localDateTimeToMillis } from '../model/Capture';
 
-/** What the Home feed says about a capture: not looked at yet, looked at, or not readable. */
-export type CaptureState = 'waiting' | 'understood' | 'failed';
+/** What the Home feed says about a capture: its text is being read, it waits for tonight, or it could not be read. */
+export type CaptureState = 'reading' | 'waiting' | 'failed';
 
 const WEEKDAYS: string[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAYS_LONG: string[] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -15,9 +15,9 @@ function twoDigits(value: number): string {
 
 export function captureState(capture: Capture): CaptureState {
   if (capture.status === 'new') {
-    return 'waiting';
+    return 'reading';
   }
-  return capture.status === 'failed' ? 'failed' : 'understood';
+  return capture.status === 'failed' ? 'failed' : 'waiting';
 }
 
 /** Local time of day, e.g. 08:05. */
@@ -92,7 +92,7 @@ export function feedEntries(captures: Capture[], now: number): FeedEntry[] {
       entries.push({ key: `day-${label}`, day: label });
     }
     entries.push({
-      key: `${capture.id}|${capture.status}|${capture.demo === true}|${capture.recognitionSource}`,
+      key: `${capture.id}|${capture.status}|${capture.recognitionSource}`,
       day: label,
       capture: capture
     });

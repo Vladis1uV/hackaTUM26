@@ -5,11 +5,7 @@ import {
   Icon,
   ICON_ALERT,
   ICON_BACK,
-  ICON_CALL,
-  ICON_CHECK,
-  ICON_MESSAGE,
   ICON_MOON,
-  ICON_NOTE,
   ICON_PHOTO,
   ICON_SCREENSHOT
 } from './Icon';
@@ -21,28 +17,16 @@ export function sourceIcon(source: CaptureSource): string {
       return ICON_PHOTO;
     case 'screenshot':
       return ICON_SCREENSHOT;
-    case 'note':
-      return ICON_NOTE;
-    case 'call':
-      return ICON_CALL;
-    case 'message':
-      return ICON_MESSAGE;
   }
 }
 
-/** The label for where a capture came from. Every source has its own; none falls back to "note". */
+/** The label for where a capture came from. */
 export function sourceLabel(source: CaptureSource): Resource {
   switch (source) {
     case 'photo':
       return $r('app.string.source_photo');
     case 'screenshot':
       return $r('app.string.source_screenshot');
-    case 'note':
-      return $r('app.string.source_note');
-    case 'call':
-      return $r('app.string.source_call');
-    case 'message':
-      return $r('app.string.source_message');
   }
 }
 
@@ -74,27 +58,21 @@ export function SourceIcon(source: CaptureSource) {
 }
 
 function stateIcon(state: CaptureState): string {
-  if (state === 'waiting') {
-    return ICON_MOON;
-  }
-  return state === 'failed' ? ICON_ALERT : ICON_CHECK;
+  return state === 'failed' ? ICON_ALERT : ICON_MOON;
 }
 
 export function stateLabel(state: CaptureState): Resource {
-  if (state === 'waiting') {
-    return $r('app.string.state_waiting');
+  if (state === 'reading') {
+    return $r('app.string.state_reading');
   }
-  return state === 'failed' ? $r('app.string.state_failed') : $r('app.string.state_understood');
+  return state === 'failed' ? $r('app.string.state_failed') : $r('app.string.state_waiting');
 }
 
 export function stateColor(state: CaptureState): Resource {
-  if (state === 'waiting') {
-    return $r('app.color.text_secondary');
-  }
-  return state === 'failed' ? $r('app.color.state_failed') : $r('app.color.state_understood');
+  return state === 'failed' ? $r('app.color.state_failed') : $r('app.color.text_secondary');
 }
 
-/** A capture's state as a small icon and a caption: waiting, understood, could not be read. */
+/** A capture's state as a small icon and a caption: being read, waiting for tonight, could not be read. */
 @Builder
 export function StateIndicator(state: CaptureState) {
   Row({ space: 4 }) {

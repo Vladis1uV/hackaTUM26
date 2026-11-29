@@ -15,6 +15,7 @@ import {
   openAiHeaders
 } from './OpenAiProtocol';
 import { buildVisionBody, readVisionText, visionSize } from './VisionPrompt';
+import { pickRecognizer } from './RecognizerChoice';
 
 const TAG: string = 'OpenAiVisionRecognizer';
 
@@ -103,4 +104,9 @@ export class OpenAiVisionRecognizer implements Recognizer {
       hilog.warn(0x0001, TAG, 'could not release an image resource: %{public}s', JSON.stringify(e));
     }
   }
+}
+
+/** The recognizer for the saved key: the OpenAI model with one, the offline simulation without. */
+export function chooseRecognizer(apiKey: string): Recognizer {
+  return pickRecognizer(() => apiKey.trim().length > 0, () => new OpenAiVisionRecognizer(apiKey));
 }

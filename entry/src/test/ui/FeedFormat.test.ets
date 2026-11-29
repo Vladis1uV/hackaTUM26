@@ -23,18 +23,16 @@ function capture(id: string, createdAt: number, status: CaptureStatus, source: C
 
 export default function feedFormatTest() {
   describe('captureState', () => {
-    it('a new capture waits for the night', 0, () => {
-      expect(captureState(capture('a', 0, 'new', 'note'))).assertEqual('waiting');
+    it('a new capture is being read', 0, () => {
+      expect(captureState(capture('a', 0, 'new', 'photo'))).assertEqual('reading');
     });
 
     it('a failed capture could not be read', 0, () => {
       expect(captureState(capture('a', 0, 'failed', 'photo'))).assertEqual('failed');
     });
 
-    it('a digested, added or dismissed capture is understood', 0, () => {
-      expect(captureState(capture('a', 0, 'digested', 'note'))).assertEqual('understood');
-      expect(captureState(capture('a', 0, 'added', 'note'))).assertEqual('understood');
-      expect(captureState(capture('a', 0, 'dismissed', 'note'))).assertEqual('understood');
+    it('a read capture waits for the night', 0, () => {
+      expect(captureState(capture('a', 0, 'read', 'screenshot'))).assertEqual('waiting');
     });
   });
 
@@ -96,10 +94,10 @@ export default function feedFormatTest() {
 
     it('puts the newest first with one heading per day', 0, () => {
       const stored: Capture[] = [
-        capture('old', at(2026, 11, 29, 12, 2), 'digested', 'note'),
-        capture('yesterday', at(2026, 11, 30, 14, 32), 'digested', 'screenshot'),
+        capture('old', at(2026, 11, 29, 12, 2), 'read', 'photo'),
+        capture('yesterday', at(2026, 11, 30, 14, 32), 'read', 'screenshot'),
         capture('early', at(2026, 12, 1, 7, 48), 'new', 'photo'),
-        capture('late', at(2026, 12, 1, 8, 5), 'new', 'note')
+        capture('late', at(2026, 12, 1, 8, 5), 'new', 'photo')
       ];
       const entries: FeedEntry[] = feedEntries(stored, now);
       const shown: string[] = entries.map((e: FeedEntry) => e.capture === undefined ? `[${e.day}]` : e.capture.id);
@@ -108,16 +106,16 @@ export default function feedFormatTest() {
 
     it('leaves the stored order as it was', 0, () => {
       const stored: Capture[] = [
-        capture('a', at(2026, 12, 1, 7, 0), 'new', 'note'),
-        capture('b', at(2026, 12, 1, 8, 0), 'new', 'note')
+        capture('a', at(2026, 12, 1, 7, 0), 'new', 'photo'),
+        capture('b', at(2026, 12, 1, 8, 0), 'new', 'photo')
       ];
       feedEntries(stored, now);
       expect(stored[0].id).assertEqual('a');
     });
 
     it('gives a capture a new key when its state changes, so its row is redrawn', 0, () => {
-      const before: FeedEntry[] = feedEntries([capture('a', at(2026, 12, 1, 7, 0), 'new', 'note')], now);
-      const after: FeedEntry[] = feedEntries([capture('a', at(2026, 12, 1, 7, 0), 'digested', 'note')], now);
+      const before: FeedEntry[] = feedEntries([capture('a', at(2026, 12, 1, 7, 0), 'new', 'photo')], now);
+      const after: FeedEntry[] = feedEntries([capture('a', at(2026, 12, 1, 7, 0), 'read', 'photo')], now);
       expect(before[1].key === after[1].key).assertFalse();
     });
   });

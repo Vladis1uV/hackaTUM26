@@ -1,54 +1,29 @@
 import { RecognitionSource } from './Recognizer';
+
 /**
- * What a capture turned out to be. 'product' covers labels and advertised products;
- * 'call' and 'message' are a missed call to return and an unanswered message to reply to.
- * Anything without a clear kind is 'other'.
+ * `new`: just arrived from the gallery; `read`: its text was read and it waits for the night
+ * run; `failed`: its text could not be read (`error` says why).
  */
-export type SuggestionKind = 'event' | 'product' | 'social_post' | 'note' | 'call' | 'message' | 'other';
+export type CaptureStatus = 'new' | 'read' | 'failed';
 
-export const SUGGESTION_KINDS: SuggestionKind[] =
-  ['event', 'product', 'social_post', 'note', 'call', 'message', 'other'];
+export const CAPTURE_STATUSES: CaptureStatus[] = ['new', 'read', 'failed'];
 
-/** What the cloud model understood from one captured text. Empty strings mean "unknown". */
-export interface Suggestion {
-  kind: SuggestionKind;
-  title: string;
-  start: string;
-  end: string;
-  location: string;
-  summary: string;
-  actionable: boolean;
-  confidence: string;
-  /** How unusual this is against the user's history, from 0 (usual) to 1 (rare). Absent when not scored. */
-  rarity?: number;
-  /** One line saying why it stands out. Absent when not scored. */
-  rarityReason?: string;
-}
+/** A photo or a screenshot that appeared in the gallery. */
+export type CaptureSource = 'photo' | 'screenshot';
 
-export type CaptureStatus = 'new' | 'digested' | 'failed' | 'added' | 'dismissed';
+export const CAPTURE_SOURCES: CaptureSource[] = ['photo', 'screenshot'];
 
-export const CAPTURE_STATUSES: CaptureStatus[] = ['new', 'digested', 'failed', 'added', 'dismissed'];
-
-/** 'call' and 'message' come only from the simulated source; ordinary apps cannot read the real ones. */
-export type CaptureSource = 'photo' | 'screenshot' | 'note' | 'call' | 'message';
-
-export const CAPTURE_SOURCES: CaptureSource[] = ['photo', 'screenshot', 'note', 'call', 'message'];
-
-/** One thing the user handed to the phone during the day. */
+/** One image the person saved during the day, with the text read from it. */
 export interface Capture {
   id: string;
   createdAt: number;
   source: CaptureSource;
   text: string;
   status: CaptureStatus;
-  /** True for artificial data (the mock user's history, simulated calls and messages). Absent means real. */
-  demo?: boolean;
-  suggestion?: Suggestion;
   error?: string;
-  eventId?: number;
-  /** The gallery asset an automatically read photo or screenshot came from (system build). */
+  /** The gallery asset it came from. */
   imageUri?: string;
-  /** Where the text of an image came from (T-111); absent for a typed or older capture. */
+  /** Where its text came from (T-111). */
   recognitionSource?: RecognitionSource;
   /** Older builds' flag, read once as `recognitionSource: 'simulated'` and then dropped. */
   recognitionSimulated?: boolean;

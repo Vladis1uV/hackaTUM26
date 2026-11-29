@@ -1,11 +1,5 @@
-import { RECOGNITION_SOURCES } from '../model/Recognizer';
-import {
-  Capture,
-  CAPTURE_SOURCES,
-  CAPTURE_STATUSES,
-  Suggestion,
-  SUGGESTION_KINDS
-} from '../model/Capture';
+import { RECOGNITION_SOURCES, RecognitionSource } from '../model/Recognizer';
+import { Capture, CAPTURE_SOURCES, CAPTURE_STATUSES } from '../model/Capture';
 
 /** What was found in the parsed inbox file. */
 export interface CaptureReadResult {
@@ -20,9 +14,10 @@ export interface CaptureReadResult {
 /**
  * Turns whatever JSON.parse returned for the inbox file into captures the rest of the app
  * can trust. JSON that parses is not necessarily an inbox: the file may hold null, an
- * object, or an array with broken entries. Usable records are kept and repaired where the
- * repair is safe; the rest are dropped, so one bad entry neither crashes the digest nor
- * costs the whole inbox.
+ * object, or an array with broken entries. Usable records are kept with only the fields the
+ * model has; the rest are dropped and counted, so one bad entry costs neither the screen nor
+ * the whole inbox. A capture from an older build with a source or status that no longer
+ * exists (a note, a call, a digested item) is dropped the same way.
  *
  * No Kit is imported here, so the rules are covered by local unit tests.
  */
@@ -35,7 +30,7 @@ export function readCaptures(parsed: Object | null): CaptureReadResult {
   for (let i = 0; i < entries.length; i++) {
     const entry: Capture | null = entries[i];
     if (entry !== null && isCapture(entry)) {
-      captures.push(withUsableSuggestion(withDemoFlag(entry)));
+      captures.push(cleaned(entry));
     }
   }
   return { captures: captures, dropped: entries.length - captures.length, isList: true };
@@ -52,57 +47,32 @@ function isCapture(entry: Capture): boolean {
 }
 
 /**
- * Only the boolean `true` marks demo data. Any other stored value is read as "real", so a
- * damaged flag can never make a real capture disappear when demo data is removed.
+ * The capture with only the fields of the model. Where the text came from is kept only when
+ * it is a known source; the older `recognitionSimulated: true` reads as 'simulated'. A gallery
+ * uri and an error must be text. A stored `new` reads as `read`.
  */
-function withDemoFlag(capture: Capture): Capture {
-  if (capture.demo !== true) {
-    capture.demo = undefined;
+function cleaned(entry: Capture): Capture {
+  const capture: Capture = {
+    id: entry.id,
+    createdAt: entry.createdAt,
+    source: entry.source,
+    text: entry.text,
+    // A capture is saved only after its text was read, so a stored 'new' one is finished: older
+    // builds kept 'new' to mean "waiting for the night run".
+    status: entry.status === 'new' ? 'read' : entry.status
+  };
+  if (typeof entry.error === 'string' && entry.error.length > 0) {
+    capture.error = entry.error;
   }
-  // The same for the simulated-recognition label, and a gallery uri must be text.
-  // Where the text came from: only a known source is kept; the older flag reads as 'simulated'.
-  if (capture.recognitionSource === undefined && capture.recognitionSimulated === true) {
-    capture.recognitionSource = 'simulated';
+  if (typeof entry.imageUri === 'string' && entry.imageUri.length > 0) {
+    capture.imageUri = entry.imageUri;
   }
-  if (capture.recognitionSource !== undefined && !RECOGNITION_SOURCES.includes(capture.recognitionSource)) {
-    capture.recognitionSource = undefined;
+  let source: RecognitionSource | undefined = entry.recognitionSource;
+  if (source === undefined && entry.recognitionSimulated === true) {
+    source = 'simulated';
   }
-  capture.recognitionSimulated = undefined;
-  if (typeof capture.imageUri !== 'string' || capture.imageUri.length === 0) {
-    capture.imageUri = undefined;
-  }
-  return capture;
-}
-
-/** A capture whose stored suggestion is unreadable goes back to the queue for the next digest. */
-function withUsableSuggestion(capture: Capture): Capture {
-  const suggestion: Suggestion | undefined | null = capture.suggestion;
-  if (suggestion === undefined) {
-    return capture;
-  }
-  const usable: boolean = suggestion !== null && typeof suggestion === 'object' &&
-    typeof suggestion.title === 'string' && typeof suggestion.start === 'string' &&
-    typeof suggestion.end === 'string' && typeof suggestion.location === 'string' &&
-    typeof suggestion.summary === 'string' && typeof suggestion.kind === 'string' &&
-    typeof suggestion.actionable === 'boolean' && typeof suggestion.confidence === 'string';
-  if (!usable) {
-    capture.suggestion = undefined;
-    capture.status = 'new';
-    return capture;
-  }
-  const kept: Suggestion = suggestion as Suggestion;
-  // Kinds saved before the contract was narrowed (deadline, place, idea) are not in the union.
-  if (!SUGGESTION_KINDS.includes(kept.kind)) {
-    kept.kind = 'other';
-  }
-  // A rarity that is not a score between 0 and 1 with its reason is treated as "not scored".
-  const rarity: number | undefined = kept.rarity;
-  const reason: string | undefined = kept.rarityReason;
-  const scored: boolean = typeof rarity === 'number' && Number.isFinite(rarity) && rarity >= 0 && rarity <= 1 &&
-    typeof reason === 'string';
-  if (!scored) {
-    kept.rarity = undefined;
-    kept.rarityReason = undefined;
+  if (source !== undefined && RECOGNITION_SOURCES.includes(source)) {
+    capture.recognitionSource = source;
   }
   return capture;
 }

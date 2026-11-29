@@ -3,17 +3,8 @@ import { RecognitionSource, Recognizer } from '../../main/ets/model/Recognizer';
 import {
   DEMO_IMAGES, DemoImage, demoImageFor, fileNameOf, UNKNOWN_IMAGE_TEXT
 } from '../../main/ets/services/understanding/DemoImageTexts';
-import { OCR_CAPABILITY, pickRecognizer } from '../../main/ets/services/understanding/RecognizerChoice';
+import { pickRecognizer } from '../../main/ets/services/understanding/RecognizerChoice';
 import { SimulatedRecognizer } from '../../main/ets/services/understanding/SimulatedRecognizer';
-import poster from './fixtures/poster-en-concert.json';
-import screenshot from './fixtures/social-post-event-screenshot.json';
-import recipe from './fixtures/social-post-recipe-reel.json';
-import hiking from './fixtures/social-post-hiking-route.json';
-
-interface FixtureText {
-  id: string;
-  text: string;
-}
 
 /** Stands in for Core Vision Kit, which local tests cannot load. */
 class FakeRealRecognizer implements Recognizer {
@@ -30,28 +21,13 @@ class FakeRealRecognizer implements Recognizer {
 
 export default function recognizerTest() {
   describe('Recognizer', () => {
-    it('picks the real recognizer when the device can recognise text', 0, () => {
-      let asked: string = '';
-      const chosen: Recognizer = pickRecognizer((capability: string) => {
-        asked = capability;
-        return true;
-      }, () => true, () => new FakeRealRecognizer(), () => new FakeRealRecognizer('cloud'));
-      expect(asked).assertEqual(OCR_CAPABILITY);
-      expect(chosen.source).assertEqual('device');
+    it('picks the cloud model when a key is saved', 0, () => {
+      expect(pickRecognizer(() => true, () => new FakeRealRecognizer('cloud')).source).assertEqual('cloud');
     });
 
-    it('picks the cloud model without OCR when a key is saved', 0, () => {
-      const chosen: Recognizer = pickRecognizer(() => false, () => true, () => new FakeRealRecognizer(),
-        () => new FakeRealRecognizer('cloud'));
-      expect(chosen.source).assertEqual('cloud');
-    });
-
-    it('picks the simulation without OCR and without a key, making neither real one', 0, () => {
+    it('picks the simulation without a key, and does not make the cloud one', 0, () => {
       let made: boolean = false;
-      const chosen: Recognizer = pickRecognizer(() => false, () => false, () => {
-        made = true;
-        return new FakeRealRecognizer();
-      }, () => {
+      const chosen: Recognizer = pickRecognizer(() => false, () => {
         made = true;
         return new FakeRealRecognizer('cloud');
       });
@@ -79,15 +55,5 @@ export default function recognizerTest() {
       expect(found !== undefined && found.tag === 'social-post-hiking-route').assertTrue();
     });
 
-    it('keeps every demo text equal to the fixture of the same id', 0, () => {
-      const fixtures: FixtureText[] = [poster as FixtureText, screenshot as FixtureText, recipe as FixtureText,
-        hiking as FixtureText];
-      expect(DEMO_IMAGES.length).assertEqual(fixtures.length);
-      for (const image of DEMO_IMAGES) {
-        const fixture: FixtureText | undefined = fixtures.find((f: FixtureText) => f.id === image.tag);
-        expect(fixture !== undefined).assertTrue();
-        expect(image.text).assertEqual(fixture !== undefined ? fixture.text : '');
-      }
-    });
   });
 }

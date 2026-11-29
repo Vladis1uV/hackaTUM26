@@ -13,7 +13,7 @@ import {
 const PATH: string = '/files/captures.json';
 const NOW: number = Date.UTC(2026, 10, 28, 22, 15, 2);
 const ASIDE: string = '/files/captures.json.corrupt-20261128T221502Z';
-const ONE_CAPTURE: string = '[{"id":"a","createdAt":1,"source":"note","text":"x","status":"new"}]';
+const ONE_CAPTURE: string = '[{"id":"a","createdAt":1,"source":"photo","text":"x","status":"read"}]';
 
 /** An in-memory stand-in for the app sandbox, with switches for the failures that matter. */
 class FakeFiles implements InboxFiles {

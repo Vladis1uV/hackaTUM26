@@ -103,6 +103,7 @@ export class GalleryIngest {
     capture.recognitionSource = recognizer.source;
     try {
       capture.text = (await recognizer.recognize(uri)).trim();
+      capture.status = 'read';
     } catch (e) {
       capture.status = 'failed';
       capture.error = errorMessage(e as Object);

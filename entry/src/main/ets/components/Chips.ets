@@ -54,33 +54,3 @@ export function RecognitionChip(source: RecognitionSource | undefined) {
       .borderColor($r('app.color.text_secondary'))
   }
 }
-
-/** The same label on the night gradient, where the theme's text colours do not apply. */
-@Builder
-export function SimulatedChipOnNight() {
-  Text($r('app.string.label_simulated'))
-    .fontSize(10)
-    .lineHeight(14)
-    .fontWeight(FontWeight.Medium)
-    .letterSpacing(0.4)
-    .textCase(TextCase.UpperCase)
-    .fontColor($r('app.color.on_night'))
-    .padding({ left: 8, right: 8, top: 1, bottom: 1 })
-    .borderRadius(4)
-    .borderWidth(1)
-    .borderStyle(BorderStyle.Dashed)
-    .borderColor($r('app.color.on_night_soft'))
-}
-
-/** Marks a task or plan the ranking puts near the top. */
-@Builder
-export function ImportanceChip() {
-  Text($r('app.string.label_important'))
-    .fontSize(10)
-    .lineHeight(14)
-    .fontWeight(FontWeight.Medium)
-    .fontColor($r('app.color.accent'))
-    .backgroundColor($r('app.color.accent_soft'))
-    .padding({ left: 8, right: 8, top: 2, bottom: 2 })
-    .borderRadius(999)
-}

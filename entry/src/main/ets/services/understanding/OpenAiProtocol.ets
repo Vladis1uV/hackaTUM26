@@ -1,7 +1,4 @@
-import { Suggestion } from '../../model/Capture';
-import { readSuggestion } from './AnswerParser';
 import { ExtractionError } from './ExtractionError';
-import { buildUserText, SUGGESTION_SCHEMA, SYSTEM_PROMPT } from './ExtractionPrompt';
 
 /**
  * Request and answer of the OpenAI Responses API, kept free of Kit imports so both can be
@@ -12,9 +9,6 @@ import { buildUserText, SUGGESTION_SCHEMA, SYSTEM_PROMPT } from './ExtractionPro
 export const OPENAI_ENDPOINT: string = 'https://api.openai.com/v1/responses';
 /** Lowest-cost current model with Structured Outputs; see report T-106. */
 export const OPENAI_MODEL: string = 'gpt-6-luna';
-const REASONING_EFFORT: string = 'low';
-// Reasoning tokens count against this limit too; the answer itself is a few hundred tokens.
-const MAX_OUTPUT_TOKENS: number = 4000;
 // A 429 with one of these is a billing or quota limit, which a retry cannot lift
 // (https://developers.openai.com/api/docs/guides/error-codes).
 const QUOTA_CODES: string[] = ['credit_balance_exhausted', 'organization_spend_limit_exceeded',
@@ -51,21 +45,6 @@ export interface OpenAiResponse {
   error?: OpenAiError | null;
 }
 
-/**
- * The request body. Only the saved text and the two dates go out; `store: false` asks
- * OpenAI not to keep the response for later retrieval.
- */
-export function buildOpenAiBody(text: string, savedAt: Date, now: Date): string {
-  const userText: string = buildUserText(text, savedAt, now);
-  return '{"model":"' + OPENAI_MODEL + '",' +
-    '"input":[{"role":"system","content":' + JSON.stringify(SYSTEM_PROMPT) + '},' +
-    '{"role":"user","content":' + JSON.stringify(userText) + '}],' +
-    '"text":{"format":{"type":"json_schema","name":"suggestion","schema":' + SUGGESTION_SCHEMA + ',"strict":true}},' +
-    '"reasoning":{"effort":"' + REASONING_EFFORT + '"},' +
-    '"max_output_tokens":' + MAX_OUTPUT_TOKENS + ',' +
-    '"store":false}';
-}
-
 export function openAiHeaders(apiKey: string): Record<string, string> {
   const header: Record<string, string> = {
     'content-type': 'application/json',
@@ -77,11 +56,6 @@ export function openAiHeaders(apiKey: string): Record<string, string> {
 export function missingKeyError(): ExtractionError {
   return new ExtractionError('The demo setup is incomplete: no OpenAI API key. Add it on the Demo setup screen.',
     false);
-}
-
-/** Turns the body of a 200 response into a validated suggestion, or throws. */
-export function parseOpenAiAnswer(raw: string, now: Date): Suggestion {
-  return readSuggestion(readOpenAiOutputText(raw), now);
 }
 
 /**

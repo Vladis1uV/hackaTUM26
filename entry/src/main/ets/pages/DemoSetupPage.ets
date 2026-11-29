@@ -1,9 +1,8 @@
 import { AmbientBackground } from '../components/Ambient';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings } from '../data/Settings';
-import { cleanApiKey, maskedKey } from '../components/DigestFormat';
+import { cleanApiKey, maskedKey } from '../components/KeyFormat';
 import { ScreenHeader } from '../components/Parts';
-import { imagesGoToCloud } from '../components/BuildKind';
 
 const TAG: string = 'DemoSetupPage';
 
@@ -86,7 +85,7 @@ export struct DemoSetupPage {
         }
       })
       Column({ space: 12 }) {
-        Text(imagesGoToCloud() ? $r('app.string.setup_explanation_emulator') : $r('app.string.setup_explanation'))
+        Text($r('app.string.setup_explanation'))
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
           .width('100%')

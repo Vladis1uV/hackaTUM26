@@ -1,18 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { Suggestion } from '../../main/ets/model/Capture';
 import { ExtractionError } from '../../main/ets/services/understanding/ExtractionError';
 import { withOneRetry } from '../../main/ets/services/understanding/OneRetry';
 
-const RESULT: Suggestion = {
-  kind: 'other',
-  title: '',
-  start: '',
-  end: '',
-  location: '',
-  summary: '',
-  actionable: false,
-  confidence: 'low'
-};
+const RESULT: string = 'the text';
 
 /** An attempt that fails with the given errors in turn, then succeeds, and counts its calls. */
 class ScriptedAttempt {
@@ -23,7 +13,7 @@ class ScriptedAttempt {
     this.failures = failures;
   }
 
-  async run(): Promise<Suggestion> {
+  async run(): Promise<string> {
     this.calls++;
     if (this.calls <= this.failures.length) {
       throw this.failures[this.calls - 1];
