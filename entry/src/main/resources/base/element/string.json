@@ -17,6 +17,10 @@
       "value": "Adds the events you accept to your calendar so you get a reminder."
     },
     {
+      "name": "gallery_reason",
+      "value": "Reads the text of new photos and screenshots on the device, so they become notes by themselves. The images never leave the device."
+    },
+    {
       "name": "today_title",
       "value": "Today"
     },

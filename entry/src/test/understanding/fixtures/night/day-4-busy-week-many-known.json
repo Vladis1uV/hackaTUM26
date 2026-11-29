@@ -1,0 +1,189 @@
+{
+  "id": "day-4-busy-week-many-known",
+  "covers": [
+    "work notes",
+    "deadline",
+    "event screenshot",
+    "advertisement",
+    "known items re-ranked"
+  ],
+  "note": "A full work day with ten open items. The new deadline and the parcel pickup are tasks. An open item that the day's texts make urgent (the tax form) may get a higher importance.",
+  "input": {
+    "now": "2026-12-01T23:10",
+    "profile": {
+      "likes": [
+        "Co-op and strategy video games.",
+        "Small concerts of indie bands.",
+        "Bouldering."
+      ],
+      "routine": [
+        "Works in an office from 9:00 to 17:30 on weekdays.",
+        "Calls their mother every Sunday evening."
+      ],
+      "habits": [
+        "Plays video games with friends every Saturday evening.",
+        "Rarely cooks; orders food at the weekend."
+      ]
+    },
+    "captures": [
+      {
+        "id": "deadline-note",
+        "source": "note",
+        "savedAt": "2026-12-01T10:02",
+        "text": "contract renewal for the flat: sign + send back by 4.12., otherwise it runs out"
+      },
+      {
+        "id": "parcel",
+        "source": "screenshot",
+        "savedAt": "2026-12-01T12:30",
+        "text": "12:30                         LTE  55%\nYour parcel is waiting\nPickup point: Kiosk am Markt\nCollect by 3 Dec 2026\nPickup code shown in the app"
+      },
+      {
+        "id": "meetup",
+        "source": "screenshot",
+        "savedAt": "2026-12-01T15:40",
+        "text": "Indie Game Dev Meetup #14\nWed 9 Dec, 19:00\nPlaytests, pizza, demo night\nThe Loading Bay, 2nd floor\n43 going"
+      },
+      {
+        "id": "tax-reminder",
+        "source": "photo",
+        "savedAt": "2026-12-01T17:05",
+        "text": "FINANZAMT\nErinnerung\nBitte reichen Sie die fehlenden Unterlagen\nbis zum 10.12.2026 ein."
+      },
+      {
+        "id": "ad-phone",
+        "source": "photo",
+        "savedAt": "2026-12-01T08:15",
+        "text": "THE NEW X-PHONE\nbrighter. faster.\nfrom 29 EUR / month*\n*24 months contract"
+      },
+      {
+        "id": "lunch-note",
+        "source": "note",
+        "savedAt": "2026-12-01T12:55",
+        "text": "lunch was good, the thai place next to the office"
+      }
+    ],
+    "known": [
+      {
+        "id": "k-tax",
+        "type": "task",
+        "title": "Send the tax documents",
+        "rank": 0.4
+      },
+      {
+        "id": "k-dentist",
+        "type": "task",
+        "title": "Book the dentist check-up",
+        "rank": 0.7
+      },
+      {
+        "id": "k-gift",
+        "type": "task",
+        "title": "Buy a birthday present for Jonas",
+        "rank": 0.6
+      },
+      {
+        "id": "k-shoes",
+        "type": "task",
+        "title": "Return the climbing shoes",
+        "rank": 0.5
+      },
+      {
+        "id": "k-library",
+        "type": "task",
+        "title": "Renew the library card",
+        "rank": 0.3
+      },
+      {
+        "id": "k-game",
+        "type": "plan",
+        "title": "Try the new co-op game with friends",
+        "rank": 0.8
+      },
+      {
+        "id": "k-concert",
+        "type": "plan",
+        "title": "Hollow Pines live",
+        "rank": 0.6
+      },
+      {
+        "id": "k-film",
+        "type": "plan",
+        "title": "Watch \"The Long Tide\"",
+        "rank": 0.3
+      },
+      {
+        "id": "k-hike",
+        "type": "plan",
+        "title": "Herzogstand loop from Walchensee",
+        "rank": 0.5
+      },
+      {
+        "id": "k-pottery",
+        "type": "plan",
+        "title": "Beginner pottery course",
+        "rank": 0.2
+      }
+    ]
+  },
+  "expect": {
+    "captures": {
+      "deadline-note": {
+        "type": "task",
+        "importance": [
+          "high"
+        ]
+      },
+      "parcel": {
+        "type": "task",
+        "importance": [
+          "mid",
+          "high"
+        ]
+      },
+      "meetup": {
+        "type": "plan",
+        "groups": [
+          "games",
+          "learning",
+          "other"
+        ],
+        "importance": [
+          "mid",
+          "high"
+        ]
+      },
+      "tax-reminder": {
+        "type": "task",
+        "alsoAccepted": [
+          "none"
+        ],
+        "importance": [
+          "high"
+        ]
+      },
+      "ad-phone": {
+        "type": "none"
+      },
+      "lunch-note": {
+        "type": "none"
+      }
+    },
+    "above": [
+      [
+        "deadline-note",
+        "meetup"
+      ],
+      [
+        "parcel",
+        "ad-phone"
+      ]
+    ],
+    "updates": {
+      "k-tax": [
+        "mid",
+        "high"
+      ]
+    }
+  }
+}
