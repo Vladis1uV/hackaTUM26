@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Vladis1uV
-- Status: blocked by T-006
+- Status: dropped (CP-05: T-600 removes this code)
 - Depends on: T-006 (the screens must no longer use the old path). Rewritten at CP-03: the malformed-key message moved to T-108.
 
 ## Goal

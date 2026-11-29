@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: to do
+- Status: done
 - Depends on: none. This is the prerequisite for every task that reads the gallery or the call
   log, so it goes first.
 
