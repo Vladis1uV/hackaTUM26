@@ -199,6 +199,46 @@
     {
       "name": "notice_gallery_failed",
       "value": "The gallery could not be watched, so new photos and screenshots are not added by themselves right now. Close the app and open it again to retry."
+    },
+    {
+      "name": "widget_display_name",
+      "value": "Unusual today"
+    },
+    {
+      "name": "widget_description",
+      "value": "What stands out for you today, noticed overnight."
+    },
+    {
+      "name": "widget_name",
+      "value": "Sleeping Phone"
+    },
+    {
+      "name": "widget_demo",
+      "value": "Demo"
+    },
+    {
+      "name": "widget_nothing",
+      "value": "Nothing unusual today."
+    },
+    {
+      "name": "widget_calendar",
+      "value": "Add to calendar"
+    },
+    {
+      "name": "widget_look_up",
+      "value": "Look it up"
+    },
+    {
+      "name": "widget_call_back",
+      "value": "Call back"
+    },
+    {
+      "name": "widget_dismiss",
+      "value": "Dismiss"
+    },
+    {
+      "name": "widget_added_to_calendar",
+      "value": "“%s” is in your calendar."
     }
   ]
 }

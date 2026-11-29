@@ -13,6 +13,7 @@ import { NightAnswer } from '../understanding/NightAnswer';
 import { OpenAiNightJudge } from '../understanding/OpenAiNightJudge';
 import { CallLog } from './CallLog';
 import { isEmptyNight, NightPlan, planNight } from './NightPlan';
+import { updateWidgets } from '../../widget/WidgetUpdater';
 
 const TAG: string = 'NightRun';
 
@@ -62,6 +63,7 @@ export class NightRun {
       store.saveSentIds(sent.concat(plan.sentIds));
       result.ok = true;
       result.added = next.length - stored.length;
+      await updateWidgets(context);
       result.dropped = answer.dropped;
       hilog.info(0x0001, TAG, 'night run: sent %{public}d captures and %{public}d calls, %{public}d history texts; ' +
         'stored %{public}d suggestions, dropped %{public}d', result.sentCaptures, result.sentCalls,
