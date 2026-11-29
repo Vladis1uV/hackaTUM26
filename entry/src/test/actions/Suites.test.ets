@@ -1,6 +1,7 @@
 import captureValidationTest from './CaptureValidation.test';
 import demoHistoryTest from './DemoHistory.test';
 import digestNoticeTest from './DigestNotice.test';
+import galleryIngestTest from './GalleryIngest.test';
 import inboxRecoveryTest from './InboxRecovery.test';
 import itemValidationTest from './ItemValidation.test';
 import nightServiceTest from './NightService.test';
@@ -15,6 +16,7 @@ export default function actionsSuites() {
   captureValidationTest();
   demoHistoryTest();
   digestNoticeTest();
+  galleryIngestTest();
   inboxRecoveryTest();
   itemValidationTest();
   nightServiceTest();

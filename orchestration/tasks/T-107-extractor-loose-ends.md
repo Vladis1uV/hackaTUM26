@@ -1,7 +1,7 @@
 # T-107 Remove the code the night ranker replaced
 
 - Track: understanding
-- Owner: @Arsen1y24
+- Owner: @Vladis1uV
 - Status: blocked by T-006
 - Depends on: T-006 (the screens must no longer use the old path). Rewritten at CP-03: the malformed-key message moved to T-108.
 
