@@ -249,18 +249,22 @@ export struct MorningPage {
 
   @Builder
   listTitle(title: Resource, count: number) {
-    Text(title)
-      .fontSize(18)
-      .fontWeight(FontWeight.Medium)
-      .fontColor($r('app.color.primary_text'))
-      .width('100%')
-      .margin({ top: 8 })
-    if (count === 0) {
-      Text($r('app.string.morning_list_empty'))
-        .fontSize(14)
-        .fontColor($r('app.color.secondary_text'))
+    Column({ space: 4 }) {
+      Text(title)
+        .fontSize(18)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.primary_text'))
         .width('100%')
+        .margin({ top: 8 })
+      if (count === 0) {
+        Text($r('app.string.morning_list_empty'))
+          .fontSize(14)
+          .fontColor($r('app.color.secondary_text'))
+          .width('100%')
+      }
     }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
   }
 
   @Builder
