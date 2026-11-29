@@ -1,6 +1,5 @@
 import { AmbientBackground, FONT_DISPLAY, registerDisplayFont } from '../components/Ambient';
 import { common } from '@kit.AbilityKit';
-import { call } from '@kit.TelephonyKit';
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Capture } from '../model/Capture';
@@ -122,8 +121,21 @@ struct Index {
     if (command === undefined) {
       return;
     }
+    hilog.info(0x0001, TAG, 'widget request %{public}s for %{public}s', command.action, command.suggestionId);
     AppStorage.set<string>(WIDGET_REQUEST, '');
     this.carryOut(command);
+  }
+
+  /**
+   * The Phone app with the number on its dial pad; the person taps call themselves. Started
+   * directly: on the emulator `call.makeCall` reports success but shows nothing.
+   */
+  private async openDialer(context: common.UIAbilityContext, phoneNumber: string): Promise<void> {
+    await context.startAbility({
+      bundleName: 'com.ohos.contacts',
+      abilityName: 'com.ohos.contacts.MainAbility',
+      uri: `tel:${phoneNumber}`
+    });
   }
 
   private async carryOut(command: WidgetCommand): Promise<void> {
@@ -132,6 +144,7 @@ struct Index {
     const all: Suggestion[] = store.load();
     const suggestion: Suggestion | undefined = all.find((s: Suggestion) => s.id === command.suggestionId);
     if (suggestion === undefined || suggestion.status !== 'open') {
+      hilog.warn(0x0001, TAG, 'widget request for a suggestion that is not open: %{public}s', command.suggestionId);
       return;
     }
     try {
@@ -147,7 +160,7 @@ struct Index {
         await context.startAbility({ action: 'ohos.want.action.viewData', uri: searchLink(suggestion.searchQuery) });
       } else {
         // Opens the Phone app with the number filled in; the person taps call themselves.
-        await call.makeCall(context, suggestion.callNumber);
+        await this.openDialer(context, suggestion.callNumber);
         closeSuggestion(all, suggestion.id, 'done');
         store.save(all);
       }
