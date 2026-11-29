@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { CallerStats, CallRecord } from '../../main/ets/model/Calls';
 import {
-  CallInsert, CallRow, DEMO_CALL_MARKER, DEMO_COLLEAGUE, DEMO_MOM, demoCalls, millisOf, normalizedNumber, recentRecords,
-  recordOf, stats
+  CallInsert, CallRow, DEMO_BROTHER, DEMO_CALL_MARKER, DEMO_COLLEAGUE, DEMO_MOM, demoCalls, millisOf, missedCallNow,
+  normalizedNumber, recentRecords, recordOf, stats
 } from '../../main/ets/services/actions/CallRules';
 
 const NOW: number = new Date(2026, 10, 29, 22, 0).getTime();
@@ -79,25 +79,44 @@ export default function callRulesTest() {
   });
 
   describe('the demo month of calls', () => {
-    it('is all marked, and today has a missed call from Mom and a rejected unknown call', 0, () => {
+    const startOfToday: number = new Date(NOW).setHours(0, 0, 0, 0);
+
+    it('marks the demo rows and seeds today with answered calls from Mom and Lena and a rejected unknown call', 0, () => {
       const inserts: CallInsert[] = demoCalls(NOW);
       expect(inserts.every((i: CallInsert) => i.extra1 === DEMO_CALL_MARKER)).assertTrue();
       const today: CallRecord[] = recentRecords(recordsOf(inserts), NOW, 30)
-        .filter((r: CallRecord) => r.time > NOW - 6 * 60 * 60 * 1000);
-      expect(today.length).assertEqual(2);
-      expect(today.some((r: CallRecord) => r.name === 'Mom' && r.state === 'missed')).assertTrue();
+        .filter((r: CallRecord) => r.time >= startOfToday && r.direction === 'in');
+      expect(today.some((r: CallRecord) => r.number === DEMO_MOM && r.state === 'answered')).assertTrue();
+      expect(today.some((r: CallRecord) => r.number === DEMO_COLLEAGUE && r.state === 'answered')).assertTrue();
       expect(today.some((r: CallRecord) => r.name === '' && r.state === 'rejected')).assertTrue();
+      expect(today.some((r: CallRecord) => r.number === DEMO_BROTHER && r.state === 'missed')).assertFalse();
     });
 
-    it('makes Mom someone who is nearly always answered, and Lena a colleague who calls sometimes', 0, () => {
-      const month: CallRecord[] = recordsOf(demoCalls(NOW)).filter((r: CallRecord) => r.time < NOW - 6 * 60 * 60 * 1000);
+    it('gives Mom and Lena a history of regularly answered incoming calls', 0, () => {
+      const month: CallRecord[] = recordsOf(demoCalls(NOW))
+        .filter((r: CallRecord) => r.time < startOfToday && r.direction === 'in');
       const callers: CallerStats[] = stats(month);
       const mom: CallerStats = callers.find((c: CallerStats) => c.number === normalizedNumber(DEMO_MOM)) as CallerStats;
       const lena: CallerStats = callers.find((c: CallerStats) => c.number === normalizedNumber(DEMO_COLLEAGUE)) as CallerStats;
       expect(mom.calls >= 10).assertTrue();
       expect(mom.answered / mom.calls >= 0.9).assertTrue();
       expect(lena.name).assertEqual('Lena Brandt');
-      expect(lena.calls < mom.calls).assertTrue();
+      expect(lena.calls >= 10).assertTrue();
+      expect(lena.answered / lena.calls >= 0.9).assertTrue();
+    });
+
+    it('creates a missed call on demand from the brother whose earlier calls were answered', 0, () => {
+      const earlier: CallRecord[] = recordsOf(demoCalls(NOW)).filter((r: CallRecord) =>
+        r.number === DEMO_BROTHER && r.direction === 'in' && r.time < startOfToday);
+      expect(earlier.length > 1).assertTrue();
+      expect(earlier.every((r: CallRecord) => r.state === 'answered')).assertTrue();
+
+      const missed: CallRecord = recordsOf([missedCallNow(NOW)])[0];
+      expect(missed.number).assertEqual(DEMO_BROTHER);
+      expect(missed.direction).assertEqual('in');
+      expect(missed.state).assertEqual('missed');
+      expect(missed.demo).assertTrue();
+      expect(missed.time >= startOfToday && missed.time <= NOW).assertTrue();
     });
   });
 }
