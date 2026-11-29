@@ -2,7 +2,7 @@
 
 - Track: actions
 - Owner: @Vladis1uV
-- Status: blocked by T-603
+- Status: done (button only; the scheduled job was dropped by @Vladis1uV, see report T-604)
 - Depends on: T-603.
 
 ## Goal

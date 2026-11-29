@@ -53,23 +53,27 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 ### Open
 
+Since late on 2026-11-29 the team works in **fast mode**: with the deadline close, changes go
+straight to small branches and pull requests without task files, reports or unit tests
+(PRs #59 to #66). The two task files left describe what is still to do.
+
 | Task | Title | Track | Owner | Status | Needs |
 | --- | --- | --- | --- | --- | --- |
-| [T-111](T-111-cloud-text-recognition.md) | Text recognition by the OpenAI model on the emulator | understanding | @Vladis1uV | in review (#50) | emulator, OpenAI key |
-| [T-600](T-600-cut-to-the-new-scope.md) | Cut everything the new scope removes | conductor | @Vladis1uV | blocked by T-111 | build, emulator |
-| [T-601](T-601-call-log.md) | Call log: the last 30 days, per-person stats, the demo month | actions | @Vladis1uV | blocked by T-600 | emulator |
-| [T-602](T-602-text-history.md) | 30-day history of texts, with the demo month | actions | @Vladis1uV | blocked by T-600 | build |
-| [T-603](T-603-night-analysis.md) | Night analysis: one model call judges the day against the month | understanding | @Vladis1uV | blocked by T-601, T-602 | build, emulator, OpenAI key |
-| [T-604](T-604-widget.md) | The widget: suggestions on the home screen | ui | @Vladis1uV | blocked by T-603 | emulator |
-| [T-605](T-605-night-trigger.md) | Night trigger: the demo button and a scheduled job | actions | @Vladis1uV | blocked by T-603 | emulator |
-| [T-606](T-606-app-screen.md) | The app screen: the list of suggestions and Demo setup | ui | @Vladis1uV | blocked by T-604 | emulator |
-| [T-308](T-308-documents-final-pass.md) | README, workflow log and demo script for CP-05 | conductor | @Vladis1uV | blocked by T-606 | emulator |
-| [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-308 | emulator |
+| [T-606](T-606-app-screen.md) | The app screen: the list of suggestions and Demo setup | ui | @Vladis1uV | to do (Home shows images and today's calls, no suggestion list yet) | emulator |
+| [T-308](T-308-documents-final-pass.md) | README, workflow log and demo script for CP-05 | conductor | @Vladis1uV | mostly done in PR "Bring the documents to the current state" | none |
+| [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | to do | emulator |
 
 ### Done
 
 | Task | Title | Owner | Left open |
 | --- | --- | --- | --- |
+| [T-605](done/T-605-night-trigger.md) | Night trigger | @Vladis1uV | the scheduled job was dropped; the demo uses "Run night now" and the gallery catch-up |
+| [T-604](done/T-604-widget.md) | The widget | @Vladis1uV | — |
+| [T-603](done/T-603-night-analysis.md) | Night analysis: one model call judges the day against the month | @Vladis1uV | — |
+| [T-602](done/T-602-text-history.md) | 30-day history of texts, with the demo month | @Vladis1uV | — |
+| [T-601](done/T-601-call-log.md) | Call log: the last 30 days, per-person stats, the demo month | @Vladis1uV | the Phone app shows demo calls dated 1970/1/1 |
+| [T-600](done/T-600-cut-to-the-new-scope.md) | Cut everything the new scope removes | @Vladis1uV | — |
+| [T-111](done/T-111-cloud-text-recognition.md) | Text recognition by the OpenAI model on the emulator | @Vladis1uV | — |
 | [T-501](done/T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | @Vladis1uV | — |
 | [T-110](done/T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | @Vladis1uV | the phone path is removed by T-600 (CP-05) |
 | [T-210](done/T-210-gallery-watcher.md) | Gallery watcher: a new photo becomes a capture | @Vladis1uV | — |
@@ -108,12 +112,5 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 From 2026-11-29 every open task belongs to @Vladis1uV, whose agent does all of the
 implementation. The other three teammates work on the visual design and the presentation.
-Since CP-05 there is one target: the emulator with the system build.
-
-1. T-111 (#50): the cloud recognizer.
-2. T-600: cut to the new scope.
-3. T-601 and T-602, in either order.
-4. T-603: the night analysis.
-5. T-604: the widget. Its first item (what the emulator can do from a widget) can be checked at any time.
-6. T-605, then T-606.
-7. T-308, then T-306.
+Since CP-05 there is one target: the emulator with the system build. What is left: T-606,
+then T-306.

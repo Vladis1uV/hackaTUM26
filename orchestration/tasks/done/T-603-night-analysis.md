@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Vladis1uV
-- Status: blocked by T-601, T-602
+- Status: done
 - Depends on: T-601, T-602.
 
 ## Goal

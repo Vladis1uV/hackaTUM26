@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: blocked by T-111
+- Status: done
 - Depends on: T-111 (#50), so its recognizer is not cut by mistake.
 
 ## Goal

@@ -2,21 +2,18 @@
 
 This project uses AI-assisted development. Keep this document current and public-safe. Do not include credentials, tokens, personal data, private endpoints, or confidential prompts.
 
-State of this document: everything merged into `main` up to pull request [#30]. Brought
-up to date in task T-305 ([#27]) and corrected in a follow-up ([#31]) after its review.
-
-To update it later: add one work-log line per newly merged task, add its pull request to
-the review table, recount the totals under that table, and check that every agent named
-in a new report is in the tools table.
+State of this document: everything merged into `main` up to pull request [#66]. The detailed
+work log and the review counts cover pull requests up to [#31] (task T-305). The later pull
+requests are listed in one table under "After CP-02", without review counts.
 
 ## Tools used
 
 | Model, agent, MCP server, or Agent Skill | Version or source | Role in the project |
 | --- | --- | --- |
 | Claude Code with Claude Fable 5.2 | Anthropic CLI | Orchestrator: idea evaluation against the platform, spec, contracts, task files, review at checkpoints. Also wrote the first non-UI slice ([#1]). Worker agent for T-102, T-201, T-202, T-203, T-204, T-300, T-301, T-303 and T-305. |
-| Claude Code with Claude Opus 5.5 | Anthropic CLI | Worker agent for T-001, T-002, T-003, T-004, T-005, T-100, T-101, T-106, T-200, T-302, T-304 and T-307. |
+| Claude Code with Claude Opus 5.5 | Anthropic CLI | Worker agent for T-001, T-002, T-003, T-004, T-005, T-100, T-101, T-106, T-200, T-302, T-304 and T-307, and for every task from T-006 on (T-104, T-108 to T-111, T-206, T-207, T-210, T-501, T-600 to T-604). Orchestrator from CP-04 on, and the only implementing agent in fast mode (PRs #59 to #66). |
 | Claude Code subagents | started by the T-305 worker session, same model as that session | Review of the T-305 changes in rounds, two subagents each: one recounted the numbers in this file from the pull requests, the other checked the README and the disclosure against the code and the reports. The first round reported after the teammate's review; its fixes and the later rounds are in report T-305. |
-| Codex with GPT-6 and GPT-6.1-sol | named by the reviewers in the reviews on [#11] (GPT-6) and [#27] (GPT-6.1-sol) | Review of two pull requests: the first one for T-302 against the task's acceptance list, and the one for T-305 against the code. |
+| Codex with GPT-6 and GPT-6.1-sol | named by the reviewers in the reviews on [#11] (GPT-6) and [#27] (GPT-6.1-sol) | Review of two pull requests: the first one for T-302 against the task's acceptance list, and the one for T-305 against the code. Later a Codex review of `main` at commit `01c6c63`; its findings were fixed in [#66]. |
 | DevEco CLI (`devecocli`) 1.3.12 | npm `@deveco/deveco-cli` | Build, lint, install, logs, UI inspection and HarmonyOS documentation search for the agents |
 | Agent Skills `ohos-app-scaffold`, `ohos-app-dev` | organisers' hackathon setup | Project scaffolding and the build-run-inspect loop |
 | Agent Skill `claude-api` | bundled with Claude Code | Request shape for the Claude Messages API, used when the first extractor was written ([#1]). The digest has since been switched to an OpenAI model ([#30]); see "AI feature disclosure". |
@@ -77,6 +74,23 @@ One line per task merged into `main`, in task order.
 | T-305 Bring `AI_WORKFLOW.md` and the platform feedback up to date | Claude Code, Fable 5.2 | This file; the platform feedback, the model and the key in `README.md`; one checklist item in `docs/demo-script.md` | [T-305](orchestration/reports/T-305.md) | [#27], then [#31] | Review only; no build needed. Review on [#27] by a teammate: 1 finding, fixed, then approved. [#27] was merged while the second round of review subagents was running; what that round found is corrected in [#31], which was in review when this was written |
 | T-307 Extractor interface and the OpenAI key in the contracts | Claude Code, Opus 5.5 | `model/Extractor.ets`, `data/Settings.ets`, `services/DigestService.ets`, `orchestration/CONTRACTS.md`, two lines in `services/ClaudeExtractor.ets` | [T-307](orchestration/reports/T-307.md) | [#24] | Build and 140 unit tests, by the author and again by the reviewer; no device check, nothing on screen changes. Review: approved, no findings |
 
+### After CP-02: redesign, emulator pivot, CP-05 and fast mode
+
+All by Claude Code with Claude Opus 5.5, owner @Vladis1uV, unless the report names someone else.
+Each task has its report in `orchestration/reports/`; the fast-mode pull requests have none.
+
+| Pull requests | What | Checked |
+| --- | --- | --- |
+| [#32], [#33], [#34], [#35], [#48] | CP-03: the night ranker (T-108, @Arsen1y24's task) and the Morning and Plans screens (T-006), a redesign of the screens | build, unit tests, emulator |
+| [#36], [#37], [#38], [#39] | CP-04: system-app facts, the emulator pivot, the system build and sign script (T-501), recognition real on the phone and simulated on the emulator (T-110) | emulator, `bm dump` |
+| [#40], [#43], [#44], [#45], [#46], [#47] | item store and ranking (T-206), the night service and mock user (T-207), the gallery watcher (T-210), night fixtures and a run against the real model (T-109, T-104), every task to one owner | build, unit tests, emulator, real model |
+| [#49], [#50] | T-111: the OpenAI model reads the text of each new gallery image on the emulator | emulator, real model |
+| [#52] to [#56], [#58] | CP-05: cut to what is unusual for this person (T-600), call log (T-601), 30-day text history (T-602), one night call (T-603), the widget and the gallery catch-up (T-604) | build, emulator, real model |
+| [#59] to [#66] | fast mode: the name PowerNap and its icon, the demo missed call from the brother, the whole image on the detail page, image labels from the night run, a scrolling widget with working buttons, today's calls on Home, Call back through the Phone app, fixes from a Codex review | build and the emulator, by the agent and by @Vladis1uV |
+
+[#51] (platform facts for writing the call log) is still open; its facts are in
+`orchestration/PLATFORM_FACTS.md`. [#57] (an earlier widget) was closed in favour of [#58].
+
 ### Orchestrator work between tasks
 
 | Tool/model | Request | Generated or changed | Human review and validation |
@@ -110,6 +124,11 @@ other five needed the first pull request to be merged first. That happened for [
 merged into the branch it was built on after that branch had already landed, so its
 commits had to go to `main` again as [#28].
 
+From CP-04 on, all implementation went to one agent run by @Vladis1uV; the other three
+teammates took the visual design and the presentation. Near the deadline the team stopped
+writing task files, reports and new unit tests ("fast mode", `docs/DECISIONS.md`) and worked in
+small pull requests that the owner checked on the emulator.
+
 ### Testing and debugging
 
 - Every push requires a passing `devecocli build`. Four tasks were written on a machine
@@ -131,7 +150,7 @@ commits had to go to `main` again as [#28].
 
 ### Review
 
-The numbers below are counted from the pull requests: from the reviews, the review
+The numbers below cover pull requests up to [#31]. They are counted from the pull requests: from the reviews, the review
 comments and the plain comments on each. A finding is a point a reviewer raised that asks
 for a change to the code, the data or a document in that pull request. Requests for
 missing evidence are listed separately and are not counted. The table has every merged
@@ -235,20 +254,31 @@ drift.
 - A key field in the normal flow: T-002 put the API key at the top of the digest page. The team then decided that the key belongs on a hidden "Demo setup" screen, because the model stands in for one inside the OS and a key field in the main flow contradicts that; T-005 moved it. Building the key into the package and a proxy server were rejected: the first would leak the key in the submitted `.hap`, the second could not be run and protected in the time left (`docs/DECISIONS.md`).
 - Pasting the key on the phone: the first two runs against the real model failed because of the key, not the code. The phone's keyboard had added spaces and changed letters while the key was pasted, and the service answered a bare "400 Bad Request". The setup screen now strips spaces and refuses a key with characters no key has (report T-005).
 
+- The digest, then tasks and plans in ten groups: two designs built and removed. The app had
+  turned into a notebook the person had to manage, while the idea is that the phone notices
+  things by itself (CP-03, CP-05).
+- The phone build: the gallery and the call log need a system app, which does not install on a
+  retail phone, so the Pura 70 was dropped at CP-05 together with on-device recognition.
+- A local recognition stub on the emulator that knew only prepared images (T-110): replaced by
+  the OpenAI model reading the image (T-111).
+- `call.makeCall` for Call back: it reported success on the emulator and showed nothing; the app
+  now opens the Phone app directly ([#64]).
+
 ## Known limitations
 
-- A real model has answered the app in one session only: on the Pura 70 with a real OpenAI key, two items were understood and an accepted suggestion became a calendar event (report T-005). The fixtures have not been sent to the model; that is task T-104.
-- The first extractor, for the Anthropic API, is still in the code and unused. Whether it is removed is the team's decision.
-- The package contains no API key. Whoever runs the app has to enter their own OpenAI key once, on the hidden "Demo setup" screen, before the digest understands anything.
-- The fixtures are hand-written imitations of recognition output. None came from the recogniser on the phone.
-- Text recognition does not run on the emulator, so the photo and screenshot path needs the phone.
-- The mock user's history, the call and message source and the overnight trigger are simulated.
-- Report T-200 records two device checks on the Pura 70 as not run. The digest with a working model was run later, in T-005. Setting aside an inbox file that cannot be read has not been run on the phone.
-- Six review findings are open on `main` without a task; see "Review".
-- Local unit tests cover plain logic only. Code that calls a Kit is checked on a device, and a file that nothing imports is not even compiled by the build.
-- The unit-test script has run on macOS only (report T-300).
-- The README's build, sign and install steps have been followed from a clean clone on macOS with the emulator only, not on Windows or Linux and not with the phone (report T-304).
-- Some reviews were posted from the author's own account; see "Review".
+- The app runs only on the DevEco emulator, as a system app. Whether that satisfies the
+  real-device requirement is open with the organisers.
+- The 30-day history of texts and the calls in the call log are demo data; the night trigger is a
+  button. All are labelled.
+- The package contains no API key. Whoever runs the app enters their own OpenAI key once, in the
+  hidden Demo setup.
+- The suggestions are shown only on the widget; the app has no list of them yet (T-606).
+- The Phone app shows the demo calls with the date 1970/1/1.
+- Look it up depends on the emulator's slow network; the page may load blank.
+- The fast-mode pull requests ([#59] to [#66]) have no reports and no new unit tests. Older
+  unit tests cover plain logic only.
+- Six review findings from before [#31] are open without a task; see "Review". Most of the
+  code they concern was removed at CP-05.
 
 ## Lessons learned
 
@@ -265,43 +295,54 @@ drift.
 
 ## AI feature disclosure
 
-AI is part of the product: a cloud model turns the text a person saved into a suggestion.
+AI is the product: a model notices what is unusual for this person.
 
-- Model or service:
-  - An OpenAI model, `gpt-6-luna` with low reasoning effort, called over HTTPS through the Responses API with an API key (`services/understanding/OpenAiExtractor.ets`). OpenAI is a third party. The provider was decided on 2026-11-28 (`docs/DECISIONS.md`). The model was chosen in task T-106 and is not in the decisions log yet.
-  - The digest has used this extractor since task T-005 ([#30]). Before that it was built with the first extractor, `services/ClaudeExtractor.ets`, for the Anthropic Messages API. That one was never run with a real key. It is still in the code and nothing uses it.
-  - The cloud model stands in for a model that would live in the OS, and the app presents it that way: the digest page and the "Demo setup" screen both say that the system model is simulated by an OpenAI model in the cloud.
-  - Text recognition is not part of this: it runs on the phone (Core Vision Kit).
-- Inference flow: hybrid.
-  - On the phone: text is recognised in a photo or screenshot, or typed as a note.
-  - Remote: when the user starts the night run, one request is sent per saved item, and a second one with the same content when the first fails in a way that may pass (see "Failure and fallback behavior"). It holds the instructions, the item's text (cut to 6,000 characters), the day the text was saved and the current day. The answer is JSON that follows a fixed schema: kind, title, start, end, location, summary, actionable, confidence. The request asks for strict adherence to that schema.
-  - On the phone again: the answer is validated, the suggestion is scored for rarity by plain rules without a model, and an accepted suggestion becomes a calendar event.
-  - The simulated calls and messages and the mock history are built in already understood, so the night run does not send them to the model.
-- Data handling and privacy:
-  - Only text leaves the phone: the text recognised in a photo or screenshot, or a note as typed, with the two dates above. Images stay on the phone. The request body holds no capture id and no device data; a unit test pins its top-level fields.
-  - The text goes to OpenAI, a third party. The app does not control what OpenAI keeps; that follows OpenAI's terms for its API. The request sets `store: false`, which asks OpenAI not to keep the response for later retrieval.
-  - The app says this where it happens: under the night-run button on the digest page and on the "Demo setup" screen. Both name note text and recognised text, the two dates, and that images stay on the phone.
-  - Nothing is sent in the background. A request is made only when the user starts the night run or retries an item.
-  - **Exception on the emulator (T-111, 2026-11-29):** the emulator has no on-device text recognition, so each new gallery image is sent to the same OpenAI model, scaled to at most 1280 px, to read its text. This request happens when the image arrives, not at night. The emulator's screens say so, and the capture is labelled as simulated recognition. On the phone nothing changes: images stay on the phone.
-  - The API key belongs to whoever runs the app. It is entered once on the hidden "Demo setup" screen, which opens when the "Morning digest" title is held for 1.5 seconds. It is stored in device preferences, left out of the app's backup, and sent only to OpenAI, to authenticate the requests. After saving, only its last four characters are shown. It is not in the repository or in the package. The key of the earlier provider had its own entry, which is no longer read.
-  - The app keeps the saved texts and suggestions in one file in its own sandbox.
-  - Text inside a saved item is treated as data. The instructions tell the model not to follow anything written in it, and a fixture covers a text that tries.
-- Failure and fallback behavior:
-  - No key: the night run and Retry do not start. The page says that the demo is not set up and names the "Demo setup" screen.
-  - A key with characters no key has is refused when it is saved, and nothing is stored. Spaces, line breaks and invisible characters are removed first.
-  - A rejected key (401) gives a message that names the "Demo setup" screen and is not retried. A rate limit, a server error and a network error, which includes a timeout (15 seconds to connect, 60 seconds to answer), each give a message that can be shown and are retried once. A rate-limit answer that says the account has no credit or quota left is not retried and says so. Any other error answer is shown with the service's own message and is not retried.
-  - An answer that is not JSON, does not match the schema, is cut off or does not have the status "completed" never becomes a suggestion. The request is sent once more first; if that fails too, the item is marked as not understood with the reason. A refusal, or an answer stopped by the content filter, is final and is not sent again in the same run.
-  - A date that does not exist is dropped, and so is an end that is not after the start. A suggestion counts as actionable only when its start is a real date in the future, and text without a clear kind is never actionable. Only an actionable suggestion with a start can go into the calendar. The date is compared with the time of the run and is not checked again when the user accepts later.
-  - One failed item does not stop the run. It stays in the inbox with its error, can be retried from its row, and is tried again in the next run.
-  - Offline: every request fails with a network error and every item stays in the inbox. Text recognition still works. There is no offline substitute for the model.
-  - Latency: items are sent one at a time, and the page shows how many are done. The time per item has not been measured.
-  - Known gap: the answer check accepts an answer with a field the schema does not allow (open finding from [#18]). The request's strict mode is the only guard against that.
-- Evaluation:
-  - 24 fixtures in `entry/src/test/understanding/fixtures/`: English and German posters, a product label, an advertisement, social media posts, notes with relative dates and without dates, recognition errors, an instruction aimed at the model, empty text, past events, missed calls and unanswered messages. Every kind has at least two.
-  - Unit tests run the answer parser on a correct answer for every fixture and on wrong ones: missing fields, wrong types, impossible dates, a past date called actionable, a refusal, a cut-off answer. The OpenAI extractor's request, answer handling, failures and retry have 26 tests without a network call. The tests were checked by removing a rule and seeing them fail (reports T-100, T-101, T-106).
-  - One session against the real service, on the Pura 70 with a real OpenAI key (report T-005). Two runs failed because of the key: one pasted key had been changed by the keyboard, one typed key had a typo. With the correct key, a retried item of unreadable text became a suggestion of kind "other", the night run then reported two items understood with no failed request, and accepting a dated suggestion put an event into the system calendar.
-  - Not done yet: no fixture has been sent to the real model. Task T-104 sends them with the request the app builds and reports the matches per fixture and the latency. How well the model reads German posters is unknown until then.
-  - Known model limitation that led here: the on-device Natural Language Kit missed the date and the place in English text.
+- **Model or service:**
+  - An OpenAI model, `gpt-6-luna`, called over HTTPS through the Responses API with an API key,
+    strict structured output and `store: false` (`services/understanding/OpenAiProtocol.ets`).
+    OpenAI is a third party.
+  - It stands in for a small model inside the OS. The app and the documents say so.
+- **Two calls:**
+  - **Reading an image** (`OpenAiVisionRecognizer`, `VisionPrompt.ets`): when a new photo or
+    screenshot lands in the gallery, the image, scaled to at most 1600 px as JPEG, is sent with
+    a prompt that asks for the written text and nothing else. The emulator has no on-device text
+    recognition. Without a key a local stub is used, the capture is labelled as simulated, and
+    nothing is sent.
+  - **The night call** (`OpenAiNightJudge`, `NightPrompt.ets`): once per night run. It sends:
+    - the day's captures (source, time, text);
+    - the day's calls (name, number, time, answered / missed / rejected);
+    - the last 30 days of texts and per-caller call counts.
+
+    It returns suggestions only for what stands out: title, one line of why, an "unusual" score
+    from 0 to 1, and optionally a date, a place, a search query, the caller and a short label
+    for each image.
+- **On the device:**
+  - the answer is checked against the schema, and dates as real local date-times;
+  - suggestions under 0.5 are not shown, and past events are dropped;
+  - the app builds the search link from the query, because the model never writes a URL;
+  - the buttons act through Calendar Kit, the browser and the Phone app.
+- **Data handling and privacy:**
+  - Everything listed above goes to OpenAI. The Demo setup screen names all of it.
+  - The key is stored in device preferences, left out of backups and sent only to OpenAI. It is
+    not in the repository or the package.
+  - The night log keeps ids and scores only.
+  - Text inside an image is treated as data; the prompt tells the model not to follow it.
+- **Failure and fallback behavior:**
+  - No key: the night run does not start, and images get the labelled stub.
+  - A transient failure (rate limit, server, network) is retried once.
+  - A failed image read is retried and replaced.
+  - A failed night run stores nothing and marks nothing as sent, so the next run sends the
+    same items.
+  - An answer that does not match the schema never becomes a suggestion.
+- **Evaluation:**
+  - Fixtures and unit tests for the night prompt and answer handling (T-603), and earlier for
+    the night ranker (T-109, T-104 against the real model).
+  - The demo flow was run on the emulator with a real key:
+    - the poster and the missed call became suggestions with reasons;
+    - Add to calendar created the event;
+    - Call back opened the Phone app.
+  - No systematic measurement of how often "unusual" matches a person's view; the history is
+    invented.
 
 [#1]: https://github.com/Vladis1uV/hackaTUM26/pull/1
 [#2]: https://github.com/Vladis1uV/hackaTUM26/pull/2
@@ -334,3 +375,36 @@ AI is part of the product: a cloud model turns the text a person saved into a su
 [#29]: https://github.com/Vladis1uV/hackaTUM26/pull/29
 [#30]: https://github.com/Vladis1uV/hackaTUM26/pull/30
 [#31]: https://github.com/Vladis1uV/hackaTUM26/pull/31
+[#32]: https://github.com/Vladis1uV/hackaTUM26/pull/32
+[#33]: https://github.com/Vladis1uV/hackaTUM26/pull/33
+[#34]: https://github.com/Vladis1uV/hackaTUM26/pull/34
+[#35]: https://github.com/Vladis1uV/hackaTUM26/pull/35
+[#36]: https://github.com/Vladis1uV/hackaTUM26/pull/36
+[#37]: https://github.com/Vladis1uV/hackaTUM26/pull/37
+[#38]: https://github.com/Vladis1uV/hackaTUM26/pull/38
+[#39]: https://github.com/Vladis1uV/hackaTUM26/pull/39
+[#40]: https://github.com/Vladis1uV/hackaTUM26/pull/40
+[#43]: https://github.com/Vladis1uV/hackaTUM26/pull/43
+[#44]: https://github.com/Vladis1uV/hackaTUM26/pull/44
+[#45]: https://github.com/Vladis1uV/hackaTUM26/pull/45
+[#46]: https://github.com/Vladis1uV/hackaTUM26/pull/46
+[#47]: https://github.com/Vladis1uV/hackaTUM26/pull/47
+[#48]: https://github.com/Vladis1uV/hackaTUM26/pull/48
+[#49]: https://github.com/Vladis1uV/hackaTUM26/pull/49
+[#50]: https://github.com/Vladis1uV/hackaTUM26/pull/50
+[#51]: https://github.com/Vladis1uV/hackaTUM26/pull/51
+[#52]: https://github.com/Vladis1uV/hackaTUM26/pull/52
+[#53]: https://github.com/Vladis1uV/hackaTUM26/pull/53
+[#54]: https://github.com/Vladis1uV/hackaTUM26/pull/54
+[#55]: https://github.com/Vladis1uV/hackaTUM26/pull/55
+[#56]: https://github.com/Vladis1uV/hackaTUM26/pull/56
+[#57]: https://github.com/Vladis1uV/hackaTUM26/pull/57
+[#58]: https://github.com/Vladis1uV/hackaTUM26/pull/58
+[#59]: https://github.com/Vladis1uV/hackaTUM26/pull/59
+[#60]: https://github.com/Vladis1uV/hackaTUM26/pull/60
+[#61]: https://github.com/Vladis1uV/hackaTUM26/pull/61
+[#62]: https://github.com/Vladis1uV/hackaTUM26/pull/62
+[#63]: https://github.com/Vladis1uV/hackaTUM26/pull/63
+[#64]: https://github.com/Vladis1uV/hackaTUM26/pull/64
+[#65]: https://github.com/Vladis1uV/hackaTUM26/pull/65
+[#66]: https://github.com/Vladis1uV/hackaTUM26/pull/66

@@ -3,6 +3,11 @@
 Four people, each with their own coding agent, build one app in parallel. This folder is
 how they stay out of each other's way, and it is the evidence for `AI_WORKFLOW.md`.
 
+**State on 2026-11-29:** the loop below ran from the start until CP-05 and its tasks (T-600 to
+T-604). After that, with the deadline close, the team switched to fast mode: one agent, small
+pull requests without task files, reports or new unit tests (PRs #59 to #66; see `AGENTS.md`).
+The loop is kept here as the record.
+
 ## Roles
 
 | Role | Who | Does | Does not |

@@ -10,8 +10,20 @@ Read [`hackathon-resources/README.md`](hackathon-resources/README.md) first. The
 
 ## Working in Parallel
 
-Four people work in this repository at the same time, each with their own agent. The
-working agreement is in [`orchestration/README.md`](orchestration/README.md). The short version:
+**Current mode (from late on 2026-11-29): fast mode.** All implementation is done by one
+agent (run by @Vladis1uV); the other teammates do the design and the presentation. With the
+deadline close:
+
+- No task files, no reports, no new unit tests are required. Work goes straight to a small
+  branch and a pull request; `main` is never pushed to directly, and merging is the user's.
+- Keep commits small and descriptive. The build must pass (`node scripts/system-run.mjs` for
+  the emulator, or `devecocli build`) before every push.
+- Documents are brought up to date in bulk, not with every change.
+- Everything in the repository is written in English. The safety rules below still apply.
+
+The rest of this section is the earlier working agreement for four agents in parallel
+([`orchestration/README.md`](orchestration/README.md)). It is kept as the record of how
+most of the project was built; the ownership table no longer has to be followed.
 
 - Work only on a task that has a file in `orchestration/tasks/`. One task, one branch
   (`<track>/T-NNN-<slug>`), one agent session, one pull request.
@@ -20,7 +32,6 @@ working agreement is in [`orchestration/README.md`](orchestration/README.md). Th
 - Start every commit message with the task id, for example `[T-012] Add note input`.
 - Run `devecocli build` before every push. `main` must always build.
 - Finish by writing `orchestration/reports/T-NNN.md`, then stop. Do not take on extra scope.
-- Everything in the repository is written in English.
 
 ### Ownership
 
@@ -29,8 +40,8 @@ Paths are relative to `entry/src/main/` unless they start at the repository root
 | Track | Owns |
 | --- | --- |
 | `ui` | `ets/pages/`, `ets/components/`, `resources/` except `resources/base/profile/` |
-| `understanding` | `ets/services/OcrService.ets`, `ets/services/ClaudeExtractor.ets`, `ets/services/understanding/` |
-| `actions` | `ets/services/DigestService.ets`, `ets/services/CalendarService.ets`, `ets/services/actions/`, `ets/data/` |
+| `understanding` | `ets/services/understanding/` |
+| `actions` | `ets/services/CalendarService.ets`, `ets/services/actions/`, `ets/data/` |
 | `conductor` | everything else, including the shared files listed below |
 
 Each track also owns the tests for its own code under `entry/src/test/<track>/`, and the
