@@ -78,6 +78,10 @@ The `.hap` is written to `entry/build/default/outputs/default/`:
 `entry-default-unsigned.hap` without signing material, and also `entry-default-signed.hap`
 once signing is set up (next section). Only the signed one can be installed.
 
+That is the **ordinary build**, for the phone. The **system build** for the emulator, which
+can read the gallery, is built, signed, installed and launched by one command:
+`node scripts/system-run.mjs`. See [docs/build-system-app.md](docs/build-system-app.md).
+
 ## Test
 
 ```bash

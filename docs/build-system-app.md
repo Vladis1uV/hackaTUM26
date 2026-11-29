@@ -5,52 +5,88 @@ app**. A system app runs only on the **DevEco emulator**, not on the retail Pura
 normal DevEco signing makes an ordinary app, which cannot read those sources. So the run
 loop for the emulator target is different from `devecocli run`.
 
-This is the recipe verified on 2026-11-29 (see `orchestration/PLATFORM_FACTS.md`). It uses
+The recipe below was verified on 2026-11-29 (see `orchestration/PLATFORM_FACTS.md`). It uses
 only the public development material in the Full SDK; no Huawei account, no secrets in the
 repo.
 
-## One-time setup
+## Two builds, one codebase
 
-1. An emulator from `devecocli emulator list` (we use "Pura 90"), started and shown as
-   `Connected` by `hdc list targets`.
-2. A scratch folder for the signer, outside the repo, holding:
-   - `AppScope/app.json5` copied from the project (for the bundle name);
-   - a small `build-profile.json5` with `{ "app": { "products": [ { "name": "default",
-     "compileSdkVersion": 20, "compatibleSdkVersion": 20, "runtimeOS": "OpenHarmony" } ] } }`;
-   - a symlink named `20` pointing at the SDK's `openharmony` folder
-     (`.../DevEco-Studio.app/Contents/sdk/default/openharmony`), because the signer expects
-     the SDK dir to be named by the API number.
+| | Ordinary build | System build |
+| --- | --- | --- |
+| For | the Pura 70 (and the emulator) | the emulator only |
+| Command | `devecocli build`, `devecocli run` | `node scripts/system-run.mjs` |
+| Signing | your local DevEco signing (`signingConfigs`, never committed) | the Full SDK development identity, `hos_system_app` |
+| `READ_IMAGEVIDEO` | not requested | requested |
 
-## Each build
+`module.json5` does **not** declare `READ_IMAGEVIDEO`. It is a `system_basic` permission:
+when an ordinary-signed build declares it, the install fails with `9568289 grant request
+permissions failed. PermissionName: ohos.permission.READ_IMAGEVIDEO` (seen on the emulator).
+So `entry/hvigorfile.ts` adds it, together with its reason string `gallery_reason`, only
+when hvigor gets `-p systemApp=true`. The script passes that; `devecocli build` does not.
 
-1. `devecocli build` — produces the **unsigned** HAP at
-   `entry/build/default/outputs/default/entry-default-unsigned.hap`. (The ordinary SignHap
-   step may fail; the unsigned HAP is what we sign.)
-2. System-sign it with the helper from the challenge skills:
-   ```
-   node <challenge-repo>/skills/ohos-system-app-dev/scripts/system-app-sign.mjs \
-     --project-dir <scratch> --sdk-dir <scratch>/20 \
-     --hap <unsigned.hap> --apl system_basic \
-     --java <jbr>/bin/java --keytool <jbr>/bin/keytool --force
-   ```
-   Use `--apl system_core` only if the app must self-grant a permission the dialog refuses
-   (the call log). For the gallery, `system_basic` is enough.
-3. Install and launch on the emulator (never the phone):
-   ```
-   hdc -t 127.0.0.1:5555 install -r <signed.hap>
-   hdc -t 127.0.0.1:5555 shell aa start -b <bundle> -a EntryAbility
-   ```
-   On `9568332 install sign info inconsistent`, an ordinary-signed build of the same bundle
-   is already installed; uninstall it first (this wipes app data — agree before doing it).
+## Run
 
-## To make the submission reproducible
+Once per machine: the challenge repo checked out next to this one
+(`../hackatum2026-challenge`), for the signing helper.
 
-A script (task T-501) will wrap build → sign → install → launch so the team does not run
-these by hand. Until it exists, use the steps above.
+```bash
+devecocli emulator start "<name from devecocli emulator list>"   # we use "Pura 9" or "Pura 90"
+node scripts/system-run.mjs
+```
+
+It prints one block per step and stops at the first failure:
+
+1. **Emulator:** checks that the serial is listed by `hdc list targets`.
+2. **Build:** `hvigorw assembleHap -p product=default -p buildMode=debug -p systemApp=true --no-daemon`,
+   then checks that the unsigned HAP is fresh and that the built `module.json` requests
+   `READ_IMAGEVIDEO`. A failing ordinary `SignHap` step (no local signing material) is
+   reported and ignored: the unsigned HAP is what gets signed.
+3. **System-sign:** runs the challenge repo's
+   `skills/ohos-system-app-dev/scripts/system-app-sign.mjs` at `--apl system_basic`. The
+   signer wants a project folder with `AppScope/app.json5` and a `build-profile.json5`, and
+   the SDK folder named by the API number. The script builds both in a new temp folder
+   (`sleeping-phone-sign-*`, with a symlink `20` to the SDK's `openharmony` folder), so
+   neither the repo nor the SDK is changed. The result is copied to
+   `entry/build/default/outputs/default/entry-default-system-signed.hap`.
+4. **Install:** `hdc -t <serial> install -r`.
+5. **Check:** `hdc shell bm dump -n com.hackatum26.sleepingphone` must show
+   `isSystemApp: true`; it also prints whether `READ_IMAGEVIDEO` is requested.
+6. **Launch:** `hdc shell aa start -b com.hackatum26.sleepingphone -a EntryAbility`.
+
+Options (also `--help`):
+
+| Option | Env | Default |
+| --- | --- | --- |
+| `--serial <serial>` | `HDC_SERIAL` | `127.0.0.1:5555` |
+| `--challenge-repo <dir>` | `CHALLENGE_REPO` | `../hackatum2026-challenge` |
+| `--apl system_basic\|system_core` | | `system_basic` |
+| `--skip-build` | | sign and install the last system build |
+| `--force-device` | | off: a serial that is not `127.0.0.1:<port>` is refused |
+
+`DEVECO_HOME` points at DevEco Studio when it is not in `/Applications` (on macOS the
+`Contents` folder). The key material is read only from the SDK.
+
+Use `--apl system_core` only if the app must self-grant a permission the dialog refuses
+(the call log). For the gallery, `system_basic` is enough.
+
+## Switching between the builds on the emulator
+
+The two builds have different signatures. Installing one over the other fails with
+`9568332 install sign info inconsistent`; the script stops there and says so. Remove the
+installed one first:
+
+```bash
+hdc -t 127.0.0.1:5555 uninstall com.hackatum26.sleepingphone
+```
+
+This wipes the app's data on the emulator, so the script never does it on its own. Agree
+before doing it on a shared device. Re-running the script over a system build needs no
+uninstall.
 
 ## Why not the phone
 
 The retail image trusts only Huawei's certificate chain, so a dev-signed system app will
 not install on the Pura 70. The jury expects the submission to also launch on a real
 device: the ordinary (non-privileged) build still installs and launches on the Pura 70, it
-just has no access to the restricted sources there.
+just has no access to the restricted sources there. The script refuses a serial that is not
+the emulator unless `--force-device` is given.
