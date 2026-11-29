@@ -13,7 +13,20 @@ const SYSTEM_BUILD_PERMISSIONS = [
     name: 'ohos.permission.READ_IMAGEVIDEO',
     reason: '$string:gallery_reason',
     usedScene: { abilities: ['EntryAbility'], when: 'inuse' }
-  }
+  },
+  // The call log (T-601): read the last 30 days, and write the demo month of calls. The app
+  // grants these two to itself, which needs GRANT_SENSITIVE_PERMISSIONS at system_core.
+  {
+    name: 'ohos.permission.READ_CALL_LOG',
+    reason: '$string:call_log_reason',
+    usedScene: { abilities: ['EntryAbility'], when: 'inuse' }
+  },
+  {
+    name: 'ohos.permission.WRITE_CALL_LOG',
+    reason: '$string:call_log_reason',
+    usedScene: { abilities: ['EntryAbility'], when: 'inuse' }
+  },
+  { name: 'ohos.permission.GRANT_SENSITIVE_PERMISSIONS' }
 ];
 
 function systemBuildPermissions(): HvigorPlugin {
