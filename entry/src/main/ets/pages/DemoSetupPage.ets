@@ -8,6 +8,8 @@ import { HistoryText } from '../model/History';
 import { common } from '@kit.AbilityKit';
 import { CallLog } from '../services/actions/CallLog';
 import { NightRun, NightRunResult } from '../services/actions/NightRun';
+import { SuggestionStore } from '../data/SuggestionStore';
+import { updateWidgets } from '../widget/WidgetUpdater';
 import { cleanApiKey, maskedKey } from '../components/KeyFormat';
 import { ScreenHeader } from '../components/Parts';
 
@@ -157,6 +159,41 @@ export struct DemoSetupPage {
     }
   }
 
+  /** Starts the demo over: no suggestions, nothing marked as sent; the saved images stay. */
+  private async resetNight(): Promise<void> {
+    const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    try {
+      new SuggestionStore(context.filesDir).reset();
+      await updateWidgets(context);
+      this.notice = $r('app.string.setup_night_reset_done');
+      this.noticeIsError = false;
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'reset failed: %{public}s', JSON.stringify(e));
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    }
+  }
+
+  /** One missed call from the brother, now, for the night run to find. */
+  private async addMissedCall(): Promise<void> {
+    if (this.callsBusy) {
+      return;
+    }
+    this.callsBusy = true;
+    try {
+      const log: CallLog = new CallLog(this.getUIContext().getHostContext() as common.UIAbilityContext);
+      await log.addMissedCall();
+      this.notice = $r('app.string.setup_missed_call_added');
+      this.noticeIsError = false;
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'missed call failed: %{public}s', JSON.stringify(e));
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    } finally {
+      this.callsBusy = false;
+    }
+  }
+
   @Builder
   demoButtons() {
     Column({ space: 8 }) {
@@ -210,6 +247,24 @@ export struct DemoSetupPage {
           })
       }
       .width('100%')
+      Button($r('app.string.setup_night_reset'))
+        .id('resetNight')
+        .width('100%')
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.nightBusy)
+        .onClick(() => {
+          this.resetNight();
+        })
+      Button($r('app.string.setup_missed_call'))
+        .id('addMissedCall')
+        .width('100%')
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.callsBusy)
+        .onClick(() => {
+          this.addMissedCall();
+        })
     }
     .width('100%')
     .margin({ top: 12 })

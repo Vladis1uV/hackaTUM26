@@ -30,31 +30,22 @@ export function sourceLabel(source: CaptureSource): Resource {
   }
 }
 
-/** A 44 vp tile with the source's icon. A photo's tile is a small picture-like gradient. */
+/** A 44 vp tile with the source's icon on a bright gradient: warm for a photo, blue for a screenshot. */
 @Builder
 export function SourceIcon(source: CaptureSource) {
-  if (source === 'photo') {
-    Column() {
-      Icon(sourceIcon(source), 20, $r('app.color.on_night'), 1.75)
-    }
-    .width(44)
-    .height(44)
-    .justifyContent(FlexAlign.Center)
-    .borderRadius(12)
-    .linearGradient({
-      angle: 135,
-      colors: [[$r('app.color.photo_tile_start'), 0], [$r('app.color.photo_tile_end'), 1]]
-    })
-  } else {
-    Column() {
-      Icon(sourceIcon(source), 20, $r('app.color.text_secondary'), 1.75)
-    }
-    .width(44)
-    .height(44)
-    .justifyContent(FlexAlign.Center)
-    .borderRadius(12)
-    .backgroundColor($r('app.color.bg_field'))
+  Column() {
+    Icon(sourceIcon(source), 20, $r('app.color.on_night'), 1.75)
   }
+  .width(44)
+  .height(44)
+  .justifyContent(FlexAlign.Center)
+  .borderRadius(12)
+  .linearGradient({
+    angle: 135,
+    colors: source === 'photo' ?
+      [[$r('app.color.photo_tile_start'), 0], [$r('app.color.photo_tile_end'), 1]] :
+      [[$r('app.color.screenshot_tile_start'), 0], [$r('app.color.screenshot_tile_end'), 1]]
+  })
 }
 
 function stateIcon(state: CaptureState): string {

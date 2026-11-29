@@ -105,6 +105,22 @@
       "value": "%d demo calls removed from the call log. Real calls were kept."
     },
     {
+      "name": "setup_night_reset",
+      "value": "Start the night over"
+    },
+    {
+      "name": "setup_night_reset_done",
+      "value": "All suggestions cleared. The next night run looks at every saved image and call again."
+    },
+    {
+      "name": "setup_missed_call",
+      "value": "Missed call from Brother now"
+    },
+    {
+      "name": "setup_missed_call_added",
+      "value": "A missed call from Brother is in the call log (demo data). Run the night to see it."
+    },
+    {
       "name": "setup_key_label",
       "value": "OpenAI API key"
     },

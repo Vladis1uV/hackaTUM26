@@ -69,4 +69,10 @@ export class SuggestionStore {
   saveSentIds(ids: string[]): void {
     this.sent.save(ids);
   }
+
+  /** Demo: forgets every suggestion and what was sent, so the next run judges everything again. */
+  reset(): void {
+    this.suggestions.save([]);
+    this.sent.save([]);
+  }
 }

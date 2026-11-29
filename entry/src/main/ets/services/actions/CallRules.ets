@@ -112,6 +112,8 @@ const DAY_MS: number = 24 * HOUR_MS;
 export const DEMO_MOM: string = '+49 151 00000101';
 export const DEMO_COLLEAGUE: string = '+49 151 00000102';
 export const DEMO_UNKNOWN: string = '+49 30 00000199';
+export const DEMO_BROTHER: string = '+49 151 00000103';
+export const DEMO_BROTHER_NAME: string = 'Brother';
 
 /** `midnight` is the start of today; the hour is a plain offset, a daylight-saving shift does not matter here. */
 function call(midnight: number, daysAgo: number, hour: number, phone: string, name: string, answerState: number,
@@ -134,7 +136,8 @@ function call(midnight: number, daysAgo: number, hour: number, phone: string, na
  * The demo month of calls: Mom calls every two or three days and is answered every time but
  * once; the team lead Lena calls now and then; an unknown number once. Today (before `now`):
  * a missed call from Mom and a rejected call from an unknown number. Mom and Lena agree with
- * the demo month of texts (T-602). All rows carry DEMO_CALL_MARKER.
+ * the demo month of texts (T-602). The brother calls every few days and is always answered, so
+ * a missed call from him (`missedCallNow`) stands out. All rows carry DEMO_CALL_MARKER.
  */
 export function demoCalls(now: number): CallInsert[] {
   const today: Date = new Date(now);
@@ -152,6 +155,10 @@ export function demoCalls(now: number): CallInsert[] {
   for (const day of [3, 8, 13, 17, 22, 27]) {
     rows.push(call(midnight, day, 10, DEMO_COLLEAGUE, 'Lena Brandt', day === 13 ? 0 : 1, 0, day === 13 ? 0 : 300));
   }
+  // The brother calls every few days in the evening and is always answered.
+  for (const day of [1, 4, 6, 10, 13, 15, 19, 24, 27]) {
+    rows.push(call(midnight, day, 20, DEMO_BROTHER, DEMO_BROTHER_NAME, 1, 0, 900));
+  }
   rows.push(call(midnight, 12, 15, DEMO_UNKNOWN, '', 0, 0, 0));
   // Today: a missed call from Mom, and a rejected call from an unknown number.
   const todayMom: CallInsert = call(midnight, 0, 0, DEMO_MOM, 'Mom', 0, 0, 0);
@@ -162,4 +169,19 @@ export function demoCalls(now: number): CallInsert[] {
   todayUnknown.endTime = todayUnknown.beginTime + 5000;
   rows.push(todayMom, todayUnknown);
   return rows;
+}
+
+/** One missed call from the brother, a minute before `now`: the demo of an unusual call. */
+export function missedCallNow(now: number): CallInsert {
+  return {
+    phoneNumber: DEMO_BROTHER,
+    displayName: DEMO_BROTHER_NAME,
+    beginTime: now - 60 * 1000,
+    endTime: now - 40 * 1000,
+    answerState: 0,
+    callDirection: 0,
+    ringDuration: 20,
+    talkDuration: 0,
+    extra1: DEMO_CALL_MARKER
+  };
 }
