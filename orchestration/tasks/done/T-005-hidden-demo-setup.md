@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: to do
+- Status: done
 - Depends on: T-307 (done). Do it after T-004 and T-003: all three change the same pages.
 
 ## Goal

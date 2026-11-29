@@ -55,44 +55,62 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 | Task | Title | Track | Owner | Status | Needs |
 | --- | --- | --- | --- | --- | --- |
-| [T-003](T-003-screenshot-input-and-source-labels.md) | Screenshot input and a label for every source | ui | @Vladis1uV | in review (PR #22) | phone |
-| [T-004](T-004-demo-mode-and-rarity-in-digest.md) | Demo mode and rarity in the digest | ui | @Vladis1uV | in review (PR #21) | phone |
-| [T-005](T-005-hidden-demo-setup.md) | Hidden demo setup for the model key | ui | @Vladis1uV | to do | phone |
-| [T-104](T-104-real-model-run.md) | Run the fixtures against the OpenAI model | understanding | @Arsen1y24 | blocked by T-106 | build, OpenAI key |
-| [T-106](T-106-openai-extractor.md) | Extractor for the OpenAI model | understanding | @Arsen1y24 | to do | build |
-| [T-200](T-200-verify-inbox-storage.md) | Device checks left open by merged tasks | actions | @Vladis1uV | in review (PR #23) | phone |
-| [T-304](T-304-readme-walkthrough.md) | Follow the README from a clean clone | conductor | @Arsen1y24 | in review (PR #25) | build |
-| [T-305](T-305-ai-workflow-upkeep.md) | Bring AI_WORKFLOW.md and the platform feedback up to date | conductor | @Ush1su | to do | none |
-| [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-004, T-005, T-104, T-200, T-304, T-305 | phone |
+| [T-006](T-006-morning-and-plans-screens.md) | Morning and Plans screens | ui | @Vladis1uV | to do | phone |
+| [T-108](T-108-night-ranker.md) | Night ranker: one model call for the whole day | understanding | @Arsen1y24 | to do | build |
+| [T-109](T-109-night-fixtures.md) | Fixtures for the night ranker | understanding | @Ush1su | to do | none |
+| [T-206](T-206-items-and-ranking.md) | Item store and ranking rules | actions | @TalaMoana | to do | build |
+| [T-207](T-207-night-service-and-demo-user.md) | Night service and the mock user | actions | @TalaMoana | blocked by T-206 | build, emulator; phone check by @Vladis1uV |
+| [T-104](T-104-real-model-run.md) | Run the night fixtures against the OpenAI model | understanding | @Arsen1y24 | blocked by T-108, T-109 | build, OpenAI key |
+| [T-308](T-308-documents-final-pass.md) | Final pass over the README and the demo script | conductor | @Ush1su | blocked by T-006 | none |
+| [T-107](T-107-extractor-loose-ends.md) | Remove the code the night ranker replaced | understanding | @Arsen1y24 | blocked by T-006 | build |
+| [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-104, T-006, T-308 | phone |
 
 ### Done
 
 | Task | Title | Owner | Left open |
 | --- | --- | --- | --- |
 | [T-001](done/T-001-today-screen.md) | Today screen: save a photo or a note | @Vladis1uV | — |
-| [T-002](done/T-002-digest-screen.md) | Morning digest: run the night step, accept or dismiss | @Vladis1uV | merged; the success path with a working model is not verified, see T-200 and T-106 |
+| [T-002](done/T-002-digest-screen.md) | Morning digest: run the night step, accept or dismiss | @Vladis1uV | success path with the real model passed on the Pura 70 on 2026-11-29 (report T-005) |
 | [T-100](done/T-100-extraction-fixtures.md) | Extraction fixtures and answer validation | @Arsen1y24 | — |
 | [T-101](done/T-101-finding-kinds.md) | Recognise the kinds of findings in photos and screenshots | @Arsen1y24 | — |
 | [T-102](done/T-102-fixture-texts.md) | Fixture texts and expected results | @Ush1su | — |
-| [T-201](done/T-201-digest-notification.md) | Notify when the digest is ready | @TalaMoana | merged; the device check on the Pura 70 is still open, see T-200 |
-| [T-202](done/T-202-mock-history-and-rarity.md) | Mock user history and rarity scoring | @TalaMoana | merged; the device check on the Pura 70 is still open, see T-200 |
+| [T-201](done/T-201-digest-notification.md) | Notify when the digest is ready | @TalaMoana | Pura 70 check passed (report T-200) |
+| [T-202](done/T-202-mock-history-and-rarity.md) | Mock user history and rarity scoring | @TalaMoana | Pura 70 check passed (report T-200) |
 | [T-203](done/T-203-simulated-call-source.md) | Simulated call and message source | @TalaMoana | — |
-| [T-204](done/T-204-inbox-reader-follows-contract.md) | Never lose an inbox that cannot be read | @TalaMoana | Pura 70 check, part of T-200 |
+| [T-204](done/T-204-inbox-reader-follows-contract.md) | Never lose an inbox that cannot be read | @TalaMoana | the set-aside check on the Pura 70 was not run; it is part of T-207 |
 | [T-300](done/T-300-unit-test-harness.md) | Unit test harness | @TalaMoana | — |
 | [T-301](done/T-301-readme-and-feedback-log.md) | README skeleton and platform feedback log | @Ush1su | — |
 | [T-302](done/T-302-contract-sources-and-kinds.md) | Extend the contracts for the four features | @Arsen1y24 | — |
 | [T-303](done/T-303-demo-script-and-brief.md) | Demo script and hackathon brief | @Ush1su | — |
 | [T-307](done/T-307-model-endpoint-contract.md) | Extractor interface and the OpenAI key in the contracts | @Arsen1y24 | — |
+| [T-003](done/T-003-screenshot-input-and-source-labels.md) | Screenshot input and a label for every source | @Vladis1uV | — |
+| [T-004](done/T-004-demo-mode-and-rarity-in-digest.md) | Demo mode and rarity in the digest | @Vladis1uV | — |
+| [T-005](done/T-005-hidden-demo-setup.md) | Hidden demo setup for the model key | @Vladis1uV | the README does not name the gesture yet, see T-308 |
+| [T-106](done/T-106-openai-extractor.md) | Extractor for the OpenAI model | @Arsen1y24 | the fixtures were not run against the service, see T-104 |
+| [T-200](done/T-200-verify-inbox-storage.md) | Device checks left open by merged tasks | @Vladis1uV | closed with one check not run: the set-aside of a corrupt inbox, moved to T-207 |
+| [T-304](done/T-304-readme-walkthrough.md) | Follow the README from a clean clone | @Arsen1y24 | the setup commands miss the organisers' prompt, see T-308 |
+| [T-305](done/T-305-ai-workflow-upkeep.md) | Bring AI_WORKFLOW.md and the platform feedback up to date | @Ush1su | the documents describe the digest flow; T-308 brings them to the redesign |
 | [T-105](done/T-105-host-a-model.md) | Host a small open model and measure it on the fixtures | @Ush1su | dropped: the team chose an OpenAI model with an API key |
+| [T-205](done/T-205-stored-capture-repairs.md) | Repair stored captures without undoing the user's choice | @TalaMoana | dropped: accept and dismiss are replaced by tasks and plans |
 
 ## Start order
 
-In review now: T-004, T-003, T-200 (@Vladis1uV), T-304 (@Arsen1y24).
+The redesign of CP-03. The contract all four tasks build on is `entry/src/main/ets/model/Item.ets`.
 
-Nothing in the way:
+Start now, in parallel, no task waits for another:
 
-- @Arsen1y24: T-106
-- @Vladis1uV: T-005, after T-004 and T-003 are merged (same pages)
-- @Ush1su: T-305, its README part after T-304 is merged
+- @Arsen1y24: T-108
+- @TalaMoana: T-206, then T-207
+- @Vladis1uV: T-006 (screens on sample items first; wiring when T-207 and T-108 are merged)
+- @Ush1su: T-109
 
-Then: T-104 after T-106; T-306 last.
+Then:
+
+- T-104 after T-108 and T-109
+- T-308 after T-006
+- T-306 last
+- T-107 only if there is time before the freeze
+
+The digest flow on `main` keeps working until T-006 replaces it. If the redesign is not
+working on the phone at the cut-off the team sets, the submission is built from the digest
+flow.

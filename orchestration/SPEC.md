@@ -13,38 +13,65 @@ Lead challenge theme: **Intelligence**.
 
 ## Features
 
-The app works through what the person saved during the day, compares it with what is
-usual for them, and suggests actions for what stands out.
-
-| # | Feature | Input | Status |
+| # | Input | How it gets in | Status |
 | --- | --- | --- | --- |
 | 1 | Text from photos: posters, labels, advertisements | photo taken in the app or picked by the user | real |
-| 2 | Screenshots: events, social media posts | screenshot picked or shared by the user | real |
-| 3 | Missed calls and unanswered messages: call back or reply | call and message history | simulated source |
-| 4 | Reminder of notes that stand out | notes written in the app | real |
+| 2 | Screenshots: events, social media posts | screenshot picked by the user | real |
+| 3 | Missed calls and unanswered messages | call and message history | simulated source |
+| 4 | Notes | written in the app | real |
 
-"Stands out" is decided by simple rarity against the person's history. For the demo the
-history belongs to a mock user and is loaded as labelled demo data.
+The night run turns these into two kinds of items:
+
+- **Tasks**: things to do soon, for example "call Mum back" or "do the homework". The
+  morning shows the most important ones.
+- **Plans**: things to do some time, for example a concert, a game, a recipe. They are kept
+  in groups in a menu: Concerts, Films, Games, Cooking, Reading, Trips, Shopping, Sport,
+  Learning, Other.
+
+Every task and plan has two buttons: **Done** and **Remind later**.
+
+## How the night run ranks
+
+1. Everything saved since the last run is sent to the model in **one request**, together
+   with what is known about the person (what they like, their routine, their weekend
+   habits) and the titles of the items that are still open.
+2. The model answers, for each saved text, with a task, a plan or nothing; a plan gets a
+   group; each gets an importance from 0 to 1. It may also give open items a new importance.
+3. The app keeps a rank per item: the model's importance plus what the person's answers
+   added or took away.
+   - **Done**: the item is gone.
+   - **Remind later**: the rank goes up by 0.15 and the item is hidden until the next run.
+   - **Shown and ignored** until the next run: the rank goes down by 0.1.
+4. The morning shows at most **8** tasks in two lists: "From last night" (tasks of the last
+   run with a rank of at least 0.6) and "Earlier" (tasks of older runs, by rank). When both
+   have more than fit, "Earlier" keeps up to 3 places.
+5. At most **30** plans are kept; the lowest ranked are dropped.
+
+The numbers are constants in `entry/src/main/ets/model/Item.ets`.
 
 ## Demo scenario
 
-1. The app starts with the mock user's history already loaded (labelled as demo data).
+1. The app starts with the mock user's profile, tasks and plans from earlier days (labelled
+   as demo data). The morning lists and the plan groups are already filled.
 2. The user photographs a poster, picks a screenshot and writes a note.
 3. The user triggers the night run. In the demo this is a button labelled as a simulation
-   of the overnight run.
-4. The morning digest lists the suggestions, with the unusual items first; one comes from
-   the simulated call source.
-5. The user accepts an event; it appears in the system calendar with a reminder.
+   of the overnight run. One model call ranks the day.
+4. The morning shows the new important tasks in "From last night" and older ones in
+   "Earlier"; the poster became a plan in Concerts. One task comes from the simulated call
+   source.
+5. The user taps Done on one task and Remind later on another, and adds a dated item to
+   the system calendar.
+6. A second night run: the reminded task is back and higher, an ignored one is lower.
 
 ## What is real and what is simulated
 
 | Part | Status |
 | --- | --- |
 | Text recognition from photos and screenshots | real, on the device (Core Vision Kit) |
-| Understanding the text | real, an OpenAI model called with an API key; it stands in for a model that would live in the OS. Only recognised text is sent, never the image |
+| Understanding and ranking | real, an OpenAI model called with an API key, once per night run; it stands in for a model that would live in the OS. Sent: the saved text, the profile, the titles of open items. Never the image |
 | Calendar event with reminder | real (Calendar Kit) |
-| Rarity logic | real, simple rules over the stored history |
-| The person's history | simulated: a mock user with artificial history |
+| Rank changes from Done, Remind later and ignored | real, simple rules on the phone |
+| The person's profile and earlier items | simulated: a mock user |
 | Call and message history | simulated: ordinary apps cannot read it |
 | Overnight trigger | simulated by a button in the demo |
 
@@ -62,5 +89,6 @@ Everything simulated is labelled as such in the UI, the README and the recording
 
 - App name and bundle id (working values: "Sleeping Phone", `com.hackatum26.sleepingphone`).
 - Whether to add a home-screen card for the morning digest.
+- Whether a dated item keeps "Add to calendar" next to Done and Remind later (planned: yes, it is the Calendar Kit part).
 - Whether to accept images through the system share sheet.
 - Whether text recognition falls back to the cloud model on the emulator.
