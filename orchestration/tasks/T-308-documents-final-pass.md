@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: blocked by T-606
+- Status: in progress (README, brief, demo script and AI_WORKFLOW brought to `main` after PR #66)
 - Depends on: T-606 (the documents describe what is submitted).
 
 ## Goal

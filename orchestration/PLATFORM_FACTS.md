@@ -1,7 +1,8 @@
 # Platform facts
 
-Checked on the team's device (HUAWEI Pura 70, HarmonyOS 6.0.0, API 20) or in the HarmonyOS
-documentation. Add a line when you verify something; say how you verified it.
+Checked on the team's device (HUAWEI Pura 70, HarmonyOS 6.0.0, API 20), on the DevEco emulator
+"Pura 90" (HarmonyOS 6.1.1, API 24), or in the HarmonyOS documentation. Since CP-05 the
+emulator is the only target. Add a line when you verify something; say how you verified it.
 
 ## Verified on the device
 
@@ -46,6 +47,21 @@ below was checked on the emulator with a probe built from KitProbe and system-si
 | The call log is readable: query of `datashare:///com.ohos.calllogability/calls/calllog` succeeds, but needs the app to self-grant `READ_CALL_LOG` (the user dialog refuses it), which needs `GRANT_SENSITIVE_PERMISSIONS` at `system_core` | probe; the log is empty (no SIM, no way found to place a call) |
 | `mediatool send` (register a file into the gallery from the shell) is refused on permissions | shell |
 | The gallery change-notification API (`registerChange`, `NotifyType`, `DefaultChangeUri`) is in the public SDK with types; the call-log DataShare and permission self-grant are not, and are called untyped | SDK read |
+
+## Verified on the emulator with the app (2026-11-29)
+
+| Fact | How |
+| --- | --- |
+| The app can write the call log (`DataShare` insert into `calls/calllog`, with `WRITE_CALL_LOG` self-granted) and read the rows back with `answer_state` 0 missed, 1 answered, 2 rejected | Demo setup, T-601 |
+| The Phone app shows calls written this way with the date 1970/1/1 | by hand |
+| The emulator has a browser (`com.huawei.hmos.browser`), a Calendar app (`com.huawei.hmos.calendar`) and the Phone app (`com.ohos.contacts`) | `bm dump`, report T-604 |
+| A Form Kit widget of the system-signed app can be placed and is updated with `formProvider.updateForm` after a night run | report T-604 |
+| A Calendar Kit event is created on the emulator, and the Calendar app shows it | widget's Add to calendar |
+| `call.makeCall` reports success on the emulator but shows nothing; starting `com.ohos.contacts.MainAbility` with a `tel:` URI opens the dial pad with the number | #64 |
+| An app started from a widget tap before the tapped app is in front ends up behind it; starting it about 0.9 s later works | #65 |
+| A reinstall with `system-run.mjs` can remove a placed widget | report T-604 |
+| The emulator's network is slow: a ping took about 9 s, and pages in the browser loaded slowly or blank | by hand |
+| `hdc shell uitest uiInput click/longClick/swipe` drives the launcher reliably; `devecocli ui click` and `swipe` were not reliable there | agent |
 
 ## From the documentation, not yet tried
 

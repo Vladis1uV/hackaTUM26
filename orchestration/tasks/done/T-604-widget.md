@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: blocked by T-603
+- Status: done
 - Depends on: T-603. The first acceptance item (what the emulator can do) can start at once.
 
 ## Goal

@@ -1,16 +1,16 @@
 # Building and running the system-signed app on the emulator
 
-The app reads the gallery (and, if we use them, the call log and messages) as a **system
-app**. A system app runs only on the **DevEco emulator**, not on the retail Pura 70. The
-normal DevEco signing makes an ordinary app, which cannot read those sources. So the run
-loop for the emulator target is different from `devecocli run`.
+The app reads the gallery and the call log as a **system app**. A system app runs only on the
+**DevEco emulator**, not on the retail Pura 70. The normal DevEco signing makes an ordinary app,
+which cannot read those sources. So the run loop for the emulator, the only target since CP-05,
+is different from `devecocli run`.
 
 There is one codebase and one bundle, built two ways:
 
-| Build | Target | How | Gallery permission |
+| Build | Target | How | Restricted permissions |
 | --- | --- | --- | --- |
-| ordinary | the Pura 70 (or any device) | `devecocli build`, `devecocli run` | not requested |
-| system | the emulator | `node scripts/system-run.mjs` | `READ_IMAGEVIDEO`, added at build time |
+| ordinary | any device; not used since CP-05 | `devecocli build`, `devecocli run` | none; the app installs but has no input |
+| system | the emulator | `node scripts/system-run.mjs` | `READ_IMAGEVIDEO`, `READ_CALL_LOG`, `WRITE_CALL_LOG`, `GRANT_SENSITIVE_PERMISSIONS`, added at build time |
 
 The recipe uses only the public development material in the Full SDK; no Huawei account and
 no secrets in the repo. It was verified on 2026-11-29 (see `orchestration/PLATFORM_FACTS.md`).
@@ -35,14 +35,15 @@ The script prints each step:
    `127.0.0.1:5555`), because a system-signed build does not install on a retail phone.
    `--force-device` overrides this.
 2. **Build:** the hvigor build with `SLEEPINGPHONE_SYSTEM_BUILD=1`, which makes
-   `entry/hvigorfile.ts` add `READ_IMAGEVIDEO` to the module. A failing ordinary signing
+   `entry/hvigorfile.ts` add the restricted permissions to the module. A failing ordinary signing
    step is fine as long as a new unsigned HAP was written. `--skip-build` signs the HAP that
    is already there; if that HAP came from an ordinary build, the install lacks the gallery
    permission and the script stops with exit 4.
 3. **Sign:** it makes a scratch project in the system temp folder (the app's
    `AppScope/app.json5`, a minimal `build-profile.json5`, and the SDK linked under the API
-   number, which is how the helper finds it). Then it calls the helper at `--apl system_core`
-   (`--apl system_core` only for a permission the user dialog refuses, such as the call log).
+   number, which is how the helper finds it). Then it calls the helper at `system_core` (the
+   default), which the app needs to grant itself the call-log permissions; `--apl system_basic`
+   is allowed but then the call log cannot be read.
 4. **Install:** `hdc install -r`, then `bm dump` must show `isSystemApp: true` and
    `READ_IMAGEVIDEO` requested; otherwise the script stops with exit 4.
 5. **Launch:** `aa start`. `--no-launch` skips it.
@@ -58,13 +59,14 @@ Uninstalling wipes the app's data on the emulator, which is why the script does 
 The same happens the other way: `devecocli run` on an emulator with the system build fails
 until the system build is uninstalled.
 
-## Why the permission is not in `module.json5`
+## Why the permissions are not in `module.json5`
 
-`READ_IMAGEVIDEO` is a restricted permission. A retail phone refuses to install an ordinary
+`READ_IMAGEVIDEO` and the call-log permissions are restricted. A retail phone refuses to install an ordinary
 app that requests it (`9568289 install failed due to grant request permissions failed`;
 seen on the Pura 70). So `module.json5` stays the ordinary build, and `entry/hvigorfile.ts`
-adds the permission only for the system build, through the hvigor module context
-(`getModuleJsonOpt` / `setModuleJsonOpt`). Its reason string is `gallery_reason`.
+adds them only for the system build, through the hvigor module context
+(`getModuleJsonOpt` / `setModuleJsonOpt`). The reason strings are `gallery_reason` and
+`call_log_reason`.
 
 ## The same steps by hand
 
@@ -94,5 +96,5 @@ If the script cannot be used, these are the steps it runs:
 
 The retail image trusts only Huawei's certificate chain, so a dev-signed system app will
 not install on the Pura 70. The jury expects the submission to also launch on a real
-device: the ordinary build still installs and launches on the Pura 70, without the gallery
-permission, and uses the manual picker there.
+device. The ordinary build still installs there, but it has no input: the photo picker was
+removed at CP-05. This is open with the organisers (CP-05, Risk 1).

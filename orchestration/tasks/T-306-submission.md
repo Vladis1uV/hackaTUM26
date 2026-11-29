@@ -2,7 +2,7 @@
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: blocked by T-308
+- Status: to do
 - Depends on: T-600 to T-606, T-308.
 
 ## Goal

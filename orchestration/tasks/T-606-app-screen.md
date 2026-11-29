@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: blocked by T-604
+- Status: to do
 - Depends on: T-604.
 
 ## Goal

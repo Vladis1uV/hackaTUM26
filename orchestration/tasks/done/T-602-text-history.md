@@ -2,7 +2,7 @@
 
 - Track: actions
 - Owner: @Vladis1uV
-- Status: blocked by T-600
+- Status: done
 - Depends on: T-600.
 
 ## Goal
