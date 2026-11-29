@@ -13,38 +13,13 @@ import { NightAnswer } from '../understanding/NightAnswer';
 import { OpenAiNightJudge } from '../understanding/OpenAiNightJudge';
 import { CallLog } from './CallLog';
 import { util } from '@kit.ArkTS';
-import { CaptureSink, GalleryIngest, hasReadImage, mergedCapture } from './GalleryIngest';
+import { GalleryIngest } from './GalleryIngest';
+import { StoreSink } from './StoreSink';
 import { catchUpGallery } from './GalleryWatcher';
 import { chooseRecognizer } from '../understanding/OpenAiVisionRecognizer';
 import { isEmptyNight, NightPlan, planNight } from './NightPlan';
 import { updateWidgets } from '../../widget/WidgetUpdater';
 
-/** Adds the captures of a catch-up straight to the inbox file, for a run without the Home page. */
-class StoreSink implements CaptureSink {
-  private readonly store: CaptureStore;
-
-  constructor(store: CaptureStore) {
-    this.store = store;
-  }
-
-  hasImage(uri: string): boolean {
-    return hasReadImage(this.store.load(), uri);
-  }
-
-  /** Reads the latest inbox right before saving, so a capture the Home page saved meanwhile stays. */
-  add(capture: Capture): boolean {
-    const next: Capture[] | undefined = mergedCapture(this.store.load(), capture);
-    if (next === undefined) {
-      return true;
-    }
-    try {
-      this.store.save(next);
-    } catch (e) {
-      return false;
-    }
-    return true;
-  }
-}
 
 const TAG: string = 'NightRun';
 
