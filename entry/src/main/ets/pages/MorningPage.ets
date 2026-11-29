@@ -172,7 +172,7 @@ export struct MorningPage {
   private cardKey(item: Item): string {
     const capture: Capture | undefined = itemCapture(item, this.captures);
     return `${item.id}|${item.status}|${item.snoozed}|${item.adjust}|${item.importance}|${this.busyId !== ''}|` +
-      `${this.inCalendar.includes(item.id)}|${capture !== undefined && capture.recognitionSimulated === true}`;
+      `${this.inCalendar.includes(item.id)}|${capture !== undefined ? capture.recognitionSource : ''}`;
   }
 
   @Builder

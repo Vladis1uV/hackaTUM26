@@ -349,6 +349,10 @@
       "value": "Recognition simulated on the emulator"
     },
     {
+      "name": "label_recognition_cloud",
+      "value": "Text read by the cloud model (OpenAI)"
+    },
+    {
       "name": "night_disclosure_emulator",
       "value": "On the emulator, each new photo or screenshot is sent to an OpenAI model, which reads its text in place of the phone's own text recognition. Then the text of what you saved goes to an OpenAI model that stands in for the system model."
     },

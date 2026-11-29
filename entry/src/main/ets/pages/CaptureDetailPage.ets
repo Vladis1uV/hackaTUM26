@@ -4,7 +4,7 @@ import { Item } from '../model/Item';
 import { captureState, shortDayTime } from '../components/FeedFormat';
 import { OutcomeRow, SectionHeading } from '../components/ItemCard';
 import { captureOutcome, itemsOfCapture } from '../components/ItemFormat';
-import { DemoMark, SimulatedChip } from '../components/Chips';
+import { DemoMark, RecognitionChip } from '../components/Chips';
 import { Icon, ICON_ALERT } from '../components/Icon';
 import { ScreenHeader, sourceIcon, sourceLabel, StateIndicator } from '../components/Parts';
 import { groupName } from './PlansPage';
@@ -156,9 +156,7 @@ export struct CaptureDetailPage {
             .lineHeight(16)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_secondary'))
-          if (capture.recognitionSimulated === true) {
-            SimulatedChip()
-          }
+          RecognitionChip(capture.recognitionSource)
         }
         .width('100%')
         .padding({ left: 8, right: 8 })

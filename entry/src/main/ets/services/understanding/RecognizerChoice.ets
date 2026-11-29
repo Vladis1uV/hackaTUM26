@@ -5,15 +5,15 @@ import { SimulatedRecognizer } from './SimulatedRecognizer';
 export const OCR_CAPABILITY: string = 'SystemCapability.AI.OCR.TextRecognition';
 
 /**
- * The real recognizer when the device has text recognition. Otherwise `makeStandIn` (on the
- * emulator, the cloud model reading the image), or the offline simulation when there is none. The
- * real one is made by `makeReal`, so this choice has no Kit import and can be tested anywhere;
- * `chooseRecognizer()` in services/VisionKitRecognizer.ets supplies both arguments.
+ * Core Vision Kit when the device has text recognition (the phone); otherwise the OpenAI model
+ * when a key is saved (the emulator); otherwise the offline simulation. The two real ones are
+ * made by the caller, so this choice has no Kit import and can be tested anywhere;
+ * `chooseRecognizer()` in services/VisionKitRecognizer.ets supplies them.
  */
-export function pickRecognizer(canUse: (capability: string) => boolean, makeReal: () => Recognizer,
-  makeStandIn?: () => Recognizer): Recognizer {
+export function pickRecognizer(canUse: (capability: string) => boolean, hasKey: () => boolean,
+  makeDevice: () => Recognizer, makeCloud: () => Recognizer): Recognizer {
   if (canUse(OCR_CAPABILITY)) {
-    return makeReal();
+    return makeDevice();
   }
-  return makeStandIn !== undefined ? makeStandIn() : new SimulatedRecognizer();
+  return hasKey() ? makeCloud() : new SimulatedRecognizer();
 }

@@ -1,3 +1,5 @@
+import { RecognitionSource } from '../model/Recognizer';
+
 /**
  * A small upper-case label. A solid outline marks artificial data ("Demo"); a dashed outline
  * marks something simulated.
@@ -28,6 +30,29 @@ export function DemoMark() {
 @Builder
 export function SimulatedChip() {
   LabelChip($r('app.string.label_simulated'), true)
+}
+
+/**
+ * Where the text of an image came from, when it was not read on the device: "Simulated" for
+ * the offline stub, "Text read by the cloud model (OpenAI)" on the emulator. Nothing otherwise.
+ */
+@Builder
+export function RecognitionChip(source: RecognitionSource | undefined) {
+  if (source === 'simulated') {
+    SimulatedChip()
+  } else if (source === 'cloud') {
+    Text($r('app.string.label_recognition_cloud'))
+      .id('recognitionCloud')
+      .fontSize(10)
+      .lineHeight(14)
+      .fontWeight(FontWeight.Medium)
+      .fontColor($r('app.color.text_secondary'))
+      .padding({ left: 8, right: 8, top: 1, bottom: 1 })
+      .borderRadius(4)
+      .borderWidth(1)
+      .borderStyle(BorderStyle.Dashed)
+      .borderColor($r('app.color.text_secondary'))
+  }
 }
 
 /** The same label on the night gradient, where the theme's text colours do not apply. */

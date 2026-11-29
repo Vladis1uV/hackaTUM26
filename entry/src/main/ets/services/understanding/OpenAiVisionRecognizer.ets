@@ -4,47 +4,49 @@ import { fileIo } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Recognizer } from '../model/Recognizer';
+import { RecognitionSource, Recognizer } from '../../model/Recognizer';
+import { withOneRetry } from './OneRetry';
 import {
   describeNetworkFailure,
   describeOpenAiFailure,
   hasAuthorizationErrorHeader,
+  missingKeyError,
   OPENAI_ENDPOINT,
   openAiHeaders
-} from './understanding/OpenAiProtocol';
-import { buildVisionBody, readVisionText, visionSize } from './understanding/OpenAiVisionProtocol';
+} from './OpenAiProtocol';
+import { buildVisionBody, readVisionText, visionSize } from './VisionPrompt';
 
 const TAG: string = 'OpenAiVisionRecognizer';
 
 /**
  * Emulator only: the emulator has no on-device text recognition, so the image is sent to the
- * OpenAI model, which reads its text. This stands in for Core Vision Kit and is labelled as a
- * simulation on screen; the disclosure says the image is sent. Without a key it falls back to
- * `fallback` (the offline simulation), so nothing is sent.
+ * OpenAI model, which copies out the text written in it (the prompt in VisionPrompt.ets). The
+ * screens label such a capture "Text read by the cloud model (OpenAI)".
  */
 export class OpenAiVisionRecognizer implements Recognizer {
-  readonly simulated: boolean = true;
-  private readonly apiKey: () => string;
-  private readonly fallback: Recognizer;
+  readonly source: RecognitionSource = 'cloud';
+  private readonly apiKey: string;
 
-  constructor(apiKey: () => string, fallback: Recognizer) {
-    this.apiKey = apiKey;
-    this.fallback = fallback;
+  constructor(apiKey: string) {
+    this.apiKey = apiKey.trim();
   }
 
   async recognize(uri: string): Promise<string> {
-    const key: string = this.apiKey().trim();
-    if (key.length === 0) {
-      return this.fallback.recognize(uri);
+    if (this.apiKey.length === 0) {
+      throw missingKeyError();
     }
-    const jpeg: string = await this.scaledJpegBase64(uri);
+    const body: string = buildVisionBody(await this.scaledJpegBase64(uri));
+    return withOneRetry<string>(() => this.requestOnce(body));
+  }
+
+  private async requestOnce(body: string): Promise<string> {
     const client: http.HttpRequest = http.createHttp();
     let response: http.HttpResponse;
     try {
       response = await client.request(OPENAI_ENDPOINT, {
         method: http.RequestMethod.POST,
-        header: openAiHeaders(key),
-        extraData: buildVisionBody(jpeg),
+        header: openAiHeaders(this.apiKey),
+        extraData: body,
         expectDataType: http.HttpDataType.STRING,
         connectTimeout: 15000,
         readTimeout: 60000
@@ -61,7 +63,7 @@ export class OpenAiVisionRecognizer implements Recognizer {
     return readVisionText(raw);
   }
 
-  /** The image at `uri` as a JPEG, scaled down to a sensible size, in base64. */
+  /** The image at `uri` as a JPEG (quality 80), scaled to at most 1600 px, in base64. */
   private async scaledJpegBase64(uri: string): Promise<string> {
     const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
     let source: image.ImageSource | undefined = undefined;

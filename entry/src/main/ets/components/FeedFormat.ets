@@ -92,7 +92,7 @@ export function feedEntries(captures: Capture[], now: number): FeedEntry[] {
       entries.push({ key: `day-${label}`, day: label });
     }
     entries.push({
-      key: `${capture.id}|${capture.status}|${capture.demo === true}|${capture.recognitionSimulated === true}`,
+      key: `${capture.id}|${capture.status}|${capture.demo === true}|${capture.recognitionSource}`,
       day: label,
       capture: capture
     });

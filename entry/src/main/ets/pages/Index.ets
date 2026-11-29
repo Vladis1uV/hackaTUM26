@@ -169,7 +169,7 @@ struct Index {
     // On the emulator the OpenAI model reads the image, with the key from Demo setup; it is read
     // on every image, so a key entered after the watcher started is used as well.
     const ingest: GalleryIngest = new GalleryIngest(
-      chooseRecognizer(() => this.settings !== undefined ? this.settings.getOpenAiApiKey() : ''), sink,
+      () => chooseRecognizer(this.settings !== undefined ? this.settings.getOpenAiApiKey() : ''), sink,
       () => util.generateRandomUUID(), () => Date.now());
     const watcher: GalleryWatcher = new GalleryWatcher(ingest, (result: IngestResult) => {
       if (result.added > 0) {

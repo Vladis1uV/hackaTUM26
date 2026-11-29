@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { Recognizer } from '../../main/ets/model/Recognizer';
+import { RecognitionSource, Recognizer } from '../../main/ets/model/Recognizer';
 import {
   DEMO_IMAGES, DemoImage, demoImageFor, fileNameOf, UNKNOWN_IMAGE_TEXT
 } from '../../main/ets/services/understanding/DemoImageTexts';
@@ -17,7 +17,11 @@ interface FixtureText {
 
 /** Stands in for Core Vision Kit, which local tests cannot load. */
 class FakeRealRecognizer implements Recognizer {
-  readonly simulated: boolean = false;
+  readonly source: RecognitionSource;
+
+  constructor(source: RecognitionSource = 'device') {
+    this.source = source;
+  }
 
   async recognize(uri: string): Promise<string> {
     return 'real text';
@@ -31,18 +35,27 @@ export default function recognizerTest() {
       const chosen: Recognizer = pickRecognizer((capability: string) => {
         asked = capability;
         return true;
-      }, () => new FakeRealRecognizer());
+      }, () => true, () => new FakeRealRecognizer(), () => new FakeRealRecognizer('cloud'));
       expect(asked).assertEqual(OCR_CAPABILITY);
-      expect(chosen.simulated).assertFalse();
+      expect(chosen.source).assertEqual('device');
     });
 
-    it('picks the simulation when it cannot, without making the real one', 0, () => {
+    it('picks the cloud model without OCR when a key is saved', 0, () => {
+      const chosen: Recognizer = pickRecognizer(() => false, () => true, () => new FakeRealRecognizer(),
+        () => new FakeRealRecognizer('cloud'));
+      expect(chosen.source).assertEqual('cloud');
+    });
+
+    it('picks the simulation without OCR and without a key, making neither real one', 0, () => {
       let made: boolean = false;
-      const chosen: Recognizer = pickRecognizer(() => false, () => {
+      const chosen: Recognizer = pickRecognizer(() => false, () => false, () => {
         made = true;
         return new FakeRealRecognizer();
+      }, () => {
+        made = true;
+        return new FakeRealRecognizer('cloud');
       });
-      expect(chosen.simulated).assertTrue();
+      expect(chosen.source).assertEqual('simulated');
       expect(made).assertFalse();
     });
 

@@ -1,14 +1,18 @@
 /**
- * Turns an image into text on the device. Two implementations, chosen at runtime: the real
- * Core Vision Kit on the phone, and a simulation on the emulator, which has no text
- * recognition. The image never leaves the device in either case.
+ * Where the text of an image came from:
+ * - `device`: read on the phone by Core Vision Kit; the image never left it;
+ * - `cloud`: read by the OpenAI model on the emulator, which has no on-device recognition;
+ *   the image was sent to OpenAI;
+ * - `simulated`: not read at all; the offline stub over known demo images.
  */
+export type RecognitionSource = 'device' | 'cloud' | 'simulated';
+
+export const RECOGNITION_SOURCES: RecognitionSource[] = ['device', 'cloud', 'simulated'];
+
+/** Turns an image into text. Chosen at runtime by `chooseRecognizer`. */
 export interface Recognizer {
-  /**
-   * True when the text does not come from reading the image: the screens label such a
-   * capture "recognition simulated on the emulator".
-   */
-  readonly simulated: boolean;
+  /** Where its text comes from; the screens label `cloud` and `simulated` captures. */
+  readonly source: RecognitionSource;
 
   /**
    * The text in the image at `uri`, or '' when there is none. Throws an `Error` whose message
