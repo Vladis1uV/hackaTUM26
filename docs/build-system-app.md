@@ -37,13 +37,14 @@ The script prints each step:
 2. **Build:** the hvigor build with `SLEEPINGPHONE_SYSTEM_BUILD=1`, which makes
    `entry/hvigorfile.ts` add `READ_IMAGEVIDEO` to the module. A failing ordinary signing
    step is fine as long as a new unsigned HAP was written. `--skip-build` signs the HAP that
-   is already there.
+   is already there; if that HAP came from an ordinary build, the install lacks the gallery
+   permission and the script stops with exit 4.
 3. **Sign:** it makes a scratch project in the system temp folder (the app's
    `AppScope/app.json5`, a minimal `build-profile.json5`, and the SDK linked under the API
    number, which is how the helper finds it). Then it calls the helper at `--apl system_basic`
    (`--apl system_core` only for a permission the user dialog refuses, such as the call log).
-4. **Install:** `hdc install -r`, then `bm dump` shows `isSystemApp: true` and whether
-   `READ_IMAGEVIDEO` is requested.
+4. **Install:** `hdc install -r`, then `bm dump` must show `isSystemApp: true` and
+   `READ_IMAGEVIDEO` requested; otherwise the script stops with exit 4.
 5. **Launch:** `aa start`. `--no-launch` skips it.
 
 Running it again reinstalls over the system build and keeps the app data.
