@@ -1,7 +1,7 @@
 # T-206 Item store and ranking rules
 
 - Track: actions
-- Owner: @TalaMoana
+- Owner: @Vladis1uV
 - Status: to do
 - Depends on: none. The contract is `entry/src/main/ets/model/Item.ets`.
 

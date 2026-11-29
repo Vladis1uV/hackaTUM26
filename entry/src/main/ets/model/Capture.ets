@@ -45,6 +45,10 @@ export interface Capture {
   suggestion?: Suggestion;
   error?: string;
   eventId?: number;
+  /** The gallery asset an automatically read photo or screenshot came from (system build). */
+  imageUri?: string;
+  /** True when the text was not read from the image but simulated (the emulator has no OCR). */
+  recognitionSimulated?: boolean;
 }
 
 /** Local date-time without zone, e.g. 2026-12-12T20:00. */
