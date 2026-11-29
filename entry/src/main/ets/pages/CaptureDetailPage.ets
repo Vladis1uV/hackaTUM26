@@ -27,11 +27,12 @@ export struct CaptureDetailPage {
   @Builder
   original(capture: Capture) {
     if (capture.imageUri !== undefined && capture.imageUri.length > 0 && !this.imageFailed) {
+      // The whole image, scaled to fit: a screenshot is tall, and cropping it hid most of it.
       Image(capture.imageUri)
         .id('detailImage')
-        .objectFit(ImageFit.Cover)
+        .objectFit(ImageFit.Contain)
         .width('100%')
-        .height(200)
+        .height(440)
         .borderRadius(16)
         .backgroundColor($r('app.color.bg_field'))
         .onError(() => {
