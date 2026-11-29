@@ -1,3 +1,4 @@
+import nightAnalysisTest from './NightAnalysis.test';
 import openAiProtocolTest from './OpenAiProtocol.test';
 import oneRetryTest from './OneRetry.test';
 import recognizerTest from './Recognizer.test';
@@ -11,4 +12,5 @@ export default function understandingSuites() {
   oneRetryTest();
   recognizerTest();
   openAiVisionTest();
+  nightAnalysisTest();
 }

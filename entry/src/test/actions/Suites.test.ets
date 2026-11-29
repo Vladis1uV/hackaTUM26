@@ -1,3 +1,4 @@
+import nightPlanTest from './NightPlan.test';
 import callRulesTest from './CallRules.test';
 import captureValidationTest from './CaptureValidation.test';
 import galleryIngestTest from './GalleryIngest.test';
@@ -13,6 +14,7 @@ export default function actionsSuites() {
   captureValidationTest();
   galleryIngestTest();
   historyTest();
+  nightPlanTest();
   inboxRecoveryTest();
   imageKeeperTest();
 }
