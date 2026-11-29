@@ -2,7 +2,7 @@
 
 - Track: understanding
 - Owner: @Arsen1y24
-- Status: to do
+- Status: done
 - Depends on: none. The contract is `entry/src/main/ets/model/Item.ets`.
 
 ## Goal
