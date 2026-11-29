@@ -22,12 +22,26 @@ interface AnswerItem {
   search_query: string;
 }
 
+interface AnswerLabel {
+  source_id: string;
+  label: string;
+}
+
 interface Answer {
   suggestions: AnswerItem[];
+  labels?: AnswerLabel[];
+}
+
+/** A short name for one of the day's images, for the Home list. */
+export interface CaptureLabel {
+  captureId: string;
+  label: string;
 }
 
 export interface NightAnswer {
   suggestions: Suggestion[];
+  /** A label for each of the day's images the model named; unknown ids are left out. */
+  labels: CaptureLabel[];
   /** Suggestions left out because a field broke a rule. */
   dropped: number;
 }
@@ -105,5 +119,12 @@ export function readNightAnswer(raw: string, request: NightRequest, runDay: stri
       demo: demoOf(item.source_id, calls)
     });
   }
-  return { suggestions: suggestions, dropped: dropped };
+  const labels: CaptureLabel[] = [];
+  for (const entry of (Array.isArray(answer.labels) ? answer.labels : [])) {
+    if (entry !== null && typeof entry === 'object' && typeof entry.label === 'string' &&
+      entry.label.trim().length > 0 && captures.some((c: NightCapture) => c.id === entry.source_id)) {
+      labels.push({ captureId: entry.source_id, label: entry.label.trim().substring(0, 80) });
+    }
+  }
+  return { suggestions: suggestions, labels: labels, dropped: dropped };
 }

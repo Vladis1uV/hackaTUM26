@@ -91,6 +91,18 @@ export class NightRun {
       const runDay: string = localDay(now);
       const answer: NightAnswer = await new OpenAiNightJudge().judge(plan.request,
         new Settings(context).getOpenAiApiKey(), runDay, (sourceId: string) => `sug-${runDay}-${sourceId}`);
+      // Name the day's images in the list.
+      if (answer.labels.length > 0) {
+        const inbox: CaptureStore = new CaptureStore(context.filesDir);
+        const all: Capture[] = inbox.load();
+        for (const named of answer.labels) {
+          const capture: Capture | undefined = all.find((c: Capture) => c.id === named.captureId);
+          if (capture !== undefined) {
+            capture.label = named.label;
+          }
+        }
+        inbox.save(all);
+      }
       const stored: Suggestion[] = store.load();
       const next: Suggestion[] = withNewSuggestions(stored, answer.suggestions);
       store.save(next);

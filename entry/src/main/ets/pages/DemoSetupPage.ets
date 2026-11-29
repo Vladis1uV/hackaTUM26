@@ -5,6 +5,8 @@ import { HistoryStore } from '../data/HistoryStore';
 import { demoMonth, withDemoMonth } from '../data/DemoMonth';
 import { withoutDemoMonth } from '../data/HistoryRules';
 import { HistoryText } from '../model/History';
+import { Capture } from '../model/Capture';
+import { CaptureStore } from '../data/CaptureStore';
 import { common } from '@kit.AbilityKit';
 import { CallLog } from '../services/actions/CallLog';
 import { NightRun, NightRunResult } from '../services/actions/NightRun';
@@ -29,6 +31,8 @@ function errorMessage(e: Object): string {
 export struct DemoSetupPage {
   /** The app's navigation stack. */
   pages: NavPathStack | undefined = undefined;
+  /** The Home list's inbox, reloaded after a night run so the new labels show at once. */
+  @Consume('inbox') captures: Capture[];
   @State hasKey: boolean = false;
   @State keyHint: string = '';
   @State editing: boolean = false;
@@ -146,9 +150,10 @@ export struct DemoSetupPage {
     this.nightBusy = true;
     this.notice = $r('app.string.setup_night_running');
     this.noticeIsError = false;
-    const result: NightRunResult =
-      await new NightRun().run(this.getUIContext().getHostContext() as common.UIAbilityContext);
+    const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const result: NightRunResult = await new NightRun().run(context);
     this.nightBusy = false;
+    this.captures = new CaptureStore(context.filesDir).load();
     if (!result.ok) {
       this.notice = result.message;
       this.noticeIsError = true;

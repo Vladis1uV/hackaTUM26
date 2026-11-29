@@ -64,6 +64,9 @@ function cleaned(entry: Capture): Capture {
   if (typeof entry.error === 'string' && entry.error.length > 0) {
     capture.error = entry.error;
   }
+  if (typeof entry.label === 'string' && entry.label.trim().length > 0) {
+    capture.label = entry.label.trim();
+  }
   if (typeof entry.imageUri === 'string' && entry.imageUri.length > 0) {
     capture.imageUri = entry.imageUri;
   }
