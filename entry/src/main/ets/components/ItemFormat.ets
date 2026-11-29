@@ -1,0 +1,54 @@
+import { Capture, CaptureSource, Suggestion } from '../model/Capture';
+import { Item } from '../model/Item';
+import { GroupedPlans } from '../services/actions/Ranking';
+
+/** 2026-12-12T20:00 as 2026-12-12 20:00; empty when the item has no date. */
+export function itemWhen(start: string): string {
+  return start.replace('T', ' ');
+}
+
+/** The capture an item came from, or undefined when it has none (demo data) or it is gone. */
+export function itemCapture(item: Item, captures: Capture[]): Capture | undefined {
+  if (item.captureId.length === 0) {
+    return undefined;
+  }
+  return captures.find((c: Capture) => c.id === item.captureId);
+}
+
+/** The source of the capture an item came from, or undefined when it has none (demo data). */
+export function itemSource(item: Item, captures: Capture[]): CaptureSource | undefined {
+  const capture: Capture | undefined = itemCapture(item, captures);
+  return capture === undefined ? undefined : capture.source;
+}
+
+/** True when the item's text came from simulated recognition (the emulator has no OCR). */
+export function itemRecognitionSimulated(item: Item, captures: Capture[]): boolean {
+  const capture: Capture | undefined = itemCapture(item, captures);
+  return capture !== undefined && capture.recognitionSimulated === true;
+}
+
+/**
+ * The item in the shape `CalendarService.addEvent` takes. Only title, detail and start
+ * are known; the event gets the calendar service's default length and reminder.
+ */
+export function itemAsSuggestion(item: Item): Suggestion {
+  return {
+    kind: item.type === 'plan' ? 'event' : 'note',
+    title: item.title,
+    start: item.start,
+    end: '',
+    location: '',
+    summary: item.detail,
+    actionable: item.start.length > 0,
+    confidence: 'high'
+  };
+}
+
+/** How many plans the groups hold together. */
+export function planCount(groups: GroupedPlans[]): number {
+  let count: number = 0;
+  groups.forEach((g: GroupedPlans) => {
+    count += g.plans.length;
+  });
+  return count;
+}

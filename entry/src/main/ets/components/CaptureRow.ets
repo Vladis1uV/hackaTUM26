@@ -31,6 +31,19 @@ function sourceLabel(source: CaptureSource): Resource {
   }
 }
 
+/** The label of a capture whose text was simulated, not read from the image (the emulator has no OCR). */
+@Builder
+export function RecognitionSimulatedChip() {
+  Text($r('app.string.label_recognition_simulated'))
+    .id('recognitionSimulated')
+    .fontSize(12)
+    .fontWeight(FontWeight.Medium)
+    .fontColor($r('app.color.demo_label_text'))
+    .backgroundColor($r('app.color.demo_label_background'))
+    .borderRadius(6)
+    .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+}
+
 /** One saved item (Today list, demo history): where it came from, when, and its text. */
 @Builder
 export function CaptureRow(capture: Capture) {
@@ -44,6 +57,9 @@ export function CaptureRow(capture: Capture) {
         .fontSize(13)
         .fontColor($r('app.color.secondary_text'))
       DemoChip(capture)
+    }
+    if (capture.recognitionSimulated === true) {
+      RecognitionSimulatedChip()
     }
 
     Text(capture.text)

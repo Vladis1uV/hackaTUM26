@@ -13,6 +13,8 @@ export class ItemStore {
   private readonly files: InboxFiles = new SandboxFiles();
   /** True while an unreadable file is still in place; saving would destroy it. */
   private stuck: boolean = false;
+  /** True when the last `load()` found no file at all: the app runs for the first time. */
+  private missing: boolean = false;
 
   constructor(filesDir: string) {
     this.path = `${filesDir}/${FILE_NAME}`;
@@ -26,6 +28,7 @@ export class ItemStore {
   load(): Item[] {
     const loaded: ListLoad<Item> = loadListFile<Item>(this.files, this.path, Date.now(), readItemsText);
     this.stuck = loaded.state === 'stuck';
+    this.missing = loaded.state === 'missing';
     if (loaded.state === 'setAside') {
       hilog.error(0x0001, TAG, 'items could not be read (%{public}s); kept as %{public}s, starting empty',
         loaded.problem, fileNameOf(loaded.setAsideTo));
@@ -36,6 +39,11 @@ export class ItemStore {
       hilog.warn(0x0001, TAG, 'dropped %{public}d unreadable items', loaded.dropped);
     }
     return loaded.entries;
+  }
+
+  /** True when the last `load()` found no `items.json`, so nothing was ever saved. */
+  isFirstStart(): boolean {
+    return this.missing;
   }
 
   /**

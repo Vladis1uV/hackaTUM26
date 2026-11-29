@@ -225,6 +225,18 @@
       "value": "Save a screenshot"
     },
     {
+      "name": "notice_gallery_added",
+      "value": "%d new image(s) from the gallery saved."
+    },
+    {
+      "name": "notice_gallery_denied",
+      "value": "The app may not read the gallery, so new photos are not added by themselves. Use the buttons above."
+    },
+    {
+      "name": "gallery_watched",
+      "value": "New photos and screenshots in the gallery are added here by themselves."
+    },
+    {
       "name": "notice_screenshot_saved",
       "value": "Screenshot saved."
     },
@@ -283,6 +295,138 @@
     {
       "name": "setup_key_invalid",
       "value": "This is not a valid key: it contains characters no API key has, for example a letter changed by the keyboard. Copy the key again and paste it without editing it. Nothing was saved."
+    },
+    {
+      "name": "open_morning",
+      "value": "Morning"
+    },
+    {
+      "name": "morning_title",
+      "value": "Morning"
+    },
+    {
+      "name": "morning_from_last_night",
+      "value": "From last night"
+    },
+    {
+      "name": "morning_earlier",
+      "value": "Earlier"
+    },
+    {
+      "name": "morning_list_empty",
+      "value": "Nothing here."
+    },
+    {
+      "name": "morning_open_plans",
+      "value": "Plans (%d)"
+    },
+    {
+      "name": "morning_profile_label",
+      "value": "Demo data: the mock user's profile (likes, daily routine, weekend habits) and the tasks and plans from earlier days are artificial."
+    },
+    {
+      "name": "morning_model_note",
+      "value": "Simulation: the system model is stood in for by an OpenAI model in the cloud. Once per night it gets the text of your notes, the text recognised in photos and screenshots, the mock user's profile and the titles of open tasks and plans; the images stay on the phone."
+    },
+    {
+      "name": "morning_run_done",
+      "value": "Night run done: %d new tasks, %d new plans."
+    },
+    {
+      "name": "morning_run_nothing",
+      "value": "Nothing new was saved since the last run; the lists were brought up to date."
+    },
+    {
+      "name": "morning_demo_load",
+      "value": "Load demo tasks and plans"
+    },
+    {
+      "name": "morning_demo_loaded",
+      "value": "Demo tasks and plans loaded. They are artificial and labelled as demo data."
+    },
+    {
+      "name": "label_recognition_simulated",
+      "value": "Recognition simulated on the emulator"
+    },
+    {
+      "name": "plans_title",
+      "value": "Plans"
+    },
+    {
+      "name": "plans_empty",
+      "value": "No plans yet."
+    },
+    {
+      "name": "item_done",
+      "value": "Done"
+    },
+    {
+      "name": "item_remind_later",
+      "value": "Remind later"
+    },
+    {
+      "name": "item_add_to_calendar",
+      "value": "Add to calendar"
+    },
+    {
+      "name": "item_added_to_calendar",
+      "value": "Added to your calendar. The task stays open."
+    },
+    {
+      "name": "item_done_notice",
+      "value": "Done: “%s”."
+    },
+    {
+      "name": "item_later_task_notice",
+      "value": "“%s” is hidden until the next night run, and will come back higher."
+    },
+    {
+      "name": "item_later_plan_notice",
+      "value": "“%s” moved up in its group."
+    },
+    {
+      "name": "label_simulated",
+      "value": "Simulated"
+    },
+    {
+      "name": "group_concerts",
+      "value": "Concerts"
+    },
+    {
+      "name": "group_films",
+      "value": "Films"
+    },
+    {
+      "name": "group_games",
+      "value": "Games"
+    },
+    {
+      "name": "group_cooking",
+      "value": "Cooking"
+    },
+    {
+      "name": "group_reading",
+      "value": "Reading"
+    },
+    {
+      "name": "group_trips",
+      "value": "Trips"
+    },
+    {
+      "name": "group_shopping",
+      "value": "Shopping"
+    },
+    {
+      "name": "group_sport",
+      "value": "Sport"
+    },
+    {
+      "name": "group_learning",
+      "value": "Learning"
+    },
+    {
+      "name": "group_other",
+      "value": "Other"
     }
   ]
 }
