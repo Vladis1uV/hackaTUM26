@@ -29,6 +29,24 @@ documentation. Add a line when you verify something; say how you verified it.
 | --- | --- |
 | Core Vision Kit and Natural Language Kit are not available (`canIUse` is false) | probe app |
 
+## Verified on the emulator as a system app (2026-11-29)
+
+The DevEco emulator "Pura 90" (HarmonyOS 6.1.1, API 24) accepts a HAP post-signed with the
+Full SDK development identity as a system app. The retail Pura 70 does not. All of the
+below was checked on the emulator with a probe built from KitProbe and system-signed; see
+`docs/build-system-app.md`.
+
+| Fact | How |
+| --- | --- |
+| A HAP signed with the SDK dev identity installs as `isSystemApp: true` (`bm dump`) | sign helper + `hdc install` |
+| Restricted permissions `READ_CALL_LOG`, `READ_IMAGEVIDEO`, `READ_MESSAGES` are accepted at install | `bm dump` |
+| `READ_IMAGEVIDEO` is granted through the normal user dialog; `photoAccessHelper.getAssets` then lists the photos | probe, system_basic |
+| `photoAccessHelper.registerChange('file://media/Photo', true, cb)` fires on a new photo: the callback gets `NotifyType.NOTIFY_ADD` and the new asset URI | probe; a system screenshot added the photo, the callback logged it |
+| A system screenshot (key combo `uinput -K -d 17 -d 18 -i 400 -u 18 -u 17`) lands in the system gallery | probe |
+| The call log is readable: query of `datashare:///com.ohos.calllogability/calls/calllog` succeeds, but needs the app to self-grant `READ_CALL_LOG` (the user dialog refuses it), which needs `GRANT_SENSITIVE_PERMISSIONS` at `system_core` | probe; the log is empty (no SIM, no way found to place a call) |
+| `mediatool send` (register a file into the gallery from the shell) is refused on permissions | shell |
+| The gallery change-notification API (`registerChange`, `NotifyType`, `DefaultChangeUri`) is in the public SDK with types; the call-log DataShare and permission self-grant are not, and are called untyped | SDK read |
+
 ## From the documentation, not yet tried
 
 | Fact |
