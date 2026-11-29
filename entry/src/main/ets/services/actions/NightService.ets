@@ -20,6 +20,23 @@ export interface NightStorage {
   saveItems(items: Item[]): void;
 }
 
+/**
+ * The inbox as it is right now. A run takes a while, and a capture can be saved meanwhile
+ * (the gallery watcher on the system build); the run asks for it before it saves.
+ */
+export type CurrentInbox = () => Capture[];
+
+/**
+ * `result` with the captures of `current` it does not know, in their order, at the end. These
+ * arrived while a run was working on `result`: they keep their state and wait for the next
+ * run. Returns `result` itself when there are none.
+ */
+export function withArrivals(result: Capture[], current: Capture[]): Capture[] {
+  const known: Set<string> = new Set<string>(result.map((capture: Capture) => capture.id));
+  const arrived: Capture[] = current.filter((capture: Capture) => !known.has(capture.id));
+  return arrived.length === 0 ? result : result.concat(arrived);
+}
+
 /** Tells the user a run finished; the app passes `DigestNotifier.notify` with its context. */
 export type NightNotify = (report: DigestReport) => Promise<DigestNotifyResult>;
 
@@ -81,19 +98,23 @@ export class NightService {
   private readonly storage: NightStorage;
   private readonly notify: NightNotify | undefined;
   private readonly profile: UserProfile;
+  private readonly current: CurrentInbox | undefined;
 
-  constructor(ranker: NightRanker, storage: NightStorage, notify?: NightNotify, profile?: UserProfile) {
+  constructor(ranker: NightRanker, storage: NightStorage, notify?: NightNotify, profile?: UserProfile,
+    current?: CurrentInbox) {
     this.ranker = ranker;
     this.storage = storage;
     this.notify = notify;
     this.profile = profile !== undefined ? profile : DEMO_PROFILE;
+    this.current = current;
   }
 
   /**
    * Runs the night for `now` (epoch milliseconds). Never throws. The sent captures are
    * updated in place: `digested` on success, `failed` with the message on failure. On failure
    * the items are not changed at all. With nothing to send the model is not called, but the
-   * ignored-task rule and the new morning lists still apply.
+   * ignored-task rule and the new morning lists still apply. A capture saved while the run
+   * worked (see `CurrentInbox`) is kept as it is, in what is saved and in the outcome.
    */
   async run(captures: Capture[], items: Item[], apiKey: string, now: number): Promise<NightOutcome> {
     const inbox: Capture[] = withSimulatedCaptures(captures, now);
@@ -168,6 +189,11 @@ export class NightService {
    */
   private save(outcome: NightOutcome): void {
     try {
+      // Read at the last moment and with no await before the write, so nothing saved during
+      // the model call is overwritten by the inbox the run started with.
+      if (this.current !== undefined) {
+        outcome.captures = withArrivals(outcome.captures, this.current());
+      }
       this.storage.saveCaptures(outcome.captures);
       if (outcome.ok) {
         this.storage.saveItems(outcome.items);

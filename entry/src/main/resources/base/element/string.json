@@ -230,7 +230,7 @@
     },
     {
       "name": "notice_gallery_denied",
-      "value": "The app may not read the gallery, so new photos are not added by themselves. Use the buttons above."
+      "value": "The app may not read the gallery, so new photos and screenshots are not added by themselves. Allow access to photos for this app in Settings."
     },
     {
       "name": "gallery_watched",
@@ -427,6 +427,274 @@
     {
       "name": "group_other",
       "value": "Other"
+    },
+    {
+      "name": "app_title",
+      "value": "Sleeping Phone"
+    },
+    {
+      "name": "home_plans",
+      "value": "Plans"
+    },
+    {
+      "name": "morning_button",
+      "value": "Morning"
+    },
+    {
+      "name": "morning_button_fresh_one",
+      "value": "1 thing from last night"
+    },
+    {
+      "name": "morning_button_fresh",
+      "value": "%d things from last night"
+    },
+    {
+      "name": "morning_button_earlier_one",
+      "value": "1 earlier thing is waiting"
+    },
+    {
+      "name": "morning_button_earlier",
+      "value": "%d earlier things are waiting"
+    },
+    {
+      "name": "morning_button_none",
+      "value": "No digest yet"
+    },
+    {
+      "name": "note_label",
+      "value": "New note"
+    },
+    {
+      "name": "note_hint",
+      "value": "What shouldn't you forget?"
+    },
+    {
+      "name": "note_save",
+      "value": "Save"
+    },
+    {
+      "name": "simulate_night",
+      "value": "Simulate the night"
+    },
+    {
+      "name": "simulate_night_caption",
+      "value": "Runs tonight's reading now"
+    },
+    {
+      "name": "label_demo",
+      "value": "Demo"
+    },
+    {
+      "name": "label_important",
+      "value": "Important"
+    },
+    {
+      "name": "state_waiting",
+      "value": "Waiting for tonight"
+    },
+    {
+      "name": "state_understood",
+      "value": "Understood"
+    },
+    {
+      "name": "state_failed",
+      "value": "Could not be read"
+    },
+    {
+      "name": "home_empty_title",
+      "value": "Nothing saved yet"
+    },
+    {
+      "name": "home_empty_auto",
+      "value": "New photos and screenshots show up here by themselves. Notes you write land here too."
+    },
+    {
+      "name": "home_empty_manual",
+      "value": "Notes you write land here. Photos and screenshots are added with the buttons above."
+    },
+    {
+      "name": "add_photo",
+      "value": "Add a photo"
+    },
+    {
+      "name": "add_screenshot",
+      "value": "Add a screenshot"
+    },
+    {
+      "name": "night_title",
+      "value": "Sleeping on it"
+    },
+    {
+      "name": "night_subtitle",
+      "value": "Reading what you saved today"
+    },
+    {
+      "name": "night_disclosure",
+      "value": "The text of what you saved goes to an OpenAI model that stands in for the system model. Images stay on the phone."
+    },
+    {
+      "name": "morning_greeting",
+      "value": "Good morning"
+    },
+    {
+      "name": "morning_empty_title",
+      "value": "Nothing needs you this morning."
+    },
+    {
+      "name": "morning_empty_text",
+      "value": "Whatever you save today, the phone sleeps on tonight."
+    },
+    {
+      "name": "back_to_home",
+      "value": "Back to Home"
+    },
+    {
+      "name": "back",
+      "value": "Back"
+    },
+    {
+      "name": "undo",
+      "value": "Undo"
+    },
+    {
+      "name": "toast_done",
+      "value": "Done: %s"
+    },
+    {
+      "name": "toast_later_task",
+      "value": "%s comes back tomorrow morning"
+    },
+    {
+      "name": "toast_later_plan",
+      "value": "%s moved up in its group"
+    },
+    {
+      "name": "toast_calendar",
+      "value": "Added to calendar: %s"
+    },
+    {
+      "name": "item_in_calendar",
+      "value": "Added to calendar"
+    },
+    {
+      "name": "from_photo",
+      "value": "From a photo"
+    },
+    {
+      "name": "from_screenshot",
+      "value": "From a screenshot"
+    },
+    {
+      "name": "from_note",
+      "value": "From a note"
+    },
+    {
+      "name": "from_call",
+      "value": "From a missed call"
+    },
+    {
+      "name": "from_message",
+      "value": "From a message"
+    },
+    {
+      "name": "plans_subtitle",
+      "value": "Things for some day"
+    },
+    {
+      "name": "plans_count_none",
+      "value": "Nothing yet"
+    },
+    {
+      "name": "plans_count_one",
+      "value": "1 plan"
+    },
+    {
+      "name": "plans_count_many",
+      "value": "%d plans"
+    },
+    {
+      "name": "group_empty_title",
+      "value": "No plans here yet"
+    },
+    {
+      "name": "group_empty_text",
+      "value": "Save something you would like to do some day. After the night it lands here."
+    },
+    {
+      "name": "detail_original_photo",
+      "value": "Original photo"
+    },
+    {
+      "name": "detail_original_screenshot",
+      "value": "Original screenshot"
+    },
+    {
+      "name": "detail_read",
+      "value": "What the phone read"
+    },
+    {
+      "name": "detail_wrote",
+      "value": "What you wrote"
+    },
+    {
+      "name": "detail_came_in",
+      "value": "What came in"
+    },
+    {
+      "name": "detail_became",
+      "value": "What it became"
+    },
+    {
+      "name": "detail_missing",
+      "value": "This item is no longer in the inbox."
+    },
+    {
+      "name": "outcome_task",
+      "value": "Task"
+    },
+    {
+      "name": "outcome_plan",
+      "value": "Plan · %s"
+    },
+    {
+      "name": "outcome_nothing",
+      "value": "Nothing"
+    },
+    {
+      "name": "outcome_nothing_title",
+      "value": "Nothing came out of this one"
+    },
+    {
+      "name": "outcome_waiting",
+      "value": "Not yet"
+    },
+    {
+      "name": "outcome_waiting_title",
+      "value": "The phone sleeps on it tonight"
+    },
+    {
+      "name": "saved_at",
+      "value": "Saved %s"
+    },
+    {
+      "name": "outcome_task_done",
+      "value": "Task · Done"
+    },
+    {
+      "name": "outcome_plan_done",
+      "value": "Plan · %s · Done"
+    },
+    {
+      "name": "outcome_retry_title",
+      "value": "It is tried again on the next night"
+    },
+    {
+      "name": "notice_gallery_failed",
+      "value": "The gallery could not be watched, so new photos and screenshots are not added by themselves right now. Close the app and open it again to retry."
+    },
+    {
+      "name": "home_empty_notes",
+      "value": "Notes you write land here."
     }
   ]
 }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { Capture } from '../../main/ets/model/Capture';
 import { Item } from '../../main/ets/model/Item';
-import { itemAsSuggestion, itemSource, itemWhen, planCount } from '../../main/ets/components/ItemFormat';
+import {
+  captureOutcome, copyItems, itemAsSuggestion, itemsOfCapture, itemSource, itemWhen, planCount
+} from '../../main/ets/components/ItemFormat';
 
 function item(captureId: string, start: string): Item {
   return {
@@ -39,6 +41,61 @@ export default function itemFormatTest() {
       expect(s.start).assertEqual('2026-12-11T20:00');
       expect(s.end).assertEqual('');
       expect(s.actionable).assertTrue();
+    });
+  });
+
+  describe('what a capture became', () => {
+    const waiting: Capture = { id: 'c1', createdAt: 1, source: 'note', text: 'x', status: 'new' };
+    const read: Capture = { id: 'c1', createdAt: 1, source: 'note', text: 'x', status: 'digested' };
+    const unreadable: Capture = { id: 'c1', createdAt: 1, source: 'photo', text: 'x', status: 'failed' };
+
+    it('keeps a finished task in the history instead of saying nothing came of it', 0, () => {
+      const done: Item = item('c1', '');
+      done.status = 'done';
+      expect(captureOutcome(read, [done])).assertEqual('items');
+      expect(itemsOfCapture('c1', [done]).length).assertEqual(1);
+    });
+
+    it('lists the open items before the finished ones and leaves other captures out', 0, () => {
+      const done: Item = item('c1', '');
+      done.id = 'done';
+      done.status = 'done';
+      const open: Item = item('c1', '');
+      open.id = 'open';
+      const other: Item = item('c2', '');
+      other.id = 'other';
+      expect(itemsOfCapture('c1', [done, other, open]).map((i: Item) => i.id).join()).assertEqual('open,done');
+    });
+
+    it('says nothing only after a run looked at it and made no item', 0, () => {
+      expect(captureOutcome(read, [])).assertEqual('nothing');
+      expect(captureOutcome(read, [item('c2', '')])).assertEqual('nothing');
+    });
+
+    it('says it waits before a run, and is tried again after a failed one', 0, () => {
+      expect(captureOutcome(waiting, [])).assertEqual('waiting');
+      expect(captureOutcome(unreadable, [])).assertEqual('retry');
+    });
+
+    it('does not hand the items without a capture to a capture', 0, () => {
+      expect(itemsOfCapture('', [item('', '')]).length).assertEqual(0);
+    });
+  });
+
+  describe('copyItems', () => {
+    it('copies every field and keeps the demo flag only where it was', 0, () => {
+      const demo: Item = item('c1', '2026-12-11T20:00');
+      demo.demo = true;
+      const copies: Item[] = copyItems([demo, item('', '')]);
+      expect(JSON.stringify(copies)).assertEqual(JSON.stringify([demo, item('', '')]));
+      expect(copies[1].demo).assertUndefined();
+    });
+
+    it('shares nothing with the original', 0, () => {
+      const original: Item[] = [item('c1', '')];
+      const copies: Item[] = copyItems(original);
+      copies[0].status = 'done';
+      expect(original[0].status).assertEqual('open');
     });
   });
 
