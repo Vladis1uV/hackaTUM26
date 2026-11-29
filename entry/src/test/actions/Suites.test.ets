@@ -1,5 +1,6 @@
 import captureValidationTest from './CaptureValidation.test';
 import galleryIngestTest from './GalleryIngest.test';
+import historyTest from './History.test';
 import inboxRecoveryTest from './InboxRecovery.test';
 import imageKeeperTest from './ImageKeeper.test';
 
@@ -9,6 +10,7 @@ import imageKeeperTest from './ImageKeeper.test';
 export default function actionsSuites() {
   captureValidationTest();
   galleryIngestTest();
+  historyTest();
   inboxRecoveryTest();
   imageKeeperTest();
 }

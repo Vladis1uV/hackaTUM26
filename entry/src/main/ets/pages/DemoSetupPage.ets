@@ -1,6 +1,10 @@
 import { AmbientBackground } from '../components/Ambient';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings } from '../data/Settings';
+import { HistoryStore } from '../data/HistoryStore';
+import { demoMonth, withDemoMonth } from '../data/DemoMonth';
+import { withoutDemoMonth } from '../data/HistoryRules';
+import { HistoryText } from '../model/History';
 import { cleanApiKey, maskedKey } from '../components/KeyFormat';
 import { ScreenHeader } from '../components/Parts';
 
@@ -27,13 +31,19 @@ export struct DemoSetupPage {
   @State notice: ResourceStr = '';
   @State noticeIsError: boolean = false;
 
+  /** How many demo texts are stored; 0 when the demo month is not loaded. */
+  @State demoTexts: number = 0;
+
   private settings: Settings | undefined = undefined;
+  private history: HistoryStore | undefined = undefined;
 
   aboutToAppear(): void {
     const context: Context | undefined = this.getUIContext().getHostContext();
     if (context === undefined) {
       return;
     }
+    this.history = new HistoryStore(context.filesDir);
+    this.demoTexts = this.history.load().filter((entry: HistoryText) => entry.demo).length;
     try {
       this.settings = new Settings(context);
       this.refresh();
@@ -74,6 +84,59 @@ export struct DemoSetupPage {
       this.notice = errorMessage(e as Object);
       this.noticeIsError = true;
     }
+  }
+
+  /** Loads the mock month into the history, or removes it; only demo entries are touched. */
+  private changeDemoMonth(load: boolean): void {
+    if (this.history === undefined) {
+      return;
+    }
+    const now: number = Date.now();
+    const stored: HistoryText[] = this.history.load();
+    const next: HistoryText[] = load ? withDemoMonth(stored, now) : withoutDemoMonth(stored);
+    try {
+      this.history.save(next, now);
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'saving the history failed: %{public}s', JSON.stringify(e));
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+      return;
+    }
+    const before: number = this.demoTexts;
+    this.demoTexts = next.filter((entry: HistoryText) => entry.demo).length;
+    this.notice = load ? $r('app.string.setup_demo_month_loaded', demoMonth(now).length) :
+      $r('app.string.setup_demo_month_removed', before);
+    this.noticeIsError = false;
+  }
+
+  @Builder
+  demoButtons() {
+    Column({ space: 8 }) {
+      Text($r('app.string.setup_demo_heading'))
+        .fontSize(14)
+        .fontColor($r('app.color.text_secondary'))
+        .width('100%')
+      Row({ space: 8 }) {
+        Button($r('app.string.setup_demo_month_load'))
+          .id('loadDemoMonth')
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.accent_soft'))
+          .onClick(() => {
+            this.changeDemoMonth(true);
+          })
+        Button($r('app.string.setup_demo_month_remove'))
+          .id('removeDemoMonth')
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.accent_soft'))
+          .enabled(this.demoTexts > 0)
+          .onClick(() => {
+            this.changeDemoMonth(false);
+          })
+      }
+      .width('100%')
+    }
+    .width('100%')
+    .margin({ top: 12 })
   }
 
   build() {
@@ -139,6 +202,8 @@ export struct DemoSetupPage {
           }
           .width('100%')
         }
+
+        this.demoButtons()
 
         if (this.notice !== '') {
           Text(this.notice)
