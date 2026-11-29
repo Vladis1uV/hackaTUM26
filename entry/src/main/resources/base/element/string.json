@@ -10,7 +10,7 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "Sleeping Phone"
+      "value": "PowerNap"
     },
     {
       "name": "calendar_reason",
@@ -142,7 +142,7 @@
     },
     {
       "name": "app_title",
-      "value": "Sleeping Phone"
+      "value": "PowerNap"
     },
     {
       "name": "label_demo",
@@ -210,7 +210,7 @@
     },
     {
       "name": "widget_name",
-      "value": "Sleeping Phone"
+      "value": "PowerNap"
     },
     {
       "name": "widget_demo",
