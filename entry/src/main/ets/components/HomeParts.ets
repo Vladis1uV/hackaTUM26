@@ -21,7 +21,8 @@ export function FeedRow(capture: Capture, onOpen: () => void) {
   Row({ space: 12 }) {
     SourceIcon(capture.source)
     Column({ space: 2 }) {
-      Text(firstLine(capture.text).length > 0 ? firstLine(capture.text) : sourceLabel(capture.source))
+      Text(capture.label !== undefined ? capture.label :
+        (firstLine(capture.text).length > 0 ? firstLine(capture.text) : sourceLabel(capture.source)))
         .fontSize(14)
         .lineHeight(20)
         .fontWeight(FontWeight.Medium)

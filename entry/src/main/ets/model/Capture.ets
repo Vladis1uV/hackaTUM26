@@ -21,6 +21,8 @@ export interface Capture {
   text: string;
   status: CaptureStatus;
   error?: string;
+  /** A short name the night run gave it ("Grocery receipt"); the list shows it instead of the text. */
+  label?: string;
   /** The gallery asset it came from. */
   imageUri?: string;
   /** Where its text came from (T-111). */
