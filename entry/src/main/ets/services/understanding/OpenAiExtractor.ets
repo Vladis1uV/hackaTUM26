@@ -7,6 +7,7 @@ import {
   buildOpenAiBody,
   describeNetworkFailure,
   describeOpenAiFailure,
+  hasAuthorizationErrorHeader,
   missingKeyError,
   OPENAI_ENDPOINT,
   openAiHeaders,
@@ -45,7 +46,7 @@ export class OpenAiExtractor implements Extractor {
     }
     const raw: string = response.result as string;
     if (response.responseCode !== 200) {
-      throw describeOpenAiFailure(response.responseCode, raw);
+      throw describeOpenAiFailure(response.responseCode, raw, hasAuthorizationErrorHeader(response.header));
     }
     return parseOpenAiAnswer(raw, now);
   }
