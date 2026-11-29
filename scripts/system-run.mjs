@@ -134,8 +134,9 @@ const api = apiLevel(product?.compileSdkVersion ?? product?.targetSdkVersion ?? 
 if (api === undefined) stop('build-profile.json5 names no API level for the default product', 2);
 console.log(`${signer}\nAPI ${api}, SDK ${sdk}`);
 
-// 3. Build. The ordinary signing step may fail on a machine without signing configs; the
-// unsigned HAP is what gets signed, so a fresh one is enough.
+// 3. Build. A successful build may leave the HAP untouched when nothing changed. A failed one
+// counts when it still wrote a new unsigned HAP: the ordinary signing step fails on a machine
+// without signing configs, and the unsigned HAP is what gets signed.
 if (options.build) {
   step('Build');
   const started = Date.now();
@@ -143,9 +144,15 @@ if (options.build) {
   const node = join(home, 'tools', 'node', process.platform === 'win32' ? 'node.exe' : join('bin', 'node'));
   const build = run(node, [hvigor, 'assembleHap', '--mode', 'module', '-p', 'module=entry@default',
     '-p', 'product=default', '-p', 'buildMode=debug', '--no-daemon'], env);
-  const fresh = existsSync(UNSIGNED_HAP) && statSync(UNSIGNED_HAP).mtimeMs >= started - 1000;
-  if (!fresh) stop('the build did not produce a new unsigned HAP; see the output above.');
-  if (build.status !== 0) console.log('The build reported an error after the unsigned HAP was written (usually the ordinary signing); continuing.');
+  const present = existsSync(UNSIGNED_HAP);
+  const fresh = present && statSync(UNSIGNED_HAP).mtimeMs >= started - 1000;
+  if (build.status === 0) {
+    if (!present) stop('the build passed but wrote no unsigned HAP.');
+  } else if (fresh) {
+    console.log('The build reported an error after the unsigned HAP was written (usually the ordinary signing); continuing.');
+  } else {
+    stop('the build failed before writing the unsigned HAP; see the output above.');
+  }
 } else if (!existsSync(UNSIGNED_HAP)) {
   stop(`--skip-build, but there is no ${UNSIGNED_HAP}`);
 }
