@@ -90,6 +90,13 @@ export class GalleryWatcher {
 const SCAN_STORE: string = 'gallery';
 const KEY_LAST_ADDED: string = 'lastAdded';
 
+/** Forgets which images were seen, so the next catch-up reads the whole gallery (Demo setup). */
+export function forgetSeenImages(context: common.Context): void {
+  const store: preferences.Preferences = preferences.getPreferencesSync(context, { name: SCAN_STORE });
+  store.putSync(KEY_LAST_ADDED, 0);
+  store.flush();
+}
+
 /**
  * Catches up on images added while the app was not running: asks the gallery for the assets added
  * after the newest one seen before, and hands them to `ingest`. The first call only remembers
