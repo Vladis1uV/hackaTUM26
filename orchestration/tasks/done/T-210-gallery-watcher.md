@@ -2,7 +2,7 @@
 
 - Track: actions
 - Owner: @Vladis1uV
-- Status: blocked by T-110, T-501
+- Status: done
 - Depends on: T-110 (the recognizer), T-501 (the system build and the gallery permission).
 
 ## Goal

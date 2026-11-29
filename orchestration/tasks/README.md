@@ -55,22 +55,30 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 | Task | Title | Track | Owner | Status | Needs |
 | --- | --- | --- | --- | --- | --- |
-| [T-006](T-006-morning-and-plans-screens.md) | Morning and Plans screens | ui | @Vladis1uV | to do | emulator + phone |
-| [T-501](T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | conductor | @Vladis1uV | to do | emulator |
-| [T-110](T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | understanding | @Vladis1uV | to do | build |
-| [T-210](T-210-gallery-watcher.md) | Gallery watcher: a new photo becomes a capture | actions | @Vladis1uV | blocked by T-110, T-501 | emulator |
-| [T-109](T-109-night-fixtures.md) | Fixtures for the night ranker | understanding | @Vladis1uV | to do | none |
-| [T-206](T-206-items-and-ranking.md) | Item store and ranking rules | actions | @Vladis1uV | to do | build |
-| [T-207](T-207-night-service-and-demo-user.md) | Night service and the mock user | actions | @Vladis1uV | blocked by T-206 | build, emulator; phone check by @Vladis1uV |
-| [T-104](T-104-real-model-run.md) | Run the night fixtures against the OpenAI model | understanding | @Vladis1uV | blocked by T-109 | build, OpenAI key |
-| [T-308](T-308-documents-final-pass.md) | Final pass over the README and the demo script | conductor | @Vladis1uV | blocked by T-006 | none |
-| [T-107](T-107-extractor-loose-ends.md) | Remove the code the night ranker replaced | understanding | @Vladis1uV | blocked by T-006 | build |
-| [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-104, T-006, T-308 | phone |
+| [T-111](T-111-cloud-text-recognition.md) | Text recognition by the OpenAI model on the emulator | understanding | @Vladis1uV | in review (#50) | emulator, OpenAI key |
+| [T-600](T-600-cut-to-the-new-scope.md) | Cut everything the new scope removes | conductor | @Vladis1uV | blocked by T-111 | build, emulator |
+| [T-601](T-601-call-log.md) | Call log: the last 30 days, per-person stats, the demo month | actions | @Vladis1uV | blocked by T-600 | emulator |
+| [T-602](T-602-text-history.md) | 30-day history of texts, with the demo month | actions | @Vladis1uV | blocked by T-600 | build |
+| [T-603](T-603-night-analysis.md) | Night analysis: one model call judges the day against the month | understanding | @Vladis1uV | blocked by T-601, T-602 | build, emulator, OpenAI key |
+| [T-604](T-604-widget.md) | The widget: suggestions on the home screen | ui | @Vladis1uV | blocked by T-603 | emulator |
+| [T-605](T-605-night-trigger.md) | Night trigger: the demo button and a scheduled job | actions | @Vladis1uV | blocked by T-603 | emulator |
+| [T-606](T-606-app-screen.md) | The app screen: the list of suggestions and Demo setup | ui | @Vladis1uV | blocked by T-604 | emulator |
+| [T-308](T-308-documents-final-pass.md) | README, workflow log and demo script for CP-05 | conductor | @Vladis1uV | blocked by T-606 | emulator |
+| [T-306](T-306-submission.md) | Submission package | conductor | @Vladis1uV | blocked by T-308 | emulator |
 
 ### Done
 
 | Task | Title | Owner | Left open |
 | --- | --- | --- | --- |
+| [T-501](done/T-501-system-app-build-and-run.md) | System-app build, sign and run on the emulator | @Vladis1uV | — |
+| [T-110](done/T-110-recognition-abstraction.md) | Recognition: real on the phone, simulated on the emulator | @Vladis1uV | the phone path is removed by T-600 (CP-05) |
+| [T-210](done/T-210-gallery-watcher.md) | Gallery watcher: a new photo becomes a capture | @Vladis1uV | — |
+| [T-206](done/T-206-items-and-ranking.md) | Item store and ranking rules | @Vladis1uV | removed by T-600 (CP-05) |
+| [T-207](done/T-207-night-service-and-demo-user.md) | Night service and the mock user | @Vladis1uV | replaced by T-603 (CP-05) |
+| [T-109](done/T-109-night-fixtures.md) | Fixtures for the night ranker | @Vladis1uV | replaced by T-603's fixtures (CP-05) |
+| [T-104](done/T-104-real-model-run.md) | Run the night fixtures against the OpenAI model | @Vladis1uV | replaced by T-603's fixtures (CP-05) |
+| [T-006](done/T-006-morning-and-plans-screens.md) | Morning and Plans screens | @Vladis1uV | removed by T-600; replaced by T-604 and T-606 (CP-05) |
+| [T-107](done/T-107-extractor-loose-ends.md) | Remove the code the night ranker replaced | @Vladis1uV | dropped: T-600 removes that code |
 | [T-108](done/T-108-night-ranker.md) | Night ranker: one model call for the whole day | @Arsen1y24 | the fixtures were not run against the service, see T-104 |
 | [T-001](done/T-001-today-screen.md) | Today screen: save a photo or a note | @Vladis1uV | — |
 | [T-002](done/T-002-digest-screen.md) | Morning digest: run the night step, accept or dismiss | @Vladis1uV | success path with the real model passed on the Pura 70 on 2026-11-29 (report T-005) |
@@ -100,16 +108,12 @@ is merged; nothing is deleted, because the task files are part of the AI workflo
 
 From 2026-11-29 every open task belongs to @Vladis1uV, whose agent does all of the
 implementation. The other three teammates work on the visual design and the presentation.
-The emulator (system build) comes first; the phone (ordinary build) second.
+Since CP-05 there is one target: the emulator with the system build.
 
-Open pull requests, to be reviewed and merged in this order:
-
-1. T-501, the system build: two pull requests, #38 and #41. Keep one and close the other.
-2. T-110, recognition: two pull requests, #39 and #42. Keep one and close the other.
-3. T-206 (#40), then T-207 (#43).
-4. T-210, the gallery watcher (#44).
-5. T-109 (#45), then T-104 (#46).
-6. T-006, the screens (#33, draft). On the system build, the photo and screenshot buttons
-   go away and new gallery images are added by themselves.
-
-Then T-308 and T-306. T-107 only if there is time before the freeze.
+1. T-111 (#50): the cloud recognizer.
+2. T-600: cut to the new scope.
+3. T-601 and T-602, in either order.
+4. T-603: the night analysis.
+5. T-604: the widget. Its first item (what the emulator can do from a widget) can be checked at any time.
+6. T-605, then T-606.
+7. T-308, then T-306.

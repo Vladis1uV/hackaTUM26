@@ -1,32 +1,30 @@
-# T-308 Final pass over the README and the demo script
+# T-308 README, workflow log and demo script for the CP-05 scope
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: blocked by T-006
-- Depends on: T-006 (the documents must describe the screens that are submitted). Do T-109 first.
+- Status: blocked by T-606
+- Depends on: T-606 (the documents describe what is submitted).
 
 ## Goal
-The README and the demo script describe `main` as it is after T-005: one provider, the
-hidden "Demo setup" screen, and what a judge can and cannot see on the emulator.
+The README, `AI_WORKFLOW.md` and the demo script describe `main` after CP-05: three features,
+the night run against a 30-day history, the widget, the emulator-only system build, and what
+is simulated.
 
 ## Paths
-`/README.md`, `/AI_WORKFLOW.md`, `/docs/demo-script.md`.
+`/README.md`, `/AI_WORKFLOW.md`, `/docs/demo-script.md`, `/docs/build-system-app.md`.
 
 ## Acceptance
-- [ ] The README, the demo script and the disclosure describe the flow of CP-03 "Redesign": one model call per night, tasks in two morning lists, plans in groups, Done and Remind later. The disclosure names what is sent: saved text, the mock user's profile, and the titles of open items.
-- [ ] The README section "Demo setup: the model key" names the gesture: open Morning digest and hold its title for about two seconds; enter the OpenAI API key there once. It says the key is stored on the phone and sent only to OpenAI, to authenticate the requests.
-- [ ] No sentence says the request goes to the Anthropic API, that a key field is on the digest page, or that something happens "once T-106 / T-005 lands". The digest calls the OpenAI model `gpt-6-luna` since #30.
-- [ ] Data handling is stated as the code does it: the text of typed notes and the text recognised in photos and screenshots is sent, with two dates; images never are.
-- [ ] The Status section and the emulator table are true: what runs on the emulator (notes, demo history, the digest with a key), what needs the phone (text recognition in photos and screenshots), what is simulated (calls and messages, the mock history, the system model).
-- [ ] The commands for a new machine lead to the organisers' setup prompt, which patches `devecocli`. (Review finding from #25.)
-- [ ] `AI_WORKFLOW.md`: the work log has T-005 and the follow-up #31; the disclosure says the first runs against the real model passed on the Pura 70 on 2026-11-29 (report T-005); the review numbers include #30 and #31.
-- [ ] `docs/demo-script.md` is walked through once against the screens described in reports T-003, T-004 and T-005. Steps that no longer match are corrected.
-- [ ] Checked on: review only. Ask @Vladis1uV to confirm the gesture and the emulator table on the pull request.
+- [ ] The README describes the idea (a small model in the OS notices what is unusual for this person), the three features and the widget, as in `orchestration/SPEC.md`. No word about notes, plans, morning lists, the digest, the phone build or the Anthropic API is left.
+- [ ] Data handling is stated as the code does it: on the emulator, gallery images go to OpenAI to read their text; at night the day's texts and calls and the 30-day history of texts and call counts go to OpenAI; the key is stored on the device only.
+- [ ] The real / simulated table matches SPEC: the demo calls are written into the real call log by our Demo setup; the month of texts is a mock; the OpenAI model stands in for a system model.
+- [ ] How to run: the system build with `scripts/system-run.mjs` on the emulator, then Demo setup (its gesture named), the demo month and calls, two images into the gallery, Run night now, the widget. Why there is no phone build: a system app installs only on the emulator.
+- [ ] `docs/demo-script.md` follows the SPEC demo scenario and is walked through once on the emulator.
+- [ ] `AI_WORKFLOW.md`: the work log has CP-04 and CP-05 and the tasks since; the disclosure is updated.
+- [ ] The commands for a new machine lead to the organisers' setup prompt, which patches `devecocli` (review finding from #25).
+- [ ] Checked on: emulator walk-through of the demo script.
 
 ## Out of scope
-The result of T-104: add it only if T-104 is merged before this task's pull request is
-opened. Changes to code.
+Code changes.
 
 ## Pointers
-Reports T-005, T-106, T-304 and T-305 ("Needs from others", "Notes for the orchestrator").
-Checkpoint CP-03.
+`orchestration/checkpoints/CP-05.md`, `orchestration/SPEC.md`, the reports of T-600 to T-606.

@@ -6,6 +6,36 @@ truth; this page says who owns each one and who consumes it.
 Changing a signature, a field or a status value is a `conductor` task of its own. Adding a
 new file inside your own track is not a contract change.
 
+## CP-05: suggestions about what is unusual
+
+This section replaces the rest of this page as the tasks of CP-05 land. T-600 removes the
+types and services below that the new scope does not use (the digest `Suggestion`, `Extractor`,
+`Item` and the plans, `Rarity`, the simulated source); each removal updates this page.
+
+Planned, each promised by its task until it is merged:
+
+| Type | File | Created by | Shape |
+| --- | --- | --- | --- |
+| `CallRecord` | `model/Calls.ets` | T-601 | `id` (call log id, as text), `number`, `name`, `time` (ms), `state`: `missed` \| `rejected` \| `answered`, `direction`: `in` \| `out`, `talkSeconds`, `demo` |
+| `CallerStats` | `model/Calls.ets` | T-601 | per number over the last 30 days: `number`, `name`, `calls`, `answered`, `missed`, `rejected`, `lastCall` (ms) |
+| `HistoryText` | `model/History.ets` | T-602 | `day` (`YYYY-MM-DD`), `source`: `photo` \| `screenshot`, `text`, `demo` |
+| `NightRequest` | `model/Night.ets` | T-603 | `now`; `day`: the day's captures (`id`, `source`, `savedAt`, `text`) and `CallRecord`s; `history`: `HistoryText[]` and `CallerStats[]` |
+| `Suggestion` | `model/Night.ets` | T-603 | `id`, `sourceId` (capture or call id), `source`, `title`, `why`, `unusual` (0..1), `start`, `end` (local `YYYY-MM-DDTHH:MM` or ''), `place`, `searchQuery`, `callNumber`, `callName`, `runDay`, `status`: `open` \| `dismissed` \| `done`, `demo` |
+| `UNUSUAL_THRESHOLD`, `WIDGET_LIMIT`, `HISTORY_DAYS` | `model/Night.ets` | T-603 | 0.5, 3, 30 |
+
+Rules:
+- A suggestion is shown only when `unusual >= UNUSUAL_THRESHOLD` and `status` is `open`; the
+  widget shows the first `WIDGET_LIMIT` by `unusual`, the app shows all.
+- The buttons come from the fields: `start` → Add to calendar; `searchQuery` → Look it up;
+  `source` `call` → Call back. Every suggestion has Dismiss. Add to calendar and Call back set
+  `done`; Dismiss sets `dismissed`. A status never goes back to `open`.
+- A search link is built by the app from `searchQuery`; the model never supplies a URL.
+- A later night run never re-suggests a `sourceId` that already has a suggestion.
+
+Planned services: `CallLog` (T-601: `recent(context, days)`, `stats(records)`,
+`seedDemo(context, now)`, `removeDemo(context)`); `HistoryStore` (T-602); `OpenAiNightJudge` and
+`NightRun` (T-603); the widget provider (T-604).
+
 ## Data
 
 | Type | File | Owner | Consumers |

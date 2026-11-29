@@ -2,7 +2,7 @@
 
 - Track: ui
 - Owner: @Vladis1uV
-- Status: to do
+- Status: done
 - Depends on: none to start (build the screens on the contract with sample items). The night-run items need T-206, T-207 and T-108; the input items (picker vs auto-watch) need T-210.
 
 ## Goal
