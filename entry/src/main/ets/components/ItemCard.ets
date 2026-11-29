@@ -209,17 +209,20 @@ export function PlanGroupTile(id: string, name: ResourceStr, count: ResourceStr,
   .onClick(() => onOpen())
 }
 
-/** What a capture's outcome row shows: something came of it, nothing did, or it still waits. */
-export type OutcomeKind = 'item' | 'nothing' | 'waiting';
+/**
+ * What a capture's outcome row shows: an open task or plan (the row leads to it), one that is
+ * already done, nothing, or a capture that still waits for a run.
+ */
+export type OutcomeKind = 'item' | 'done' | 'nothing' | 'waiting';
 
 function outcomeIcon(kind: OutcomeKind): string {
-  if (kind === 'item') {
+  if (kind === 'item' || kind === 'done') {
     return ICON_CHECK;
   }
   return kind === 'waiting' ? ICON_MOON : ICON_MINUS;
 }
 
-/** What a capture became: a task, a plan, or nothing. With `onOpen` the row leads to the item. */
+/** What a capture became: a task, a plan, or nothing. Only an open item's row leads somewhere, through `onOpen`. */
 @Builder
 export function OutcomeRow(kind: OutcomeKind, label: ResourceStr, title: ResourceStr, onOpen: () => void) {
   Row({ space: 12 }) {

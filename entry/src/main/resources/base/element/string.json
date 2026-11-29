@@ -645,10 +645,6 @@
       "value": "What it became"
     },
     {
-      "name": "detail_failed_retry",
-      "value": "It is tried again on the next night."
-    },
-    {
       "name": "detail_missing",
       "value": "This item is no longer in the inbox."
     },
@@ -679,6 +675,26 @@
     {
       "name": "saved_at",
       "value": "Saved %s"
+    },
+    {
+      "name": "outcome_task_done",
+      "value": "Task · Done"
+    },
+    {
+      "name": "outcome_plan_done",
+      "value": "Plan · %s · Done"
+    },
+    {
+      "name": "outcome_retry_title",
+      "value": "It is tried again on the next night"
+    },
+    {
+      "name": "notice_gallery_failed",
+      "value": "The gallery could not be watched, so new photos and screenshots are not added by themselves right now. Close the app and open it again to retry."
+    },
+    {
+      "name": "home_empty_notes",
+      "value": "Notes you write land here."
     }
   ]
 }

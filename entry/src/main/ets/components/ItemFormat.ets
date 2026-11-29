@@ -53,6 +53,34 @@ export function planCount(groups: GroupedPlans[]): number {
   return count;
 }
 
+/**
+ * What a capture's detail screen says under "What it became":
+ * - 'items': the night run made tasks or plans of it, open or already done;
+ * - 'waiting': it was not looked at yet;
+ * - 'retry': it could not be read and is tried again on the next run;
+ * - 'nothing': a run looked at it and made nothing of it.
+ */
+export type CaptureOutcome = 'items' | 'waiting' | 'retry' | 'nothing';
+
+/** Every task and plan that came from a capture, the open ones first. A finished one stays in the history. */
+export function itemsOfCapture(captureId: string, items: Item[]): Item[] {
+  if (captureId.length === 0) {
+    return [];
+  }
+  const mine: Item[] = items.filter((item: Item) => item.captureId === captureId);
+  return mine.filter((item: Item) => item.status === 'open').concat(mine.filter((item: Item) => item.status !== 'open'));
+}
+
+export function captureOutcome(capture: Capture, items: Item[]): CaptureOutcome {
+  if (itemsOfCapture(capture.id, items).length > 0) {
+    return 'items';
+  }
+  if (capture.status === 'new') {
+    return 'waiting';
+  }
+  return capture.status === 'failed' ? 'retry' : 'nothing';
+}
+
 /** A copy of the items that shares nothing with the original, so one can change without the other. */
 export function copyItems(items: Item[]): Item[] {
   return items.map((item: Item): Item => {

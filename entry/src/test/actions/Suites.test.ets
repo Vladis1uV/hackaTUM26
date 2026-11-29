@@ -1,3 +1,4 @@
+import imageKeeperTest from './ImageKeeper.test';
 import captureValidationTest from './CaptureValidation.test';
 import demoHistoryTest from './DemoHistory.test';
 import digestNoticeTest from './DigestNotice.test';
@@ -23,4 +24,5 @@ export default function actionsSuites() {
   rankingTest();
   rarityTest();
   simulatedContactsTest();
+  imageKeeperTest();
 }

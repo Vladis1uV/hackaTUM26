@@ -22,7 +22,8 @@ import { Settings } from '../data/Settings';
 import { DigestReport } from '../services/DigestService';
 import { DigestNotifier } from '../services/actions/DigestNotifier';
 import { DigestNotifyResult } from '../services/actions/DigestNotice';
-import { NightOutcome, NightService } from '../services/actions/NightService';
+import { NightOutcome, NightService, withArrivals } from '../services/actions/NightService';
+import { ImageKeeper } from '../data/ImageKeeper';
 import { MorningLists, morningLists } from '../services/actions/Ranking';
 import { OpenAiNightRanker } from '../services/understanding/OpenAiNightRanker';
 import { FeedEntry, feedEntries } from '../components/FeedFormat';
@@ -87,6 +88,8 @@ struct Index {
   private stores: AppStores | undefined = undefined;
   private watcher: GalleryWatcher | undefined = undefined;
   private settings: Settings | undefined = undefined;
+  /** Keeps a copy of a picked image (ordinary build), so its capture can show it later. */
+  private images: ImageKeeper | undefined = undefined;
   private readonly notifier: DigestNotifier = new DigestNotifier();
   private noticeTimer: number = -1;
   private readonly pages: NavPathStack = new NavPathStack();
@@ -99,10 +102,11 @@ struct Index {
   /** The system build (emulator), where gallery photos can become captures by themselves. */
   private readonly systemBuild: boolean = isSystemBuild();
   /**
-   * System build only: true when the gallery may not be read, so new photos do not arrive.
-   * The system build has no picker; the page says what is wrong instead.
+   * System build only: why new photos do not arrive by themselves, or 'watching' when they do
+   * (also before the watcher has answered). The system build has no picker; the page says
+   * what is wrong instead and promises nothing it cannot do.
    */
-  @State galleryDenied: boolean = false;
+  @State galleryStatus: WatchStatus = 'watching';
 
   aboutToAppear(): void {
     registerDisplayFont(this.getUIContext());
@@ -118,6 +122,7 @@ struct Index {
       hilog.error(0x0001, TAG, 'settings unavailable: %{public}s', JSON.stringify(e));
     }
     const stores: AppStores = new AppStores(context.filesDir);
+    this.images = new ImageKeeper(context.filesDir);
     this.stores = stores;
     this.captures = stores.captures.load();
     this.items = this.loadItems(stores);
@@ -170,7 +175,7 @@ struct Index {
     this.watcher = watcher;
     watcher.start(context).then((status: WatchStatus) => {
       hilog.info(0x0001, TAG, 'gallery watcher: %{public}s', status);
-      this.galleryDenied = status === 'denied';
+      this.galleryStatus = status;
     });
   }
 
@@ -256,10 +261,13 @@ struct Index {
     try {
       const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
       await this.askForNotificationsOnce(context);
+      // The run reads the inbox again before it saves, so a photo the gallery watcher saves
+      // while the model works is not overwritten by the inbox the run started with.
       const service: NightService = new NightService(new OpenAiNightRanker(), this.stores,
-        (report: DigestReport): Promise<DigestNotifyResult> => this.notifier.notify(context, report));
+        (report: DigestReport): Promise<DigestNotifyResult> => this.notifier.notify(context, report), undefined,
+        () => this.captures);
       const outcome: NightOutcome = await service.run(this.captures, this.items, key, Date.now());
-      this.captures = outcome.captures;
+      this.captures = this.afterRun(outcome.captures);
       this.items = outcome.items;
       hilog.info(0x0001, TAG, 'night run ok=%{public}s sent=%{public}d tasks=%{public}d plans=%{public}d saved=%{public}s',
         String(outcome.ok), outcome.sent, outcome.addedTasks, outcome.addedPlans, String(outcome.saved));
@@ -279,6 +287,33 @@ struct Index {
     } finally {
       this.running = false;
     }
+  }
+
+  /**
+   * The inbox to show after a run: the run's result plus anything saved after the run's own
+   * save (it still tells the user before it returns). Such a late capture was saved from the
+   * older list, so the merged inbox is written once more. No await between reading the
+   * inbox and returning, so nothing can slip in between.
+   */
+  private afterRun(result: Capture[]): Capture[] {
+    const merged: Capture[] = withArrivals(result, this.captures);
+    if (merged !== result && this.stores !== undefined) {
+      try {
+        this.stores.captures.save(merged);
+      } catch (e) {
+        hilog.error(0x0001, TAG, 'saving after the run failed: %{public}s', JSON.stringify(e));
+        this.showError(errorMessage(e as Object));
+      }
+    }
+    return merged;
+  }
+
+  /** What the empty Home says will show up: only what this build can really bring in. */
+  private emptyText(): Resource {
+    if (!this.systemBuild) {
+      return $r('app.string.home_empty_manual');
+    }
+    return this.galleryStatus === 'watching' ? $r('app.string.home_empty_auto') : $r('app.string.home_empty_notes');
   }
 
   private openSetup(): void {
@@ -354,9 +389,20 @@ struct Index {
         this.showError($r('app.string.notice_no_text'));
         return;
       }
-      if (this.persist(source, text)) {
+      // The picker's uri can be read only for a while, so a copy is kept in the app's files
+      // for the capture's detail screen. Without a copy the capture is saved all the same.
+      const id: string = util.generateRandomUUID();
+      const keeper: ImageKeeper | undefined = this.images;
+      const kept: string = keeper === undefined ? '' : keeper.keep(result.photoUris[0], id);
+      const capture: Capture = { id: id, createdAt: Date.now(), source: source, text: text, status: 'new' };
+      if (kept.length > 0) {
+        capture.imageUri = kept;
+      }
+      if (this.persistCapture(capture)) {
         this.showInfo(source === 'screenshot' ? $r('app.string.notice_screenshot_saved') :
           $r('app.string.notice_photo_saved'));
+      } else if (keeper !== undefined) {
+        keeper.drop(kept);
       }
     } catch (e) {
       hilog.error(0x0001, TAG, 'photo capture failed: %{public}s', JSON.stringify(e));
@@ -554,10 +600,11 @@ struct Index {
             this.imageButtons()
           }
           .margin({ bottom: 12 })
-        } else if (this.galleryDenied) {
+        } else if (this.galleryStatus !== 'watching') {
           ListItem() {
-            Text($r('app.string.notice_gallery_denied'))
-              .id('galleryDenied')
+            Text(this.galleryStatus === 'denied' ? $r('app.string.notice_gallery_denied') :
+              $r('app.string.notice_gallery_failed'))
+              .id('galleryProblem')
               .fontSize(12)
               .lineHeight(16)
               .fontColor($r('app.color.state_failed'))
@@ -576,8 +623,7 @@ struct Index {
         if (this.captures.length === 0) {
           ListItem() {
             EmptyState(ICON_MOON, $r('app.string.home_empty_title'),
-              this.systemBuild ? $r('app.string.home_empty_auto') :
-              $r('app.string.home_empty_manual'))
+              this.emptyText())
           }
           .margin({ top: 48 })
         } else {

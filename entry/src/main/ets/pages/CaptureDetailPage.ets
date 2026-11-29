@@ -3,6 +3,7 @@ import { Capture } from '../model/Capture';
 import { Item } from '../model/Item';
 import { captureState, shortDayTime } from '../components/FeedFormat';
 import { OutcomeRow, SectionHeading } from '../components/ItemCard';
+import { captureOutcome, itemsOfCapture } from '../components/ItemFormat';
 import { DemoMark, SimulatedChip } from '../components/Chips';
 import { Icon, ICON_ALERT } from '../components/Icon';
 import { ScreenHeader, sourceIcon, sourceLabel, StateIndicator } from '../components/Parts';
@@ -20,14 +21,24 @@ export struct CaptureDetailPage {
   /** The app's navigation stack. */
   pages: NavPathStack | undefined = undefined;
   captureId: string = '';
+  /** True when the picture could not be loaded (moved, deleted, no longer readable); the placeholder is shown. */
+  @State imageFailed: boolean = false;
 
   private capture(): Capture | undefined {
     return this.captures.find((c: Capture) => c.id === this.captureId);
   }
 
-  /** The open tasks and plans that came from this capture. */
+  /** The tasks and plans that came from this capture, open or done. */
   private outcomes(): Item[] {
-    return this.items.filter((item: Item) => item.captureId === this.captureId && item.status === 'open');
+    return itemsOfCapture(this.captureId, this.items);
+  }
+
+  private outcomeLabel(item: Item): Resource {
+    if (item.type === 'plan') {
+      return item.status === 'open' ? $r('app.string.outcome_plan', groupName(item.group)) :
+        $r('app.string.outcome_plan_done', groupName(item.group));
+    }
+    return item.status === 'open' ? $r('app.string.outcome_task') : $r('app.string.outcome_task_done');
   }
 
   private isImage(capture: Capture): boolean {
@@ -52,10 +63,14 @@ export struct CaptureDetailPage {
     }
   }
 
-  /** The picture itself when the gallery asset is known, otherwise a placeholder that says what it was. */
+  /**
+   * The picture itself when the capture has one that can still be loaded: the gallery asset on
+   * the system build, the kept copy on the ordinary build. Otherwise a placeholder that says
+   * what it was (an older capture without a picture, or a picture that is gone).
+   */
   @Builder
   original(capture: Capture) {
-    if (capture.imageUri !== undefined && capture.imageUri.length > 0) {
+    if (capture.imageUri !== undefined && capture.imageUri.length > 0 && !this.imageFailed) {
       Image(capture.imageUri)
         .id('detailImage')
         .objectFit(ImageFit.Cover)
@@ -63,6 +78,9 @@ export struct CaptureDetailPage {
         .height(200)
         .borderRadius(16)
         .backgroundColor($r('app.color.bg_field'))
+        .onError(() => {
+          this.imageFailed = true;
+        })
     } else {
       Column({ space: 8 }) {
         Icon(sourceIcon(capture.source), 28, $r('app.color.text_secondary'), 1.5)
@@ -97,10 +115,6 @@ export struct CaptureDetailPage {
             .lineHeight(20)
             .fontColor($r('app.color.text_secondary'))
         }
-        Text($r('app.string.detail_failed_retry'))
-          .fontSize(14)
-          .lineHeight(20)
-          .fontColor($r('app.color.text_secondary'))
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
@@ -167,15 +181,17 @@ export struct CaptureDetailPage {
 
       Column({ space: 8 }) {
         SectionHeading($r('app.string.detail_became'))
-        if (this.outcomes().length > 0) {
+        if (captureOutcome(capture, this.items) === 'items') {
           ForEach(this.outcomes(), (item: Item) => {
-            OutcomeRow('item', item.type === 'plan' ? $r('app.string.outcome_plan', groupName(item.group)) :
-              $r('app.string.outcome_task'), item.title, () => {
+            OutcomeRow(item.status === 'open' ? 'item' : 'done', this.outcomeLabel(item), item.title, () => {
               this.open(item);
             })
-          }, (item: Item) => item.id)
-        } else if (capture.status === 'new') {
+          }, (item: Item) => `${item.id}|${item.status}`)
+        } else if (captureOutcome(capture, this.items) === 'waiting') {
           OutcomeRow('waiting', $r('app.string.outcome_waiting'), $r('app.string.outcome_waiting_title'), () => {
+          })
+        } else if (captureOutcome(capture, this.items) === 'retry') {
+          OutcomeRow('waiting', $r('app.string.outcome_waiting'), $r('app.string.outcome_retry_title'), () => {
           })
         } else {
           OutcomeRow('nothing', $r('app.string.outcome_nothing'), $r('app.string.outcome_nothing_title'), () => {

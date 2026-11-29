@@ -8,7 +8,7 @@ import {
 import { DigestReport } from '../../main/ets/services/DigestService';
 import { DigestNotifyResult } from '../../main/ets/services/actions/DigestNotice';
 import {
-  capturesToSend, NightOutcome, NightService, NightStorage
+  capturesToSend, NightOutcome, NightService, NightStorage, withArrivals
 } from '../../main/ets/services/actions/NightService';
 import { morningLists } from '../../main/ets/services/actions/Ranking';
 import { SIMULATED_ID_PREFIX } from '../../main/ets/services/actions/SimulatedContacts';
@@ -38,6 +38,49 @@ class FakeRanker implements NightRanker {
       throw this.error;
     }
     return this.answer as NightResult;
+  }
+}
+
+/**
+ * A ranker whose answer takes a moment. While it is out, `during` runs: the place where a
+ * test saves a capture the way the gallery watcher would.
+ */
+class DelayedRanker implements NightRanker {
+  private readonly answer: NightResult | undefined;
+  private readonly error: Error | undefined;
+  private readonly during: () => void;
+
+  constructor(during: () => void, answer: NightResult | undefined, error?: Error) {
+    this.during = during;
+    this.answer = answer;
+    this.error = error;
+  }
+
+  async rank(input: NightInput, apiKey: string): Promise<NightResult> {
+    await Promise.resolve();
+    this.during();
+    await Promise.resolve();
+    if (this.error !== undefined) {
+      throw this.error;
+    }
+    return this.answer as NightResult;
+  }
+}
+
+/** The page's side of a run: the inbox it shows and saves, which the watcher appends to. */
+class LiveInbox {
+  captures: Capture[];
+  private readonly storage: FakeStorage;
+
+  constructor(captures: Capture[], storage: FakeStorage) {
+    this.captures = captures;
+    this.storage = storage;
+  }
+
+  /** What the page does when the watcher hands it a capture: a new list, saved at once. */
+  arrive(capture: Capture): void {
+    this.captures = this.captures.concat([capture]);
+    this.storage.saveCaptures(this.captures);
   }
 }
 
@@ -195,6 +238,63 @@ export default function nightServiceTest() {
       const outcome: NightOutcome = await new NightService(new FakeRanker(ANSWER), storage).run(day([]), [], 'key', NOW);
       expect(outcome.saved).assertFalse();
       expect(outcome.message).assertEqual('Disk full.');
+    });
+
+    it('keeps a photo that is saved while the model works, waiting for the next night', 0, async () => {
+      const storage: FakeStorage = new FakeStorage();
+      const inbox: LiveInbox = new LiveInbox(day([]), storage);
+      const ranker: DelayedRanker = new DelayedRanker(() => {
+        inbox.arrive(captureOf('late-photo', NOW, 'photo', 'new'));
+      }, ANSWER);
+      const outcome: NightOutcome = await new NightService(ranker, storage, undefined, undefined,
+        () => inbox.captures).run(inbox.captures, [], 'key', NOW);
+      expect(outcome.ok).assertTrue();
+      // What a reload reads back: the last inbox that was saved.
+      const reloaded: Capture[] = storage.captures as Capture[];
+      const late: Capture | undefined = reloaded.find((c: Capture) => c.id === 'late-photo');
+      expect(late !== undefined && late.status === 'new').assertTrue();
+      expect(outcome.captures.some((c: Capture) => c.id === 'late-photo')).assertTrue();
+      // The run's own work is in the same saved inbox.
+      expect((reloaded.find((c: Capture) => c.id === 'note-1') as Capture).status).assertEqual('digested');
+      expect(reloaded.some((c: Capture) => c.id.startsWith(SIMULATED_ID_PREFIX))).assertTrue();
+      expect(reloaded.filter((c: Capture) => c.id === 'late-photo').length).assertEqual(1);
+      // It was not part of this run, so the next one sends it.
+      expect(capturesToSend(reloaded, outcome.items).some((c: Capture) => c.id === 'late-photo')).assertTrue();
+      expect(capturesToSend(reloaded, outcome.items).some((c: Capture) => c.id === 'note-1')).assertFalse();
+    });
+
+    it('keeps a photo that is saved while a failing model call is out', 0, async () => {
+      const storage: FakeStorage = new FakeStorage();
+      const inbox: LiveInbox = new LiveInbox(day([]), storage);
+      const ranker: DelayedRanker = new DelayedRanker(() => {
+        inbox.arrive(captureOf('late-photo', NOW, 'photo', 'new'));
+      }, undefined, new Error('The model could not be reached.'));
+      const outcome: NightOutcome = await new NightService(ranker, storage, undefined, undefined,
+        () => inbox.captures).run(inbox.captures, [], 'key', NOW);
+      expect(outcome.ok).assertFalse();
+      const reloaded: Capture[] = storage.captures as Capture[];
+      const late: Capture | undefined = reloaded.find((c: Capture) => c.id === 'late-photo');
+      expect(late !== undefined && late.status === 'new').assertTrue();
+      expect(late !== undefined && late.error === undefined).assertTrue();
+      expect((reloaded.find((c: Capture) => c.id === 'note-1') as Capture).status).assertEqual('failed');
+      expect(outcome.captures.some((c: Capture) => c.id === 'late-photo')).assertTrue();
+    });
+
+    it('without a current inbox saves what the run started with, as before', 0, async () => {
+      const storage: FakeStorage = new FakeStorage();
+      const outcome: NightOutcome = await new NightService(new FakeRanker(ANSWER), storage).run(day([]), [], 'key', NOW);
+      expect((storage.captures as Capture[]).length).assertEqual(outcome.captures.length);
+    });
+
+    it('withArrivals adds only the captures the result does not know, in their order', 0, () => {
+      const result: Capture[] = [captureOf('a', NOW, 'note', 'digested'), captureOf('b', NOW, 'note', 'digested')];
+      const current: Capture[] = [captureOf('a', NOW, 'note', 'new'), captureOf('c', NOW, 'photo', 'new'),
+        captureOf('d', NOW, 'note', 'new')];
+      const merged: Capture[] = withArrivals(result, current);
+      expect(merged.map((c: Capture) => c.id).join()).assertEqual('a,b,c,d');
+      // A capture both know keeps the run's state, not the older one.
+      expect(merged[0].status).assertEqual('digested');
+      expect(withArrivals(result, [result[0]]) === result).assertTrue();
     });
 
     it('capturesToSend leaves out what was already understood', 0, () => {
