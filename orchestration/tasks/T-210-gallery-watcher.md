@@ -1,7 +1,7 @@
 # T-210 Gallery watcher: a new photo becomes a capture by itself
 
 - Track: actions
-- Owner: @TalaMoana
+- Owner: @Vladis1uV
 - Status: blocked by T-110, T-501
 - Depends on: T-110 (the recognizer), T-501 (the system build and the gallery permission).
 

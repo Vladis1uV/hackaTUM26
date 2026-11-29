@@ -1,7 +1,7 @@
 # T-207 Night service and the mock user
 
 - Track: actions
-- Owner: @TalaMoana
+- Owner: @Vladis1uV
 - Status: blocked by T-206
 - Depends on: T-206. T-108 is not needed: the service takes any `NightRanker`, and the tests use a fake one.
 

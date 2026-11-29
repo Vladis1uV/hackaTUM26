@@ -1,7 +1,7 @@
 # T-308 Final pass over the README and the demo script
 
 - Track: conductor
-- Owner: @Ush1su
+- Owner: @Vladis1uV
 - Status: blocked by T-006
 - Depends on: T-006 (the documents must describe the screens that are submitted). Do T-109 first.
 
