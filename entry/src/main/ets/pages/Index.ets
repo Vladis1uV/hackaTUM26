@@ -1,5 +1,6 @@
 import { AmbientBackground, FONT_DISPLAY, registerDisplayFont } from '../components/Ambient';
 import { common } from '@kit.AbilityKit';
+import { call } from '@kit.TelephonyKit';
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Capture } from '../model/Capture';
@@ -138,7 +139,8 @@ struct Index {
       } else if (command.action === 'lookUp') {
         await context.startAbility({ action: 'ohos.want.action.viewData', uri: searchLink(suggestion.searchQuery) });
       } else {
-        await context.startAbility({ action: 'ohos.want.action.dial', uri: `tel:${suggestion.callNumber}` });
+        // Opens the Phone app with the number filled in; the person taps call themselves.
+        await call.makeCall(context, suggestion.callNumber);
         closeSuggestion(all, suggestion.id, 'done');
         store.save(all);
       }

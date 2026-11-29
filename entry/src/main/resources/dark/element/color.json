@@ -114,11 +114,11 @@
     },
     {
       "name": "photo_tile_start",
-      "value": "#3F4C6E"
+      "value": "#FF9F43"
     },
     {
       "name": "photo_tile_end",
-      "value": "#7A5A4A"
+      "value": "#FF5E7E"
     },
     {
       "name": "on_night",
@@ -171,6 +171,14 @@
     {
       "name": "moon_glow_end",
       "value": "#00FFE7C2"
+    },
+    {
+      "name": "screenshot_tile_start",
+      "value": "#4FACFE"
+    },
+    {
+      "name": "screenshot_tile_end",
+      "value": "#7F5CFF"
     }
   ]
 }
