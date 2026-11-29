@@ -1,6 +1,7 @@
 import { CaptureSource } from '../model/Capture';
 import { Item } from '../model/Item';
 import { itemWhen } from './ItemFormat';
+import { RecognitionSimulatedChip } from './CaptureRow';
 
 /** What a task or plan row can ask its page to do. */
 export interface ItemRowActions {
@@ -38,11 +39,12 @@ function chip(text: ResourceStr, demo: boolean) {
 /**
  * One task or plan: title, detail, the date when there is one, and where it came from, with
  * Done and Remind later, and Add to calendar when it has a date. `note` is one line under
- * the buttons (an outcome or an error), empty for none.
+ * the buttons (an outcome or an error), empty for none. `recognitionSimulated` adds the label of
+ * a capture whose text was simulated on the emulator.
  */
 @Builder
-export function ItemRow(item: Item, source: CaptureSource | undefined, busy: boolean, note: ResourceStr,
-  actions: ItemRowActions) {
+export function ItemRow(item: Item, source: CaptureSource | undefined, recognitionSimulated: boolean, busy: boolean,
+  note: ResourceStr, actions: ItemRowActions) {
   Column({ space: 6 }) {
     Row({ space: 6 }) {
       if (source !== undefined) {
@@ -52,6 +54,9 @@ export function ItemRow(item: Item, source: CaptureSource | undefined, busy: boo
         chip(source === 'call' || source === 'message' ? $r('app.string.label_simulated') :
           $r('app.string.label_demo_data'), true)
       }
+    }
+    if (recognitionSimulated) {
+      RecognitionSimulatedChip()
     }
 
     Text(item.title)

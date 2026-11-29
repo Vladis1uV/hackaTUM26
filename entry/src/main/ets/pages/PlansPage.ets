@@ -4,8 +4,9 @@ import { Capture } from '../model/Capture';
 import { Item, PlanGroup } from '../model/Item';
 import { CalendarService } from '../services/CalendarService';
 import { ItemRow, ItemRowActions } from '../components/ItemRow';
-import { GroupedPlans, itemAsSuggestion, itemSource } from '../components/ItemFormat';
-import { previewMarkDone, previewPlansByGroup, previewRemindLater } from '../components/PreviewItems';
+import { itemAsSuggestion, itemRecognitionSimulated, itemSource } from '../components/ItemFormat';
+import { GroupedPlans, markDone, plansByGroup, remindLater } from '../services/actions/Ranking';
+import { AppStores } from './AppStores';
 
 const TAG: string = 'PlansPage';
 
@@ -45,6 +46,8 @@ export function groupName(group: PlanGroup): Resource {
 export struct PlansPage {
   @Consume('items') items: Item[];
   @Consume('inbox') captures: Capture[];
+  /** The stores of the Today page; Done and Remind later are saved at once. */
+  stores: AppStores | undefined = undefined;
 
   /** The group that is open; empty when all are closed. */
   @State openGroup: string = '';
@@ -52,29 +55,42 @@ export struct PlansPage {
   @State rowNoteId: string = '';
   @State rowNote: ResourceStr = '';
   @State notice: ResourceStr = '';
+  @State noticeIsError: boolean = false;
 
   private readonly calendar: CalendarService = new CalendarService();
 
   private groups(): GroupedPlans[] {
-    return previewPlansByGroup(this.items);
+    return plansByGroup(this.items);
   }
 
-  /** Redraws after an item changed. TODO(T-206): save through ItemStore here. */
-  private changed(): void {
+  /** Saves and redraws after an item changed; true when it was saved. */
+  private changed(): boolean {
     this.items = this.items.slice();
+    try {
+      if (this.stores === undefined) {
+        throw new Error('The tasks and plans cannot be saved on this device.');
+      }
+      this.stores.items.save(this.items);
+      return true;
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'saving the items failed: %{public}s', JSON.stringify(e));
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+      return false;
+    }
   }
 
   private done(item: Item): void {
-    if (previewMarkDone(this.items, item.id)) {
-      this.changed();
+    if (markDone(this.items, item.id) && this.changed()) {
       this.notice = $r('app.string.item_done_notice', item.title);
+      this.noticeIsError = false;
     }
   }
 
   private remindLater(item: Item): void {
-    if (previewRemindLater(this.items, item.id)) {
-      this.changed();
+    if (remindLater(this.items, item.id) && this.changed()) {
       this.notice = $r('app.string.item_later_plan_notice', item.title);
+      this.noticeIsError = false;
     }
   }
 
@@ -136,7 +152,7 @@ export struct PlansPage {
             Text(this.notice)
               .id('plansNotice')
               .fontSize(14)
-              .fontColor($r('app.color.secondary_text'))
+              .fontColor(this.noticeIsError ? $r('app.color.error_text') : $r('app.color.secondary_text'))
               .width('100%')
           }
         }
@@ -155,7 +171,8 @@ export struct PlansPage {
           if (this.openGroup === g.group) {
             ForEach(g.plans, (item: Item) => {
               ListItem() {
-                ItemRow(item, itemSource(item, this.captures), this.busyId !== '',
+                ItemRow(item, itemSource(item, this.captures), itemRecognitionSimulated(item, this.captures),
+                  this.busyId !== '',
                   this.rowNoteId === item.id ? this.rowNote : '', {
                     onDone: () => {
                       this.done(item);

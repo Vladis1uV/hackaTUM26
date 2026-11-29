@@ -225,6 +225,14 @@
       "value": "Save a screenshot"
     },
     {
+      "name": "notice_gallery_added",
+      "value": "%d new image(s) from the gallery saved."
+    },
+    {
+      "name": "notice_gallery_denied",
+      "value": "The app may not read the gallery, so new photos are not added by themselves. Use the buttons above."
+    },
+    {
       "name": "gallery_watched",
       "value": "New photos and screenshots in the gallery are added here by themselves."
     },
@@ -321,8 +329,24 @@
       "value": "Simulation: the system model is stood in for by an OpenAI model in the cloud. Once per night it gets the text of your notes, the text recognised in photos and screenshots, the mock user's profile and the titles of open tasks and plans; the images stay on the phone."
     },
     {
-      "name": "morning_run_not_connected",
-      "value": "The night run is not connected to the night service in this build yet."
+      "name": "morning_run_done",
+      "value": "Night run done: %d new tasks, %d new plans."
+    },
+    {
+      "name": "morning_run_nothing",
+      "value": "Nothing new was saved since the last run; the lists were brought up to date."
+    },
+    {
+      "name": "morning_demo_load",
+      "value": "Load demo tasks and plans"
+    },
+    {
+      "name": "morning_demo_loaded",
+      "value": "Demo tasks and plans loaded. They are artificial and labelled as demo data."
+    },
+    {
+      "name": "label_recognition_simulated",
+      "value": "Recognition simulated on the emulator"
     },
     {
       "name": "plans_title",

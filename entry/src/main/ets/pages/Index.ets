@@ -1,8 +1,8 @@
+import { common } from '@kit.AbilityKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Capture, CaptureSource } from '../model/Capture';
-import { CaptureStore } from '../data/CaptureStore';
 import { OcrService } from '../services/OcrService';
 import { CaptureRow } from '../components/CaptureRow';
 import { Item } from '../model/Item';
@@ -10,7 +10,11 @@ import { DemoSetupPage } from './DemoSetupPage';
 import { MorningPage } from './MorningPage';
 import { PlansPage } from './PlansPage';
 import { MORNING_ROUTE, PLANS_ROUTE, SETUP_ROUTE } from './Routes';
-import { previewSampleItems } from '../components/PreviewItems';
+import { withDemoItems } from '../data/DemoItems';
+import { CaptureSink, GalleryIngest, IngestResult } from '../services/actions/GalleryIngest';
+import { GalleryWatcher, WatchStatus } from '../services/actions/GalleryWatcher';
+import { chooseRecognizer } from '../services/VisionKitRecognizer';
+import { AppStores } from './AppStores';
 import { OPEN_MORNING, OPEN_SCREEN_REQUEST, screenOfRequest } from '../model/Launch';
 import { inDemoMode, realCaptures } from '../components/DemoLabels';
 import { isSystemBuild } from '../components/BuildKind';
@@ -29,6 +33,25 @@ function todayBounds(): number[] {
   return [from, to];
 }
 
+/** Hands the gallery watcher's captures to the page, which saves them like any other. */
+class PageSink implements CaptureSink {
+  private readonly has: (uri: string) => boolean;
+  private readonly put: (capture: Capture) => boolean;
+
+  constructor(has: (uri: string) => boolean, put: (capture: Capture) => boolean) {
+    this.has = has;
+    this.put = put;
+  }
+
+  hasImage(uri: string): boolean {
+    return this.has(uri);
+  }
+
+  add(capture: Capture): boolean {
+    return this.put(capture);
+  }
+}
+
 function errorMessage(e: Object): string {
   const message: string | undefined = (e as Error).message;
   return message !== undefined && message.length > 0 ? message : JSON.stringify(e);
@@ -40,15 +63,17 @@ function errorMessage(e: Object): string {
 struct Index {
   /** The whole inbox, oldest first, exactly as stored. Shared with the digest page. */
   @Provide('inbox') captures: Capture[] = [];
-  /** All tasks and plans, shared with the Morning and Plans screens. TODO(T-206, T-207): load from ItemStore. */
-  @Provide('items') items: Item[] = previewSampleItems(Date.now());
+  /** All tasks and plans, as stored, shared with the Morning and Plans screens. */
+  @Provide('items') items: Item[] = [];
   @State noteText: string = '';
   @State busy: boolean = false;
   /** Last outcome shown under the inputs: a resource, or a service message shown as it is. */
   @State notice: ResourceStr = '';
   @State noticeIsError: boolean = false;
 
-  private store: CaptureStore | undefined = undefined;
+  /** Both stores, made once here and handed to the other screens. */
+  private stores: AppStores | undefined = undefined;
+  private watcher: GalleryWatcher | undefined = undefined;
   private readonly pages: NavPathStack = new NavPathStack();
   /**
    * A launch's request to open a screen, set by EntryAbility (model/Launch.ets,
@@ -61,7 +86,6 @@ struct Index {
   /**
    * True only once the gallery watcher has started. The picker is hidden only then, so a
    * system build without a running watcher still has a way to add an image.
-   * TODO(T-210): start the watcher in aboutToAppear when `systemBuild`, and set this on success.
    */
   @State watchingGallery: boolean = false;
 
@@ -72,10 +96,63 @@ struct Index {
       this.showError($r('app.string.notice_storage_unavailable'));
       return;
     }
-    this.store = new CaptureStore(context.filesDir);
-    this.captures = this.store.load();
+    const stores: AppStores = new AppStores(context.filesDir);
+    this.stores = stores;
+    this.captures = stores.captures.load();
+    this.items = this.loadItems(stores);
+    if (this.systemBuild) {
+      this.startWatching(context as common.UIAbilityContext);
+    }
     // A cold start from the notification: the request was set before this page loaded.
     this.onScreenRequest();
+  }
+
+  aboutToDisappear(): void {
+    if (this.watcher !== undefined) {
+      this.watcher.stop();
+      this.watcher = undefined;
+    }
+  }
+
+  /**
+   * The stored tasks and plans. On the very first start the mock user's demo items are added,
+   * so the Morning screen is full before the first night run; they are labelled as demo data
+   * and can be removed there.
+   */
+  private loadItems(stores: AppStores): Item[] {
+    const items: Item[] = stores.items.load();
+    if (!stores.items.isFirstStart()) {
+      return items;
+    }
+    const withDemo: Item[] = withDemoItems(items, Date.now());
+    try {
+      stores.items.save(withDemo);
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'saving the demo items failed: %{public}s', JSON.stringify(e));
+    }
+    return withDemo;
+  }
+
+  /** System build: new gallery photos become captures by themselves (GalleryWatcher). */
+  private startWatching(context: common.UIAbilityContext): void {
+    const sink: PageSink = new PageSink(
+      (uri: string) => this.captures.some((c: Capture) => c.imageUri === uri),
+      (capture: Capture) => this.persistCapture(capture));
+    const ingest: GalleryIngest = new GalleryIngest(chooseRecognizer(), sink,
+      () => util.generateRandomUUID(), () => Date.now());
+    const watcher: GalleryWatcher = new GalleryWatcher(ingest, (result: IngestResult) => {
+      if (result.added > 0) {
+        this.showInfo($r('app.string.notice_gallery_added', result.added));
+      }
+    });
+    this.watcher = watcher;
+    watcher.start(context).then((status: WatchStatus) => {
+      hilog.info(0x0001, TAG, 'gallery watcher: %{public}s', status);
+      this.watchingGallery = status === 'watching';
+      if (status === 'denied') {
+        this.showError($r('app.string.notice_gallery_denied'));
+      }
+    });
   }
 
   /**
@@ -117,20 +194,23 @@ struct Index {
 
   /** Appends a capture and writes the inbox. On failure the inbox on disk and on screen stays as it was. */
   private persist(source: CaptureSource, text: string): boolean {
-    if (this.store === undefined) {
-      this.showError($r('app.string.notice_storage_unavailable'));
-      return false;
-    }
-    const capture: Capture = {
+    return this.persistCapture({
       id: util.generateRandomUUID(),
       createdAt: Date.now(),
       source: source,
       text: text,
       status: 'new'
-    };
+    });
+  }
+
+  private persistCapture(capture: Capture): boolean {
+    if (this.stores === undefined) {
+      this.showError($r('app.string.notice_storage_unavailable'));
+      return false;
+    }
     const next: Capture[] = this.captures.concat([capture]);
     try {
-      this.store.save(next);
+      this.stores.captures.save(next);
     } catch (e) {
       hilog.error(0x0001, TAG, 'save failed: %{public}s', JSON.stringify(e));
       this.showError(errorMessage(e as Object));
@@ -193,9 +273,9 @@ struct Index {
   @Builder
   routes(name: string) {
     if (name === MORNING_ROUTE) {
-      MorningPage({ pages: this.pages })
+      MorningPage({ pages: this.pages, stores: this.stores })
     } else if (name === PLANS_ROUTE) {
-      PlansPage()
+      PlansPage({ stores: this.stores })
     } else if (name === SETUP_ROUTE) {
       DemoSetupPage()
     }

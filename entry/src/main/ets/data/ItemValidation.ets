@@ -20,8 +20,12 @@ export function isLocalDay(value: string): boolean {
   const year: number = Number.parseInt(value.substring(0, 4), 10);
   const month: number = Number.parseInt(value.substring(5, 7), 10);
   const day: number = Number.parseInt(value.substring(8, 10), 10);
-  const date: Date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  if (month < 1 || month > 12 || day < 1) {
+    return false;
+  }
+  const leap: boolean = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const lengths: number[] = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= lengths[month - 1];
 }
 
 function isFiniteNumber(value: number): boolean {
