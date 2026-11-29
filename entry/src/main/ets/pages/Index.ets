@@ -138,6 +138,16 @@ struct Index {
     });
   }
 
+  /**
+   * A widget tap brings PowerNap to the front. Another app started before that switch is over
+   * ends up behind PowerNap, so the Phone app or the browser is started only after it.
+   */
+  private afterForeground(): Promise<void> {
+    return new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, 900);
+    });
+  }
+
   private async carryOut(command: WidgetCommand): Promise<void> {
     const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
     const store: SuggestionStore = new SuggestionStore(context.filesDir);
@@ -157,10 +167,14 @@ struct Index {
         store.save(all);
         this.show($r('app.string.widget_added_to_calendar', suggestion.title));
       } else if (command.action === 'lookUp') {
+        await this.afterForeground();
         await context.startAbility({ action: 'ohos.want.action.viewData', uri: searchLink(suggestion.searchQuery) });
+        hilog.info(0x0001, TAG, 'browser opened');
       } else {
         // Opens the Phone app with the number filled in; the person taps call themselves.
+        await this.afterForeground();
         await this.openDialer(context, suggestion.callNumber);
+        hilog.info(0x0001, TAG, 'Phone app opened');
         closeSuggestion(all, suggestion.id, 'done');
         store.save(all);
       }
