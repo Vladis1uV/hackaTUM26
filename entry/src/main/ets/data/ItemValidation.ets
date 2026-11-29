@@ -9,6 +9,21 @@ export function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
 }
 
+/**
+ * True for a real local day written YYYY-MM-DD. The shape alone is not enough: 2026-99-99
+ * would sort as the newest run day and push every real task of the last night to "Earlier".
+ */
+export function isLocalDay(value: string): boolean {
+  if (typeof value !== 'string' || !LOCAL_DAY.test(value)) {
+    return false;
+  }
+  const year: number = Number.parseInt(value.substring(0, 4), 10);
+  const month: number = Number.parseInt(value.substring(5, 7), 10);
+  const day: number = Number.parseInt(value.substring(8, 10), 10);
+  const date: Date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
 function isFiniteNumber(value: number): boolean {
   return typeof value === 'number' && Number.isFinite(value);
 }
@@ -20,7 +35,7 @@ function isItem(entry: Item): boolean {
   return typeof entry.id === 'string' && entry.id.length > 0 &&
     typeof entry.title === 'string' && entry.title.trim().length > 0 &&
     ITEM_TYPES.includes(entry.type) && ITEM_STATUSES.includes(entry.status) &&
-    isFiniteNumber(entry.importance) && typeof entry.runDay === 'string' && LOCAL_DAY.test(entry.runDay);
+    isFiniteNumber(entry.importance) && isLocalDay(entry.runDay);
 }
 
 /**
