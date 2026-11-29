@@ -1,3 +1,4 @@
+import { RecognitionSource } from '../model/Recognizer';
 import { Capture, CaptureSource, Suggestion } from '../model/Capture';
 import { Item } from '../model/Item';
 import { GroupedPlans } from '../services/actions/Ranking';
@@ -21,10 +22,10 @@ export function itemSource(item: Item, captures: Capture[]): CaptureSource | und
   return capture === undefined ? undefined : capture.source;
 }
 
-/** True when the item's text came from simulated recognition (the emulator has no OCR). */
-export function itemRecognitionSimulated(item: Item, captures: Capture[]): boolean {
+/** Where the text of the item's capture came from, when it was an image; undefined otherwise. */
+export function itemRecognitionSource(item: Item, captures: Capture[]): RecognitionSource | undefined {
   const capture: Capture | undefined = itemCapture(item, captures);
-  return capture !== undefined && capture.recognitionSimulated === true;
+  return capture === undefined ? undefined : capture.recognitionSource;
 }
 
 /**

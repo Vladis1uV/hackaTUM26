@@ -253,8 +253,11 @@ AI is used in two ways, both documented in [`AI_WORKFLOW.md`](AI_WORKFLOW.md):
 - **In the product:** an OpenAI model (`gpt-6-luna`) turns saved text, recognised or
   typed, into a suggestion. It is called with an API key that is entered once on the
   phone; see [Demo setup](#demo-setup-the-model-key). Only text is sent, with the day it
-  was saved and the current day; it goes to OpenAI, a third party, and images stay on the
-  phone. The app presents the model as a system model that is simulated through the
+  was saved and the current day; it goes to OpenAI, a third party, and on the phone images
+  stay on the phone. **On the emulator**, which cannot read text on the device, each new
+  gallery image is also sent to the same model to read its text, in place of Core Vision Kit
+  (T-111); the emulator's screens say so, and the capture is labelled as simulated
+  recognition. The app presents the model as a system model that is simulated through the
   cloud, and says so on the digest page. A failed request never becomes a suggestion: the
   item stays in the inbox with its error and can be retried.
   The model has answered the app in one session so far, on the phone with a real key:

@@ -42,14 +42,15 @@ function errorMessage(e: Object): string {
 }
 
 export class GalleryIngest {
-  private readonly recognizer: Recognizer;
+  /** Asked for every image, so a key saved after the watcher started is used at once. */
+  private readonly recognizer: () => Recognizer;
   private readonly sink: CaptureSink;
   private readonly makeId: () => string;
   private readonly clock: () => number;
   /** Uris being read right now, so a repeated change event does not add one twice. */
   private readonly reading: Set<string> = new Set<string>();
 
-  constructor(recognizer: Recognizer, sink: CaptureSink, makeId: () => string, clock: () => number) {
+  constructor(recognizer: () => Recognizer, sink: CaptureSink, makeId: () => string, clock: () => number) {
     this.recognizer = recognizer;
     this.sink = sink;
     this.makeId = makeId;
@@ -98,11 +99,10 @@ export class GalleryIngest {
       status: 'new',
       imageUri: uri
     };
-    if (this.recognizer.simulated) {
-      capture.recognitionSimulated = true;
-    }
+    const recognizer: Recognizer = this.recognizer();
+    capture.recognitionSource = recognizer.source;
     try {
-      capture.text = (await this.recognizer.recognize(uri)).trim();
+      capture.text = (await recognizer.recognize(uri)).trim();
     } catch (e) {
       capture.status = 'failed';
       capture.error = errorMessage(e as Object);

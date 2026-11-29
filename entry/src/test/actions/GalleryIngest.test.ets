@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { Capture } from '../../main/ets/model/Capture';
-import { Recognizer } from '../../main/ets/model/Recognizer';
+import { RecognitionSource, Recognizer } from '../../main/ets/model/Recognizer';
 import { CaptureSink, GalleryIngest, IngestResult, sourceOfImage } from '../../main/ets/services/actions/GalleryIngest';
 import { SimulatedRecognizer } from '../../main/ets/services/understanding/SimulatedRecognizer';
 import { DEMO_IMAGES } from '../../main/ets/services/understanding/DemoImageTexts';
@@ -30,7 +30,7 @@ class FakeSink implements CaptureSink {
 
 /** A real-looking recognizer with a fixed answer or error. */
 class FakeRecognizer implements Recognizer {
-  readonly simulated: boolean = false;
+  readonly source: RecognitionSource = 'device';
   calls: number = 0;
   private readonly text: string;
   private readonly error: string;
@@ -51,7 +51,7 @@ class FakeRecognizer implements Recognizer {
 
 function ingestWith(recognizer: Recognizer, sink: FakeSink): GalleryIngest {
   let n: number = 0;
-  return new GalleryIngest(recognizer, sink, () => `cap-${++n}`, () => NOW);
+  return new GalleryIngest(() => recognizer, sink, () => `cap-${++n}`, () => NOW);
 }
 
 export default function galleryIngestTest() {
@@ -67,13 +67,13 @@ export default function galleryIngestTest() {
       expect(capture.status).assertEqual('new');
       expect(capture.text).assertEqual(DEMO_IMAGES[0].text);
       expect(capture.imageUri).assertEqual(POSTER);
-      expect(capture.recognitionSimulated).assertTrue();
+      expect(capture.recognitionSource).assertEqual('simulated');
     });
 
     it('leaves the label off for real recognition', 0, async () => {
       const sink: FakeSink = new FakeSink();
       await ingestWith(new FakeRecognizer('  text on the poster '), sink).ingest([POSTER]);
-      expect(sink.captures[0].recognitionSimulated).assertUndefined();
+      expect(sink.captures[0].recognitionSource).assertEqual('device');
       expect(sink.captures[0].text).assertEqual('text on the poster');
     });
 
@@ -121,15 +121,38 @@ export default function galleryIngestTest() {
       expect(result.unsaved).assertEqual(1);
     });
 
-    it('keeps the uri and the label when the inbox is read back, and only a true label', 0, () => {
+    it('keeps the uri and the source when the inbox is read back', 0, () => {
       const stored: string = `[{"id":"a","createdAt":1,"source":"photo","text":"t","status":"new","imageUri":"${POSTER}",` +
-        '"recognitionSimulated":true},{"id":"b","createdAt":1,"source":"photo","text":"t","status":"new","imageUri":7,' +
-        '"recognitionSimulated":"yes"}]';
+        '"recognitionSource":"cloud"},{"id":"b","createdAt":1,"source":"photo","text":"t","status":"new","imageUri":7,' +
+        '"recognitionSource":"satellite"}]';
       const read: Capture[] = readCaptures(JSON.parse(stored) as Object).captures;
       expect(read[0].imageUri).assertEqual(POSTER);
-      expect(read[0].recognitionSimulated).assertTrue();
+      expect(read[0].recognitionSource).assertEqual('cloud');
       expect(read[1].imageUri).assertUndefined();
-      expect(read[1].recognitionSimulated).assertUndefined();
+      expect(read[1].recognitionSource).assertUndefined();
+    });
+
+    it('reads an older capture with the simulated flag as simulated', 0, () => {
+      const stored: string = '[{"id":"a","createdAt":1,"source":"screenshot","text":"t","status":"new",' +
+        '"recognitionSimulated":true},{"id":"b","createdAt":1,"source":"photo","text":"t","status":"new",' +
+        '"recognitionSimulated":"yes"}]';
+      const read: Capture[] = readCaptures(JSON.parse(stored) as Object).captures;
+      expect(read[0].recognitionSource).assertEqual('simulated');
+      expect(read[0].recognitionSimulated).assertUndefined();
+      expect(read[1].recognitionSource).assertUndefined();
+    });
+
+    it('takes a recognizer for every image, so a key saved later is used', 0, async () => {
+      const sink: FakeSink = new FakeSink();
+      let calls: number = 0;
+      const ingest: GalleryIngest = new GalleryIngest(() => {
+        calls++;
+        return calls === 1 ? new SimulatedRecognizer() : new FakeRecognizer('read by the cloud');
+      }, sink, () => `cap-${calls}`, () => NOW);
+      await ingest.ingest([POSTER]);
+      await ingest.ingest([SHOT]);
+      expect(sink.captures[0].recognitionSource).assertEqual('simulated');
+      expect(sink.captures[1].text).assertEqual('read by the cloud');
     });
 
     it('tells screenshots from photos by the file name', 0, () => {

@@ -1,3 +1,4 @@
+import { RecognitionSource } from './Recognizer';
 /**
  * What a capture turned out to be. 'product' covers labels and advertised products;
  * 'call' and 'message' are a missed call to return and an unanswered message to reply to.
@@ -47,7 +48,9 @@ export interface Capture {
   eventId?: number;
   /** The gallery asset an automatically read photo or screenshot came from (system build). */
   imageUri?: string;
-  /** True when the text was not read from the image but simulated (the emulator has no OCR). */
+  /** Where the text of an image came from (T-111); absent for a typed or older capture. */
+  recognitionSource?: RecognitionSource;
+  /** Older builds' flag, read once as `recognitionSource: 'simulated'` and then dropped. */
   recognitionSimulated?: boolean;
 }
 

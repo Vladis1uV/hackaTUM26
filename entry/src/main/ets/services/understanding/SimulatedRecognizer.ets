@@ -1,4 +1,4 @@
-import { Recognizer } from '../../model/Recognizer';
+import { RecognitionSource, Recognizer } from '../../model/Recognizer';
 import { DemoImage, demoImageFor, UNKNOWN_IMAGE_TEXT } from './DemoImageTexts';
 
 /**
@@ -7,7 +7,7 @@ import { DemoImage, demoImageFor, UNKNOWN_IMAGE_TEXT } from './DemoImageTexts';
  * other image gets a short honest placeholder. No network, no model.
  */
 export class SimulatedRecognizer implements Recognizer {
-  readonly simulated: boolean = true;
+  readonly source: RecognitionSource = 'simulated';
 
   async recognize(uri: string): Promise<string> {
     const image: DemoImage | undefined = demoImageFor(uri);

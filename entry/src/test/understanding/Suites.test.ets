@@ -3,6 +3,7 @@ import fixturesTest from './Fixtures.test';
 import nightProtocolTest from './NightProtocol.test';
 import oneRetryTest from './OneRetry.test';
 import openAiProtocolTest from './OpenAiProtocol.test';
+import openAiVisionTest from './OpenAiVision.test';
 import recognizerTest from './Recognizer.test';
 
 /**
@@ -15,4 +16,5 @@ export default function understandingSuites() {
   oneRetryTest();
   nightProtocolTest();
   recognizerTest();
+  openAiVisionTest();
 }

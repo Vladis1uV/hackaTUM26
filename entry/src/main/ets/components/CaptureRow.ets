@@ -1,3 +1,4 @@
+import { RecognitionChip } from './Chips';
 import { Capture, CaptureSource } from '../model/Capture';
 import { DemoChip } from './DemoChip';
 
@@ -58,8 +59,10 @@ export function CaptureRow(capture: Capture) {
         .fontColor($r('app.color.secondary_text'))
       DemoChip(capture)
     }
-    if (capture.recognitionSimulated === true) {
+    if (capture.recognitionSource === 'simulated') {
       RecognitionSimulatedChip()
+    } else if (capture.recognitionSource === 'cloud') {
+      RecognitionChip('cloud')
     }
 
     Text(capture.text)

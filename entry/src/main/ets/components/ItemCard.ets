@@ -1,7 +1,7 @@
 import { Capture, CaptureSource } from '../model/Capture';
 import { Item, itemRank } from '../model/Item';
 import { readableStart, shortDayTime } from './FeedFormat';
-import { DemoMark, ImportanceChip, SimulatedChip } from './Chips';
+import { DemoMark, ImportanceChip, RecognitionChip } from './Chips';
 import { Icon, ICON_CALENDAR, ICON_CHECK, ICON_CHEVRON, ICON_MINUS, ICON_MOON } from './Icon';
 import { sourceIcon } from './Parts';
 
@@ -51,8 +51,8 @@ function sourceLine(item: Item, capture: Capture | undefined) {
     if (item.demo === true) {
       DemoMark()
     }
-    if (capture !== undefined && capture.recognitionSimulated === true) {
-      SimulatedChip()
+    if (capture !== undefined) {
+      RecognitionChip(capture.recognitionSource)
     }
   }
   .width('100%')

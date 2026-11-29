@@ -1,6 +1,7 @@
 import { FONT_DISPLAY } from './Ambient';
 import { SimulatedChipOnNight } from './Chips';
 import { Icon, ICON_MOON } from './Icon';
+import { imagesGoToCloud } from './BuildKind';
 
 /** A point of light on the night gradient. */
 interface Star {
@@ -86,7 +87,7 @@ export struct NightRunView {
           .backgroundColor($r('app.color.on_night_track'))
           .clip(true)
           .margin({ top: 12 })
-          Text($r('app.string.night_disclosure'))
+          Text(imagesGoToCloud() ? $r('app.string.night_disclosure_emulator') : $r('app.string.night_disclosure'))
             .id('nightDisclosure')
             .fontSize(12)
             .lineHeight(16)

@@ -1,3 +1,4 @@
+import { RECOGNITION_SOURCES } from '../model/Recognizer';
 import {
   Capture,
   CAPTURE_SOURCES,
@@ -59,9 +60,14 @@ function withDemoFlag(capture: Capture): Capture {
     capture.demo = undefined;
   }
   // The same for the simulated-recognition label, and a gallery uri must be text.
-  if (capture.recognitionSimulated !== true) {
-    capture.recognitionSimulated = undefined;
+  // Where the text came from: only a known source is kept; the older flag reads as 'simulated'.
+  if (capture.recognitionSource === undefined && capture.recognitionSimulated === true) {
+    capture.recognitionSource = 'simulated';
   }
+  if (capture.recognitionSource !== undefined && !RECOGNITION_SOURCES.includes(capture.recognitionSource)) {
+    capture.recognitionSource = undefined;
+  }
+  capture.recognitionSimulated = undefined;
   if (typeof capture.imageUri !== 'string' || capture.imageUri.length === 0) {
     capture.imageUri = undefined;
   }
