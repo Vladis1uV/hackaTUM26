@@ -49,6 +49,26 @@
       "value": "For the demo, the system model is simulated by an OpenAI model in the cloud. The emulator cannot read text on the device, so each new photo and screenshot from the gallery is sent to OpenAI to read its text. The key entered here is stored on this phone and sent only to OpenAI, to authenticate those requests."
     },
     {
+      "name": "setup_demo_heading",
+      "value": "Demo data (artificial, labelled as such)"
+    },
+    {
+      "name": "setup_demo_month_load",
+      "value": "Load demo month"
+    },
+    {
+      "name": "setup_demo_month_remove",
+      "value": "Remove demo month"
+    },
+    {
+      "name": "setup_demo_month_loaded",
+      "value": "%d texts of a mock month loaded. They are demo data."
+    },
+    {
+      "name": "setup_demo_month_removed",
+      "value": "%d demo texts removed. Your own photos and screenshots were kept."
+    },
+    {
       "name": "setup_key_label",
       "value": "OpenAI API key"
     },
