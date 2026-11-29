@@ -81,6 +81,14 @@ export function missingKeyError(): ExtractionError {
 
 /** Turns the body of a 200 response into a validated suggestion, or throws. */
 export function parseOpenAiAnswer(raw: string, now: Date): Suggestion {
+  return readSuggestion(readOpenAiOutputText(raw), now);
+}
+
+/**
+ * The answer text of a 200 response, or an ExtractionError: a refusal, a cut-off or
+ * unfinished response and a response without text never get past this point.
+ */
+export function readOpenAiOutputText(raw: string): string {
   let parsed: OpenAiResponse;
   try {
     parsed = JSON.parse(raw) as OpenAiResponse;
@@ -122,7 +130,7 @@ export function parseOpenAiAnswer(raw: string, now: Date): Suggestion {
   if (text.length === 0) {
     throw new ExtractionError('The model returned no answer.', true);
   }
-  return readSuggestion(text, now);
+  return text;
 }
 
 /** The content items of every message in `output`; reasoning and other items are skipped. */
@@ -144,8 +152,32 @@ function messageContents(response: OpenAiResponse): OpenAiContent[] {
   return result;
 }
 
-/** The error for a non-200 answer. Retryable only when trying again can help. */
-export function describeOpenAiFailure(status: number, raw: string): ExtractionError {
+/**
+ * True when the response headers carry `x-openai-authorization-error`. Seen on the phone
+ * (report T-005) with a 400 for a key that pasting had changed; not in OpenAI's error guide.
+ */
+export function hasAuthorizationErrorHeader(header: Object | undefined | null): boolean {
+  if (header === undefined || header === null || typeof header !== 'object') {
+    return false;
+  }
+  const keys: string[] = Object.keys(header);
+  for (let i = 0; i < keys.length; i++) {
+    if (keys[i].toLowerCase() === 'x-openai-authorization-error') {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The error for a non-200 answer. Retryable only when trying again can help.
+ * `authorizationError` is hasAuthorizationErrorHeader() of the response.
+ */
+export function describeOpenAiFailure(status: number, raw: string, authorizationError: boolean = false): ExtractionError {
+  if (status === 400 && authorizationError) {
+    return new ExtractionError('The demo setup is incomplete: the OpenAI API key is malformed. ' +
+      'Check it on the Demo setup screen.', false);
+  }
   if (status === 401) {
     return new ExtractionError('The demo setup is incomplete: the OpenAI API key was rejected (401). ' +
       'Check it on the Demo setup screen.', false);

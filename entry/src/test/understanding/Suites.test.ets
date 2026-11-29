@@ -1,5 +1,6 @@
 import answerParserTest from './AnswerParser.test';
 import fixturesTest from './Fixtures.test';
+import nightProtocolTest from './NightProtocol.test';
 import oneRetryTest from './OneRetry.test';
 import openAiProtocolTest from './OpenAiProtocol.test';
 
@@ -11,4 +12,5 @@ export default function understandingSuites() {
   fixturesTest();
   openAiProtocolTest();
   oneRetryTest();
+  nightProtocolTest();
 }
