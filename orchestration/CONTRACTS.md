@@ -35,6 +35,28 @@ item has been scored.
 
 Dates in a `Suggestion` are local date-times written `YYYY-MM-DDTHH:MM`, or empty when unknown.
 
+## Tasks and plans (CP-03)
+
+| Type | File | Owner | Consumers |
+| --- | --- | --- | --- |
+| `Item`, `ItemType`, `ItemStatus`, `PlanGroup`, `itemRank` | `entry/src/main/ets/model/Item.ets` | conductor | all |
+| `UserProfile`, `NightInput`, `NightCapture`, `KnownItem`, `NightResult`, `RankedItem`, `RankUpdate` | same file | conductor | understanding, actions |
+| `NightRanker` | same file | conductor | understanding (implements it), actions (`NightService`), ui (picks the implementation) |
+| `MORNING_LIMIT`, `IMPORTANCE_THRESHOLD`, `PLAN_LIMIT`, `REMIND_LATER_STEP`, `IGNORED_STEP` | same file | conductor | actions |
+
+An item's rank is `itemRank(item)`: `importance` (from the model, replaced by a later run)
+plus `adjust` (from the user's answers, changed only by the app), kept between 0 and 1.
+
+`Item.status` moves only from `open` to `done`. `Item.group` is one of `PLAN_GROUPS`; a
+task has `other`. `shown` and `snoozed` are cleared by every night run.
+
+A capture is still the inbox entry. In this flow it moves `new` → `digested` | `failed`;
+`added` and `dismissed` belong to the digest flow and are not set any more.
+
+Planned services, each promised by its task until it is merged: `OpenAiNightRanker`
+(understanding, T-108), `ItemStore` and `Ranking` (actions, T-206), `NightService`,
+`DEMO_PROFILE` and `withDemoItems` (actions, T-207).
+
 ## Services
 
 | Service | File | Owner | Consumers | Promise to consumers |
