@@ -1,96 +1,86 @@
 # Spec
 
-Status: draft by the orchestrator. Items under "Open decisions" belong to the team.
+Status: rewritten at CP-05 (2026-11-29). Items under "Open decisions" belong to the team.
 
 ## Idea
 
-**The phone that sleeps on it.** During the day a person saves things they do not want to
-forget: a photo of a poster, a screenshot, a quick note. Overnight the phone works through
-what was saved, and in the morning it shows a short digest of suggestions, for example
-"you saved a concert on Friday, add it to the calendar?".
+**The phone that notices what is unusual for you.** A small language model inside the OS
+keeps a month of what the person has seen and done: the text in their photos and screenshots,
+and their calls. Overnight it looks at the new day against that month and points out what
+departs from it, without the person opening any app. Suggestions appear in a home-screen
+widget that looks like part of the system.
+
+In the demo an OpenAI model stands in for the system model.
 
 Lead challenge theme: **Intelligence**.
 
 ## Features
 
-| # | Input | How it gets in | Status |
+| # | Input | How it gets in | What can come out |
 | --- | --- | --- | --- |
-| 1 | Text from photos: posters, labels, advertisements | photo taken in the app or picked by the user | real |
-| 2 | Screenshots: events, social media posts | screenshot picked by the user | real |
-| 3 | Missed calls and unanswered messages | call and message history | simulated source |
-| 4 | Notes | written in the app | real |
+| 1 | Photos: posters, labels, advertisements | a new image in the gallery, picked up by itself | Add to calendar (when there is a date), Look it up (a search link) |
+| 2 | Screenshots: events, posts, products | the same; a screenshot is told apart by its album or file name | the same |
+| 3 | Calls | the system call log | Call back, for a missed or rejected call from someone the person normally answers |
 
-The night run turns these into two kinds of items:
+Each suggestion says in one line **why it is unusual for this person**, for example "You rarely
+go to concerts, and this one is on your free Saturday" or "You answer 9 of 10 calls from Mom;
+this one you missed".
 
-- **Tasks**: things to do soon, for example "call Mum back" or "do the homework". The
-  morning shows the most important ones.
-- **Plans**: things to do some time, for example a concert, a game, a recipe. They are kept
-  in groups in a menu: Concerts, Films, Games, Cooking, Reading, Trips, Shopping, Sport,
-  Learning, Other.
+Nothing else: no notes, no plans, no task lists.
 
-Every task and plan has two buttons: **Done** and **Remind later**.
+## How it works
 
-## How the night run ranks
+1. **Day.** A new gallery image becomes a capture; its text is read by the cloud model
+   (T-111). Nothing is shown yet.
+2. **Night.** One model call gets:
+   - the day's captures (source, time, text);
+   - the day's calls from the call log (who, when, missed / rejected / answered);
+   - the person's last 30 days: earlier texts, and per caller how many calls there were and
+     how many were answered.
+3. The model returns suggestions only for what stands out. Each has a title, a reason, an
+   "unusual" score from 0 to 1, and optionally a date, a place and a search query.
+4. The widget shows the suggestions with the highest score; the app lists all of them.
+5. Buttons: **Add to calendar** (when there is a date), **Look it up** (when there is a query;
+   opens a search for it), **Call back** (for a call), and **Dismiss** on every suggestion.
 
-1. Everything saved since the last run is sent to the model in **one request**, together
-   with what is known about the person (what they like, their routine, their weekend
-   habits) and the titles of the items that are still open.
-2. The model answers, for each saved text, with a task, a plan or nothing; a plan gets a
-   group; each gets an importance from 0 to 1. It may also give open items a new importance.
-3. The app keeps a rank per item: the model's importance plus what the person's answers
-   added or took away.
-   - **Done**: the item is gone.
-   - **Remind later**: the rank goes up by 0.15 and the item is hidden until the next run.
-   - **Shown and ignored** until the next run: the rank goes down by 0.1.
-4. The morning shows at most **8** tasks in two lists: "From last night" (tasks of the last
-   run with a rank of at least 0.6) and "Earlier" (tasks of older runs, by rank). When both
-   have more than fit, "Earlier" keeps up to 3 places.
-5. At most **30** plans are kept; the lowest ranked are dropped.
-
-The numbers are constants in `entry/src/main/ets/model/Item.ets`.
+Thresholds and limits are constants in the model file T-603 creates.
 
 ## Demo scenario
 
-1. The app starts with the mock user's profile, tasks and plans from earlier days (labelled
-   as demo data). The morning lists and the plan groups are already filled.
-2. The user photographs a poster, picks a screenshot and writes a note.
-3. The user triggers the night run. In the demo this is a button labelled as a simulation
-   of the overnight run. One model call ranks the day.
-4. The morning shows the new important tasks in "From last night" and older ones in
-   "Earlier"; the poster became a plan in Concerts. One task comes from the simulated call
-   source.
-5. The user taps Done on one task and Remind later on another, and adds a dated item to
-   the system calendar.
-6. A second night run: the reminded task is back and higher, an ignored one is lower.
+1. The emulator starts with the demo month already in place (labelled as demo data): a month
+   of texts and a month of calls in the system call log.
+2. A poster photo and a screenshot are added to the gallery. The app is not opened.
+3. A missed call from Mom and a rejected call from an unknown number are in the call log.
+4. "Run night now" in the hidden Demo setup stands in for the overnight run.
+5. The widget on the home screen shows: the concert poster ("unusual for you", Add to calendar,
+   Look it up) and "Call Mom back" ("you normally answer her"). The unknown number gives nothing.
+6. Add to calendar creates the event; Look it up opens the search; Dismiss removes a suggestion.
 
 ## What is real and what is simulated
 
 | Part | Status |
 | --- | --- |
-| Image input | real, from the gallery: **auto-watched** on the system build (emulator), **picked by hand** on the ordinary build (phone). On the phone the image never leaves the device; on the emulator it is sent to OpenAI for text recognition only |
-| Text recognition from images | real on the phone (Core Vision Kit, on the device); real on the emulator through the **OpenAI model** (the emulator has no NPU), labelled on screen as read by the cloud model. Without a key the emulator falls back to the local stub, labelled as simulated |
-| Understanding and ranking | real, an OpenAI model called with an API key, once per night run; it stands in for a model that would live in the OS. Sent: the saved text, the profile, the titles of open items. Never the image |
-| Calendar event with reminder | real (Calendar Kit) |
-| Rank changes from Done, Remind later and ignored | real, simple rules on the phone |
-| The person's profile and earlier items | simulated: a mock user |
-| Call and message history | simulated: ordinary apps cannot read it |
-| Overnight trigger | simulated by a button in the demo |
+| Image input | real: the gallery is watched by the app, which runs as a system app on the emulator |
+| Text recognition | real, by the OpenAI model from the image (the emulator has no on-device OCR); without a key a local stub, labelled as simulated |
+| Judging what is unusual | real, one OpenAI model call per night, standing in for a small model in the OS. Sent: the day's texts and calls, the 30-day history of texts and call counts |
+| Calls | real reading of the system call log; the calls in it are **demo data written by our Demo setup**, because the emulator cannot place calls |
+| The 30-day history of texts | simulated: a mock month |
+| Overnight trigger | a button in Demo setup for the demo; a scheduled job if T-605 makes it work |
+| Calendar event | real (Calendar Kit), if the emulator supports it (T-604 checks) |
+| Widget | real (a service widget of our app), styled like a system card |
 
-Everything simulated is labelled as such in the UI, the README and the recording.
+Everything simulated is labelled as such in the app, the README and the recording.
 
 ## Not building
 
-- On the phone (ordinary app): reading the gallery automatically or reading call logs — restricted, not available. The phone build uses the manual picker.
-- On the emulator (system app): the gallery is read automatically; the call log is readable but empty (no SIM), so calls stay simulated.
-- Silencing or reordering other apps' notifications.
-- Looking up schedules, prices or tickets on the web.
+- Notes, plans, task lists, ranks, morning lists.
+- The phone build: the Pura 70 cannot run a system app, so the gallery and the call log are closed
+  there.
+- Messages.
+- Looking up schedules, prices or tickets: Look it up only opens a search.
 - Multi-device features.
 
 ## Open decisions
 
-- App name and bundle id (working values: "Sleeping Phone", `com.hackatum26.sleepingphone`).
-- Whether to add a home-screen card for the morning digest.
-- Whether a dated item keeps "Add to calendar" next to Done and Remind later (planned: yes, it is the Calendar Kit part).
-- Whether to accept images through the system share sheet.
-- (Resolved 2026-11-29, changed the same day) Recognition on the emulator is done by the OpenAI model from the image (T-111); the local stub stays only for a missing key. On the phone it stays on the device.
-- (Resolved 2026-11-29) Primary target is the Pura 90 emulator, system-signed; the Pura 70 runs the ordinary build for the jury's real-device requirement. One codebase, two builds.
+- App and widget name (working values: "Sleeping Phone", `com.hackatum26.sleepingphone`).
+- How many suggestions the widget shows (planned: up to 3).
