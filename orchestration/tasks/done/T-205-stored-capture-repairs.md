@@ -2,7 +2,7 @@
 
 - Track: actions
 - Owner: @TalaMoana
-- Status: to do
+- Status: dropped. The accept and dismiss statuses it repairs are replaced by tasks and plans (CP-03, "Redesign"). The Pura 70 check moves to T-207.
 - Depends on: none
 
 ## Goal

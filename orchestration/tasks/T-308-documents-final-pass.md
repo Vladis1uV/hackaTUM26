@@ -2,8 +2,8 @@
 
 - Track: conductor
 - Owner: @Ush1su
-- Status: blocked by T-305
-- Depends on: T-305 (PR #31 changes the same files; start when it is merged)
+- Status: blocked by T-006
+- Depends on: T-006 (the documents must describe the screens that are submitted). Do T-109 first.
 
 ## Goal
 The README and the demo script describe `main` as it is after T-005: one provider, the
@@ -13,6 +13,7 @@ hidden "Demo setup" screen, and what a judge can and cannot see on the emulator.
 `/README.md`, `/AI_WORKFLOW.md`, `/docs/demo-script.md`.
 
 ## Acceptance
+- [ ] The README, the demo script and the disclosure describe the flow of CP-03 "Redesign": one model call per night, tasks in two morning lists, plans in groups, Done and Remind later. The disclosure names what is sent: saved text, the mock user's profile, and the titles of open items.
 - [ ] The README section "Demo setup: the model key" names the gesture: open Morning digest and hold its title for about two seconds; enter the OpenAI API key there once. It says the key is stored on the phone and sent only to OpenAI, to authenticate the requests.
 - [ ] No sentence says the request goes to the Anthropic API, that a key field is on the digest page, or that something happens "once T-106 / T-005 lands". The digest calls the OpenAI model `gpt-6-luna` since #30.
 - [ ] Data handling is stated as the code does it: the text of typed notes and the text recognised in photos and screenshots is sent, with two dates; images never are.

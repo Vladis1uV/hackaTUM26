@@ -2,8 +2,8 @@
 
 - Track: conductor
 - Owner: @Vladis1uV
-- Status: blocked by T-104, T-308
-- Depends on: T-104, T-308. T-205 and T-107 go in if they are merged before the freeze; the submission does not wait for them.
+- Status: blocked by T-104, T-006, T-308
+- Depends on: T-104, T-006, T-308. T-107 goes in only if it is merged before the freeze. If the redesign is not working on the phone at the cut-off the team sets, the submission is the digest flow of `895bb83` (see CP-03).
 
 ## Goal
 Everything the organisers require exists and was produced from `main`.
