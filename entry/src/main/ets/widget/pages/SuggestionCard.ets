@@ -105,9 +105,18 @@ struct SuggestionCard {
           .layoutWeight(1)
           .textAlign(TextAlign.Start)
       } else {
-        ForEach(this.items, (item: CardItem) => {
-          this.row(item)
-        }, (item: CardItem) => item.id)
+        // A vertical list: the card shows every open suggestion and scrolls through them.
+        List({ space: 12 }) {
+          ForEach(this.items, (item: CardItem) => {
+            ListItem() {
+              this.row(item)
+            }
+          }, (item: CardItem) => item.id)
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Auto)
+        .edgeEffect(EdgeEffect.Spring)
       }
     }
     .width('100%')
