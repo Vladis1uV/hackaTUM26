@@ -179,6 +179,14 @@
     {
       "name": "screenshot_tile_end",
       "value": "#7F5CFF"
+    },
+    {
+      "name": "call_tile_start",
+      "value": "#34C759"
+    },
+    {
+      "name": "call_tile_end",
+      "value": "#0FA36B"
     }
   ]
 }

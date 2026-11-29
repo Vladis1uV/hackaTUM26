@@ -132,6 +132,7 @@ export struct DemoSetupPage {
       const log: CallLog = new CallLog(this.getUIContext().getHostContext() as common.UIAbilityContext);
       const rows: number = add ? await log.seedDemo() : await log.removeDemo();
       this.notice = add ? $r('app.string.setup_demo_calls_added', rows) : $r('app.string.setup_demo_calls_removed', rows);
+      AppStorage.setOrCreate<number>('callsChanged', Date.now());
       this.noticeIsError = false;
     } catch (e) {
       hilog.error(0x0001, TAG, 'demo calls failed: %{public}s', JSON.stringify(e));
@@ -189,6 +190,7 @@ export struct DemoSetupPage {
       const log: CallLog = new CallLog(this.getUIContext().getHostContext() as common.UIAbilityContext);
       await log.addMissedCall();
       this.notice = $r('app.string.setup_missed_call_added');
+      AppStorage.setOrCreate<number>('callsChanged', Date.now());
       this.noticeIsError = false;
     } catch (e) {
       hilog.error(0x0001, TAG, 'missed call failed: %{public}s', JSON.stringify(e));

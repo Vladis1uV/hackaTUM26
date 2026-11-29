@@ -255,6 +255,18 @@
     {
       "name": "widget_added_to_calendar",
       "value": "“%s” is in your calendar."
+    },
+    {
+      "name": "call_missed",
+      "value": "Missed call"
+    },
+    {
+      "name": "call_rejected",
+      "value": "Rejected call"
+    },
+    {
+      "name": "call_answered",
+      "value": "Answered"
     }
   ]
 }

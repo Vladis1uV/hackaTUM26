@@ -80,6 +80,8 @@ export function readNightAnswer(raw: string, request: NightRequest, runDay: stri
   if (answer === null || typeof answer !== 'object' || !Array.isArray(answer.suggestions)) {
     throw new ExtractionError('The model answer could not be read.', true);
   }
+  // An event that is already over is no use to the person: such a suggestion is dropped.
+  const nowMillis: number = localDateTimeToMillis(request.now);
   const captures: NightCapture[] = request.day.captures;
   const calls: CallRecord[] = request.day.calls;
   const suggestions: Suggestion[] = [];
@@ -94,7 +96,9 @@ export function readNightAnswer(raw: string, request: NightRequest, runDay: stri
       undefined;
     const call: CallRecord | undefined = fieldsOk ? calls.find((c: CallRecord) => c.id === item.source_id) : undefined;
     if (!fieldsOk || (capture === undefined && call === undefined) || seen.has(item.source_id) ||
-      !usableDate(item.start) || !usableDate(item.end)) {
+      !usableDate(item.start) || !usableDate(item.end) ||
+      (item.start.length > 0 && nowMillis > 0 && localDateTimeToMillis(item.start) < nowMillis - 2 * 60 * 60 * 1000 &&
+        call === undefined)) {
       dropped++;
       continue;
     }

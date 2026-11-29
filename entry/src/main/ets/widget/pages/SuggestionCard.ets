@@ -35,14 +35,18 @@ struct SuggestionCard {
     postCardAction(this, { action: 'message', params: { widgetAction: 'dismiss', suggestionId: id } });
   }
 
+  /**
+   * A small button. A real Button, not text with a tap handler: inside the List, a tap on text
+   * went to the card as a whole (the launcher opened the app without the action).
+   */
   @Builder
   chip(label: Resource, onTap: () => void) {
-    Text(label)
+    Button(label, { type: ButtonType.Capsule, stateEffect: true })
       .fontSize(11)
       .fontColor($r('sys.color.ohos_id_color_text_primary_activated'))
-      .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-      .borderRadius(10)
       .backgroundColor($r('sys.color.ohos_id_color_button_normal'))
+      .height(26)
+      .padding({ left: 10, right: 10 })
       .onClick(() => onTap())
   }
 
