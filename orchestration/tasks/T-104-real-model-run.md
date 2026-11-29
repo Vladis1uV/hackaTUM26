@@ -1,7 +1,7 @@
 # T-104 Run the night fixtures against the OpenAI model
 
 - Track: understanding
-- Owner: @Arsen1y24
+- Owner: @Vladis1uV
 - Status: blocked by T-108, T-109
 - Depends on: T-108 (the request), T-109 (the fixtures). Needs the key in the environment (`OPENAI_API_KEY`); it is never written to a file.
 
