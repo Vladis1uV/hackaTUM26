@@ -58,6 +58,13 @@ function withDemoFlag(capture: Capture): Capture {
   if (capture.demo !== true) {
     capture.demo = undefined;
   }
+  // The same for the simulated-recognition label, and a gallery uri must be text.
+  if (capture.recognitionSimulated !== true) {
+    capture.recognitionSimulated = undefined;
+  }
+  if (typeof capture.imageUri !== 'string' || capture.imageUri.length === 0) {
+    capture.imageUri = undefined;
+  }
   return capture;
 }
 

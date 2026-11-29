@@ -1,7 +1,7 @@
 # T-110 Recognition: real on the phone, simulated on the emulator
 
 - Track: understanding
-- Owner: @Arsen1y24
+- Owner: @Vladis1uV
 - Status: to do
 - Depends on: none. Can be built and unit-tested without the emulator.
 
