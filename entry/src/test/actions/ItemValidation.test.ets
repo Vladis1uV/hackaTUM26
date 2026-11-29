@@ -1,7 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { Item } from '../../main/ets/model/Item';
 import { InboxFiles, ListLoad, loadListFile, ListRead, ListText } from '../../main/ets/data/InboxRecovery';
-import { readItems, readItemsText } from '../../main/ets/data/ItemValidation';
+import { isLocalDay, readItems, readItemsText } from '../../main/ets/data/ItemValidation';
+import { morningLists } from '../../main/ets/services/actions/Ranking';
 
 const GOOD: string = '{"id":"i1","captureId":"c1","type":"task","group":"other","title":"Call back","detail":"",' +
   '"start":"","importance":0.7,"adjust":0,"runDay":"2026-11-28","shown":true,"snoozed":false,"status":"open"}';
@@ -76,6 +77,24 @@ export default function itemValidationTest() {
         .assertEqual('films');
       expect(readItems(parsed(`[${plan.replace('"group":"other"', '"group":"opera"')}]`)).entries[0].group)
         .assertEqual('other');
+    });
+
+    it('drops an item whose run day is not a real day, so it cannot become the newest run', 0, () => {
+      const damaged: string = GOOD.replace('"id":"i1"', '"id":"bad"').replace('"runDay":"2026-11-28"', '"runDay":"2026-99-99"');
+      const read: ListRead<Item> = readItems(parsed(`[${GOOD},${damaged}]`));
+      expect(read.entries.length).assertEqual(1);
+      expect(read.dropped).assertEqual(1);
+      expect(morningLists(read.entries).fromLastNight.length).assertEqual(1);
+    });
+
+    it('isLocalDay accepts real days only', 0, () => {
+      expect(isLocalDay('2026-11-28')).assertTrue();
+      expect(isLocalDay('2028-02-29')).assertTrue();
+      expect(isLocalDay('2026-02-29')).assertFalse();
+      expect(isLocalDay('2026-13-01')).assertFalse();
+      expect(isLocalDay('2026-00-10')).assertFalse();
+      expect(isLocalDay('2026-11-31')).assertFalse();
+      expect(isLocalDay('26-11-28')).assertFalse();
     });
 
     it('keeps only the first record of an id', 0, () => {
