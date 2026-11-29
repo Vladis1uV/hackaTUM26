@@ -2,7 +2,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const TAG: string = 'ImageKeeper';
-/** The folder under the app's files where kept images live. */
+/** The folder, under the keeper's base folder, where kept images live. */
 const FOLDER: string = 'images';
 const EXTENSION: RegExp = new RegExp('\\.([A-Za-z0-9]{1,5})$');
 
@@ -18,21 +18,26 @@ export function keptImageName(uri: string, captureId: string): string {
   return match === null ? captureId : `${captureId}.${match[1].toLowerCase()}`;
 }
 
-/** Where the kept image of a capture is, as a path in the app sandbox. */
-export function keptImagePath(filesDir: string, uri: string, captureId: string): string {
-  return `${filesDir}/${FOLDER}/${keptImageName(uri, captureId)}`;
+/** Where the kept image of a capture is, as a path in the app sandbox, under `baseDir`. */
+export function keptImagePath(baseDir: string, uri: string, captureId: string): string {
+  return `${baseDir}/${FOLDER}/${keptImageName(uri, captureId)}`;
 }
 
 /**
  * Keeps a copy of an image the user picked, inside the app sandbox. The picker's uri can be
- * read only for a while; the copy can be shown again after the app was closed. The copy stays
- * on the device like the original.
+ * read only for a while; the copy can be shown again after the app was closed.
+ *
+ * The base folder must be one the system backup does not take. The backup profile
+ * (`resources/base/profile/backup_config.json`) includes the files folders, so the app passes
+ * its database folder (`context.databaseDir`): it is kept by the system like the files folder,
+ * and it is not in the backup. An image the app promises to keep on the phone must not leave it
+ * in a backup or a device transfer either.
  */
 export class ImageKeeper {
-  private readonly filesDir: string;
+  private readonly baseDir: string;
 
-  constructor(filesDir: string) {
-    this.filesDir = filesDir;
+  constructor(baseDir: string) {
+    this.baseDir = baseDir;
   }
 
   /**
@@ -41,12 +46,12 @@ export class ImageKeeper {
    * its picture.
    */
   keep(uri: string, captureId: string): string {
-    const target: string = keptImagePath(this.filesDir, uri, captureId);
+    const target: string = keptImagePath(this.baseDir, uri, captureId);
     let source: fileIo.File | undefined = undefined;
     try {
-      const folder: string = `${this.filesDir}/${FOLDER}`;
+      const folder: string = `${this.baseDir}/${FOLDER}`;
       if (!fileIo.accessSync(folder)) {
-        fileIo.mkdirSync(folder);
+        fileIo.mkdirSync(folder, true);
       }
       source = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
       fileIo.copyFileSync(source.fd, target);
@@ -68,7 +73,7 @@ export class ImageKeeper {
 
   /** Removes a copy made by `keep`, given what `keep` returned. Used when the capture was not saved after all. */
   drop(keptUri: string): void {
-    const prefix: string = `file://${this.filesDir}/${FOLDER}/`;
+    const prefix: string = `file://${this.baseDir}/${FOLDER}/`;
     if (keptUri.startsWith(prefix)) {
       this.removeQuietly(keptUri.substring('file://'.length));
     }

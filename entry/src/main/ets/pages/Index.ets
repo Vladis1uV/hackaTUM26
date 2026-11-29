@@ -88,7 +88,7 @@ struct Index {
   private stores: AppStores | undefined = undefined;
   private watcher: GalleryWatcher | undefined = undefined;
   private settings: Settings | undefined = undefined;
-  /** Keeps a copy of a picked image (ordinary build), so its capture can show it later. */
+  /** Keeps a copy of a picked image (ordinary build) outside the backed-up folders, so its capture can show it later. */
   private images: ImageKeeper | undefined = undefined;
   private readonly notifier: DigestNotifier = new DigestNotifier();
   private noticeTimer: number = -1;
@@ -122,7 +122,8 @@ struct Index {
       hilog.error(0x0001, TAG, 'settings unavailable: %{public}s', JSON.stringify(e));
     }
     const stores: AppStores = new AppStores(context.filesDir);
-    this.images = new ImageKeeper(context.filesDir);
+    // The database folder, not the files folder: the system backup takes the files folders.
+    this.images = new ImageKeeper(context.databaseDir);
     this.stores = stores;
     this.captures = stores.captures.load();
     this.items = this.loadItems(stores);

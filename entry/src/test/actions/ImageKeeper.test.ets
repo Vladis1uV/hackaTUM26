@@ -18,9 +18,9 @@ export default function imageKeeperTest() {
       expect(keptImageName('', 'c1')).assertEqual('c1');
     });
 
-    it('puts the copy in the images folder of the app files', 0, () => {
-      expect(keptImagePath('/data/storage/el2/base/files', 'file://media/Photo/1/a.jpg', 'c1'))
-        .assertEqual('/data/storage/el2/base/files/images/c1.jpg');
+    it('puts the copy in the images folder of the base folder it is given', 0, () => {
+      expect(keptImagePath('/data/storage/el2/database/entry', 'file://media/Photo/1/a.jpg', 'c1'))
+        .assertEqual('/data/storage/el2/database/entry/images/c1.jpg');
     });
   });
 }
