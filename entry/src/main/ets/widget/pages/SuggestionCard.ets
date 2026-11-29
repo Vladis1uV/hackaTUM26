@@ -43,8 +43,9 @@ struct SuggestionCard {
   chip(label: Resource, onTap: () => void) {
     Button(label, { type: ButtonType.Capsule, stateEffect: true })
       .fontSize(11)
-      .fontColor($r('sys.color.ohos_id_color_text_primary_activated'))
-      .backgroundColor($r('sys.color.ohos_id_color_button_normal'))
+      .fontWeight(FontWeight.Medium)
+      .fontColor($r('app.color.accent'))
+      .backgroundColor($r('app.color.accent_soft'))
       .height(26)
       .padding({ left: 10, right: 10 })
       .onClick(() => onTap())
@@ -56,12 +57,12 @@ struct SuggestionCard {
       Text(item.title)
         .fontSize(14)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('sys.color.ohos_id_color_text_primary'))
+        .fontColor($r('app.color.text_primary'))
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       Text(item.why)
         .fontSize(11)
-        .fontColor($r('sys.color.ohos_id_color_text_secondary'))
+        .fontColor($r('app.color.text_secondary'))
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       Row({ space: 6 }) {
@@ -86,17 +87,18 @@ struct SuggestionCard {
     Column({ space: 10 }) {
       Row() {
         Text($r('app.string.widget_name'))
-          .fontSize(11)
-          .fontColor($r('sys.color.ohos_id_color_text_tertiary'))
+          .fontSize(12)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.accent'))
         Blank()
         if (this.demo) {
           Text($r('app.string.widget_demo'))
             .fontSize(10)
-            .fontColor($r('sys.color.ohos_id_color_text_tertiary'))
+            .fontColor($r('app.color.text_secondary'))
             .padding({ left: 6, right: 6, top: 1, bottom: 1 })
             .borderRadius(4)
             .borderWidth(1)
-            .borderColor($r('sys.color.ohos_id_color_text_tertiary'))
+            .borderColor($r('app.color.border_subtle'))
         }
       }
       .width('100%')
@@ -104,7 +106,7 @@ struct SuggestionCard {
       if (this.empty) {
         Text($r('app.string.widget_nothing'))
           .fontSize(13)
-          .fontColor($r('sys.color.ohos_id_color_text_secondary'))
+          .fontColor($r('app.color.text_secondary'))
           .width('100%')
           .layoutWeight(1)
           .textAlign(TextAlign.Start)
@@ -127,7 +129,13 @@ struct SuggestionCard {
     .height('100%')
     .padding(14)
     .alignItems(HorizontalAlign.Start)
-    .backgroundColor($r('sys.color.ohos_id_color_card_bg'))
+    // The app's look: its base colour with the same warm glow in the corner.
+    .backgroundColor($r('app.color.bg_base'))
+    .radialGradient({
+      center: ['10%', '0%'],
+      radius: '90%',
+      colors: [[$r('app.color.glow_warm'), 0], [$r('app.color.glow_warm_end'), 1]]
+    })
     .clip(true)
   }
 }
