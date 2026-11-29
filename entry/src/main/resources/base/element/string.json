@@ -113,6 +113,18 @@
       "value": "The list is empty. The gallery itself was not touched."
     },
     {
+      "name": "setup_gallery_read_all",
+      "value": "Read the whole gallery"
+    },
+    {
+      "name": "setup_gallery_reading",
+      "value": "Reading every image in the gallery…"
+    },
+    {
+      "name": "setup_gallery_read",
+      "value": "%d gallery images added to the list."
+    },
+    {
       "name": "setup_gallery_copy",
       "value": "Copy Downloads into the gallery"
     },

@@ -15,6 +15,7 @@ import { chooseRecognizer } from '../services/understanding/OpenAiVisionRecogniz
 import { common } from '@kit.AbilityKit';
 import { CallLog } from '../services/actions/CallLog';
 import { copyDownloadsToGallery } from '../services/actions/GalleryImport';
+import { catchUpGallery, forgetSeenImages } from '../services/actions/GalleryWatcher';
 import { NightRun, NightRunResult } from '../services/actions/NightRun';
 import { SuggestionStore } from '../data/SuggestionStore';
 import { updateWidgets } from '../widget/WidgetUpdater';
@@ -200,6 +201,31 @@ export struct DemoSetupPage {
     }
   }
 
+  /** Demo: reads every image in the gallery again; images already in the list are skipped. */
+  private async readWholeGallery(): Promise<void> {
+    if (this.nightBusy) {
+      return;
+    }
+    const context: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    this.nightBusy = true;
+    this.notice = $r('app.string.setup_gallery_reading');
+    this.noticeIsError = false;
+    try {
+      const store: CaptureStore = new CaptureStore(context.filesDir);
+      forgetSeenImages(context);
+      const key: string = this.settings !== undefined ? this.settings.getOpenAiApiKey() : '';
+      const result: IngestResult | undefined = await catchUpGallery(context, new GalleryIngest(() => chooseRecognizer(key),
+        new StoreSink(store), () => util.generateRandomUUID(), () => Date.now()));
+      this.captures = store.load();
+      this.notice = $r('app.string.setup_gallery_read', result !== undefined ? result.added : 0);
+    } catch (e) {
+      this.notice = errorMessage(e as Object);
+      this.noticeIsError = true;
+    } finally {
+      this.nightBusy = false;
+    }
+  }
+
   /** Copies the images in Downloads into the gallery; the watcher then adds them to the list. */
   private async copyToGallery(): Promise<void> {
     if (this.nightBusy) {
@@ -336,6 +362,15 @@ export struct DemoSetupPage {
         .enabled(!this.nightBusy)
         .onClick(() => {
           this.clearList();
+        })
+      Button($r('app.string.setup_gallery_read_all'))
+        .id('readWholeGallery')
+        .width('100%')
+        .fontColor($r('app.color.accent'))
+        .backgroundColor($r('app.color.accent_soft'))
+        .enabled(!this.nightBusy)
+        .onClick(() => {
+          this.readWholeGallery();
         })
       Button($r('app.string.setup_gallery_copy'))
         .id('copyToGallery')

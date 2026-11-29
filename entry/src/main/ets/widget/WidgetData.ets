@@ -1,5 +1,5 @@
 import { Suggestion } from '../model/Night';
-import { shownSuggestions } from '../data/SuggestionRules';
+import { widgetSuggestions } from '../data/SuggestionRules';
 
 /**
  * What the home-screen card shows (T-604), built without Kit imports. The card gets plain
@@ -23,9 +23,9 @@ export interface WidgetData {
   demo: boolean;
 }
 
-/** The card's data: every open suggestion from the threshold, most unusual first; the card scrolls. */
+/** The card's data: the WIDGET_LIMIT (3) most unusual open suggestions; the app shows all of them. */
 export function widgetData(all: Suggestion[]): WidgetData {
-  const shown: Suggestion[] = shownSuggestions(all);
+  const shown: Suggestion[] = widgetSuggestions(all);
   return {
     items: shown.map((s: Suggestion): WidgetItem => {
       return {
