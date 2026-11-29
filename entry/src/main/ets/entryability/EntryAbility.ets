@@ -16,6 +16,7 @@
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
+import { OPEN_SCREEN_REQUEST, requestedScreen } from '../model/Launch';
 
 const DOMAIN = 0x0000;
 
@@ -27,6 +28,25 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
     }
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    // Set before the page loads, so a cold start from the notification opens the right screen.
+    this.passScreenRequest(want);
+  }
+
+  /** A tap on the notification while the app is already running. */
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    this.passScreenRequest(want);
+  }
+
+  /**
+   * Hands a request to open a screen (see model/Launch.ets) to the UI through AppStorage. The
+   * time makes every request a new value, so a second tap opens the screen again.
+   */
+  private passScreenRequest(want: Want): void {
+    const screen: string = requestedScreen(want.parameters);
+    if (screen.length > 0) {
+      AppStorage.setOrCreate(OPEN_SCREEN_REQUEST, `${screen}|${Date.now()}`);
+      hilog.info(DOMAIN, 'testTag', 'launch asks for screen %{public}s', screen);
+    }
   }
 
   onDestroy(): void {

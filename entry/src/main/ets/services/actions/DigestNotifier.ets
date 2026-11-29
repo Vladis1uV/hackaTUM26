@@ -2,6 +2,7 @@ import { common, wantAgent, WantAgent } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { DigestReport } from '../DigestService';
+import { OPEN_MORNING, OPEN_SCREEN_PARAM } from '../../model/Launch';
 import {
   buildDigestNotice,
   DigestNotice,
@@ -38,11 +39,15 @@ export class DigestNotifier {
       if (!enabled) {
         return NOTIFICATIONS_NOT_ALLOWED;
       }
+      // The tap opens the app on the Morning screen (see model/Launch.ets).
+      const openMorning: Record<string, Object> = {};
+      openMorning[OPEN_SCREEN_PARAM] = OPEN_MORNING;
       const openAppInfo: wantAgent.WantAgentInfo = {
         wants: [
           {
             bundleName: context.applicationInfo.name,
-            abilityName: MAIN_ABILITY
+            abilityName: MAIN_ABILITY,
+            parameters: openMorning
           }
         ],
         actionType: wantAgent.OperationType.START_ABILITY,
