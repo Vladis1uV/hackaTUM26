@@ -77,3 +77,21 @@ export function dumpFacts(output, permissions) {
     missing: permissions.filter((name) => !output.includes(`"${name}"`)),
   };
 }
+
+/**
+ * Why the install is not usable, or '' when it is: it must be a system app and request every
+ * required permission. A HAP built without SLEEPINGPHONE_SYSTEM_BUILD (for example an ordinary
+ * build signed with --skip-build) installs as a system app but lacks the gallery permission.
+ *
+ * @param {{ systemApp: boolean, missing: string[] }} facts from dumpFacts
+ */
+export function installProblem(facts) {
+  if (!facts.systemApp) {
+    return 'the install is not a system app.';
+  }
+  if (facts.missing.length > 0) {
+    return `the install does not request ${facts.missing.join(', ')}. The HAP was probably built without ` +
+      'SLEEPINGPHONE_SYSTEM_BUILD=1 (an ordinary build with --skip-build); run the script without --skip-build.';
+  }
+  return '';
+}

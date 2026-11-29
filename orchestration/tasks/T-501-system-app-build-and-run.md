@@ -1,7 +1,7 @@
 # T-501 System-app build, sign and run on the emulator
 
 - Track: conductor
-- Owner: @Arsen1y24
+- Owner: @Vladis1uV
 - Status: to do
 - Depends on: none. This is the prerequisite for every task that reads the gallery or the call
   log, so it goes first.

@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chooseDevEcoHome, fillFromDevEco } from './unit-test-env.mjs';
-import { apiLevel, dumpFacts, emulatorTargets, installOutcome, isEmulatorSerial } from './system-run-lib.mjs';
+import { apiLevel, dumpFacts, emulatorTargets, installOutcome, installProblem, isEmulatorSerial } from './system-run-lib.mjs';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UNSIGNED_HAP = join(projectRoot, 'entry', 'build', 'default', 'outputs', 'default', 'entry-default-unsigned.hap');
@@ -188,7 +188,8 @@ const dump = dumpFacts(run(hdc, ['-t', options.serial, 'shell', 'bm', 'dump', '-
 console.log(`isSystemApp: ${dump.systemApp}`);
 console.log(dump.missing.length === 0 ? `requested: ${REQUIRED_PERMISSIONS.join(', ')}` :
   `not requested: ${dump.missing.join(', ')}`);
-if (!dump.systemApp) stop('the install is not a system app.', 4);
+const problem = installProblem(dump);
+if (problem.length > 0) stop(problem, 4);
 
 // 6. Launch.
 if (options.launch) {
