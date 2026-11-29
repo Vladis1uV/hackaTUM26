@@ -53,6 +53,22 @@
       "value": "For the demo, the system model is simulated by an OpenAI model in the cloud. The emulator cannot read text on the device, so each new photo and screenshot from the gallery is sent to OpenAI to read its text. The key entered here is stored on this phone and sent only to OpenAI, to authenticate those requests."
     },
     {
+      "name": "setup_night_run",
+      "value": "Run night now (simulation)"
+    },
+    {
+      "name": "setup_night_running",
+      "value": "The night run is under way…"
+    },
+    {
+      "name": "setup_night_nothing",
+      "value": "Nothing new since the last night run."
+    },
+    {
+      "name": "setup_night_done",
+      "value": "Night run done: %d images and %d calls looked at, %d suggestions."
+    },
+    {
       "name": "setup_demo_heading",
       "value": "Demo data (artificial, labelled as such)"
     },

@@ -7,6 +7,7 @@ import { withoutDemoMonth } from '../data/HistoryRules';
 import { HistoryText } from '../model/History';
 import { common } from '@kit.AbilityKit';
 import { CallLog } from '../services/actions/CallLog';
+import { NightRun, NightRunResult } from '../services/actions/NightRun';
 import { cleanApiKey, maskedKey } from '../components/KeyFormat';
 import { ScreenHeader } from '../components/Parts';
 
@@ -40,6 +41,8 @@ export struct DemoSetupPage {
   private history: HistoryStore | undefined = undefined;
   /** True while demo calls are written or removed. */
   @State callsBusy: boolean = false;
+  /** True while the night run is under way. */
+  @State nightBusy: boolean = false;
 
   aboutToAppear(): void {
     const context: Context | undefined = this.getUIContext().getHostContext();
@@ -133,9 +136,39 @@ export struct DemoSetupPage {
     }
   }
 
+  /** The simulated night: one run now instead of overnight (T-603; T-605 adds the scheduled one). */
+  private async runNight(): Promise<void> {
+    if (this.nightBusy) {
+      return;
+    }
+    this.nightBusy = true;
+    this.notice = $r('app.string.setup_night_running');
+    this.noticeIsError = false;
+    const result: NightRunResult =
+      await new NightRun().run(this.getUIContext().getHostContext() as common.UIAbilityContext);
+    this.nightBusy = false;
+    if (!result.ok) {
+      this.notice = result.message;
+      this.noticeIsError = true;
+    } else if (result.sentCaptures + result.sentCalls === 0) {
+      this.notice = $r('app.string.setup_night_nothing');
+    } else {
+      this.notice = $r('app.string.setup_night_done', result.sentCaptures, result.sentCalls, result.added);
+    }
+  }
+
   @Builder
   demoButtons() {
     Column({ space: 8 }) {
+      Button($r('app.string.setup_night_run'))
+        .id('runNightNow')
+        .width('100%')
+        .fontColor($r('app.color.text_on_accent'))
+        .backgroundColor($r('app.color.accent'))
+        .enabled(!this.nightBusy)
+        .onClick(() => {
+          this.runNight();
+        })
       Text($r('app.string.setup_demo_heading'))
         .fontSize(14)
         .fontColor($r('app.color.text_secondary'))
