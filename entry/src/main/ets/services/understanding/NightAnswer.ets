@@ -57,6 +57,21 @@ function usableDate(value: string): boolean {
   return value === '' || (isLocalDateTime(value) && localDateTimeToMillis(value) >= 0);
 }
 
+/**
+ * True when a dated event is already over: its end has passed, or, without an end, its start
+ * is more than two hours ago. An event that started but runs on is not over.
+ */
+function isOver(start: string, end: string, nowMillis: number): boolean {
+  if (start.length === 0 || nowMillis <= 0) {
+    return false;
+  }
+  const endMillis: number = end.length > 0 ? localDateTimeToMillis(end) : -1;
+  if (endMillis > 0) {
+    return endMillis < nowMillis;
+  }
+  return localDateTimeToMillis(start) < nowMillis - 2 * 60 * 60 * 1000;
+}
+
 function demoOf(sourceId: string, calls: CallRecord[]): boolean {
   const call: CallRecord | undefined = calls.find((c: CallRecord) => c.id === sourceId);
   return call !== undefined && call.demo;
@@ -97,8 +112,9 @@ export function readNightAnswer(raw: string, request: NightRequest, runDay: stri
     const call: CallRecord | undefined = fieldsOk ? calls.find((c: CallRecord) => c.id === item.source_id) : undefined;
     if (!fieldsOk || (capture === undefined && call === undefined) || seen.has(item.source_id) ||
       !usableDate(item.start) || !usableDate(item.end) ||
-      (item.start.length > 0 && nowMillis > 0 && localDateTimeToMillis(item.start) < nowMillis - 2 * 60 * 60 * 1000 &&
-        call === undefined)) {
+      // Call back is only for a call that was missed or rejected.
+      (call !== undefined && call.state === 'answered') ||
+      (call === undefined && isOver(item.start, item.end, nowMillis))) {
       dropped++;
       continue;
     }

@@ -50,7 +50,7 @@
     },
     {
       "name": "setup_explanation",
-      "value": "For the demo, the system model is simulated by an OpenAI model in the cloud. The emulator cannot read text on the device, so each new photo and screenshot from the gallery is sent to OpenAI to read its text. The key entered here is stored on this phone and sent only to OpenAI, to authenticate those requests."
+      "value": "For the demo, the system model is simulated by an OpenAI model in the cloud, and this is what goes to it. During the day: each new photo and screenshot from the gallery, to read its text (the emulator cannot read text on the device). At night, once: the text of today's images; today's calls with the caller's name and number, the time and whether you answered; and your last 30 days: the text of your photos and screenshots, and how often each caller called and was answered, missed or rejected. The key entered here is stored on this phone and sent only to OpenAI, to authenticate those requests."
     },
     {
       "name": "setup_night_run",

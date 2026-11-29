@@ -13,7 +13,7 @@ import { NightAnswer } from '../understanding/NightAnswer';
 import { OpenAiNightJudge } from '../understanding/OpenAiNightJudge';
 import { CallLog } from './CallLog';
 import { util } from '@kit.ArkTS';
-import { CaptureSink, GalleryIngest } from './GalleryIngest';
+import { CaptureSink, GalleryIngest, hasReadImage, mergedCapture } from './GalleryIngest';
 import { catchUpGallery } from './GalleryWatcher';
 import { chooseRecognizer } from '../understanding/OpenAiVisionRecognizer';
 import { isEmptyNight, NightPlan, planNight } from './NightPlan';
@@ -22,25 +22,26 @@ import { updateWidgets } from '../../widget/WidgetUpdater';
 /** Adds the captures of a catch-up straight to the inbox file, for a run without the Home page. */
 class StoreSink implements CaptureSink {
   private readonly store: CaptureStore;
-  private captures: Capture[];
 
   constructor(store: CaptureStore) {
     this.store = store;
-    this.captures = store.load();
   }
 
   hasImage(uri: string): boolean {
-    return this.captures.some((c: Capture) => c.imageUri === uri);
+    return hasReadImage(this.store.load(), uri);
   }
 
+  /** Reads the latest inbox right before saving, so a capture the Home page saved meanwhile stays. */
   add(capture: Capture): boolean {
-    const next: Capture[] = this.captures.concat([capture]);
+    const next: Capture[] | undefined = mergedCapture(this.store.load(), capture);
+    if (next === undefined) {
+      return true;
+    }
     try {
       this.store.save(next);
     } catch (e) {
       return false;
     }
-    this.captures = next;
     return true;
   }
 }
@@ -82,10 +83,6 @@ export class NightRun {
       const store: SuggestionStore = new SuggestionStore(context.filesDir);
       const sent: string[] = store.sentIds();
       const plan: NightPlan = planNight(captures, calls, new HistoryStore(context.filesDir).load(), sent, now);
-      for (const c of plan.request.day.calls) {
-        hilog.info(0x0001, TAG, 'day call %{public}s %{public}s %{public}s demo=%{public}s', c.id,
-          c.name.length > 0 ? c.name : c.number, c.state, String(c.demo));
-      }
       result.sentCaptures = plan.request.day.captures.length;
       result.sentCalls = plan.request.day.calls.length;
       if (isEmptyNight(plan)) {
@@ -119,8 +116,9 @@ export class NightRun {
         'stored %{public}d suggestions, dropped %{public}d', result.sentCaptures, result.sentCalls,
         plan.request.history.texts.length, result.added, result.dropped);
       for (const s of answer.suggestions) {
-        hilog.info(0x0001, TAG, 'suggestion %{public}s %{public}s "%{public}s" start=%{public}s query=%{public}s',
-          s.source, String(s.unusual), s.title, s.start, s.searchQuery);
+        // Ids and the score only: no names, numbers, titles or queries in the log.
+        hilog.info(0x0001, TAG, 'suggestion %{public}s from %{public}s, unusual %{public}s', s.id, s.source,
+          String(s.unusual));
       }
     } catch (e) {
       hilog.error(0x0001, TAG, 'night run failed: %{public}s', JSON.stringify(e));
